@@ -1432,14 +1432,35 @@ class TradingViewBotWebhookControllerTest extends TestCase
             'webhook_id' => 'DUPL0001',
         ]);
 
-        $this->mock(BotOrderExecutionService::class, function (MockInterface $mock) {
-            $mock->shouldReceive('execute')
-                ->once()
-                ->andReturn([
-                    'status' => 'success',
-                    'message' => 'Opened position successfully.',
-                ]);
+        // Keep the real webhook and order services; fake only the exchange.
+        $adapter = \Mockery::mock(ExchangeAdapter::class);
+        $adapter->shouldReceive('supportsNativeProtectionOrders')->once()->andReturnFalse();
+        $adapter->shouldReceive('position')->once()->andReturn(['ok' => true, 'data' => ['positionAmt' => 0]]);
+        $adapter->shouldReceive('changeLeverage')->once()->andReturn(['ok' => true]);
+        $adapter->shouldReceive('latestPrice')->once()->andReturn('50000');
+        $adapter->shouldReceive('symbolInfo')->once()->andReturn([
+            'filters' => [
+                ['filterType' => 'MARKET_LOT_SIZE', 'minQty' => '0.001', 'maxQty' => '1000', 'stepSize' => '0.001'],
+                ['filterType' => 'MIN_NOTIONAL', 'notional' => '5'],
+            ],
+        ]);
+        $adapter->shouldReceive('placeMarketOrder')->once()->andReturnUsing(function ($actualAccount, array $order) use ($account): array {
+            $this->assertSame($account->id, $actualAccount->id);
+            $this->assertSame('BTCUSDT', $order['symbol']);
+            $this->assertSame('BUY', strtoupper($order['side']));
+            $this->assertGreaterThan(0, (float) $order['quantity']);
+            $this->assertFalse((bool) ($order['reduce_only'] ?? false));
+            $this->assertNotEmpty($order['client_order_id']);
+
+            return ['ok' => true, 'status' => 'success', 'data' => [
+                'status' => 'FILLED', 'executedQty' => (string) $order['quantity'],
+                'avgPrice' => '50000', 'orderId' => 'synthetic-duplicate-open',
+                'clientOrderId' => $order['client_order_id'],
+            ]];
         });
+        $manager = \Mockery::mock(ExchangeManager::class);
+        $manager->shouldReceive('forAccount')->atLeast()->once()->andReturn($adapter);
+        $this->app->instance(ExchangeManager::class, $manager);
 
         $payload = $this->webhookPayload([
             'alert_id' => 'duplicate-open-001',
@@ -1475,8 +1496,19 @@ class TradingViewBotWebhookControllerTest extends TestCase
             $firstResponse->json('event_id'),
             $secondResponse->json('event_id')
         );
-        $this->processWebhookEventFromResponse($firstResponse);
+        $event = $this->processWebhookEventFromResponse($firstResponse);
+        $this->assertSame(BotWebhookEvent::STATUS_SUCCESS, $event->status, (string) $event->status_message);
+        $position = BotPosition::query()->where('bot_id', $bot->id)->sole();
+        $this->assertSame('long', $position->type);
+        $this->assertNull($position->price_exit);
+        $this->assertGreaterThan(0, (float) $position->contracts);
+
+        // Replay after processing; it must keep the same event and position.
+        $replay = $this->postJson(route('tradingview-bots.webhook', $bot->webhook_url), $payload);
+        $replay->assertOk()->assertJsonPath('status', BotWebhookEvent::STATUS_SUCCESS);
+        $this->assertSame($firstResponse->json('event_id'), $replay->json('event_id'));
         $this->assertSame(1, BotWebhookEvent::count());
+        $this->assertSame($position->id, BotPosition::query()->where('bot_id', $bot->id)->sole()->id);
         $this->assertTrue(
             BotHistory::query()
                 ->where('bot_id', $bot->id)

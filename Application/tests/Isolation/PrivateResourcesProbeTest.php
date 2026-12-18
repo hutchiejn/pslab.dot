@@ -58,11 +58,12 @@ final class PrivateResourcesProbeTest extends TestCase
 
     public function test_storage_operations_use_guest_paths_and_explicit_doubles(): void
     {
+        $root = PHP_OS_FAMILY === 'Linux' ? dirname(base_path()).'/' : 'C:/pslab-test/';
         $files = ['direct' => 'tmp/boundary.txt', 'local' => 'private-boundary.txt', 'public' => 'public-boundary.txt'];
         foreach ($files as $name => $path) {
             $disk = Storage::disk($name);
             $testPath = $disk->path($path);
-            $this->assertStringStartsWith('C:/pslab-test/', str_replace('\\', '/', $testPath));
+            $this->assertStringStartsWith($root, str_replace('\\', '/', $testPath));
             $this->assertTrue($disk->put($path, 'synthetic data'));
             $this->assertSame('synthetic data', $disk->get($path));
             $this->assertTrue($disk->delete($path));
@@ -76,7 +77,7 @@ final class PrivateResourcesProbeTest extends TestCase
             $this->assertStringContainsString('does not have a configured driver', $exception->getMessage());
         }
         $fake = Storage::fake('s3');
-        $this->assertStringStartsWith('C:/pslab-test/Application/storage/', str_replace('\\', '/', $fake->path('fixture.txt')));
+        $this->assertStringStartsWith($root.'Application/storage/', str_replace('\\', '/', $fake->path('fixture.txt')));
         $this->assertTrue(Storage::disk('s3')->put('fixture.txt', 'synthetic object'));
         $this->assertSame('synthetic object', Storage::disk('s3')->get('fixture.txt'));
         $this->assertTrue(Storage::disk('s3')->delete('fixture.txt'));

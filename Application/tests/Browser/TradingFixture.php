@@ -40,6 +40,7 @@ use Symfony\Component\Console\Output\ConsoleOutput;
 use Tests\Concerns\UsesMinimalTradingBotSchema;
 
 $local = getenv('PSLAB_TRADING_QA_LOCAL') === '1';
+$ci = !$local && PHP_OS_FAMILY === 'Linux' && getenv('GITHUB_ACTIONS') === 'true';
 $postman = $local && getenv('PSLAB_TRADING_QA_POSTMAN') === '1';
 if (!$local) {
     require dirname(__DIR__).'/Isolation/preflight.php';
@@ -67,7 +68,7 @@ if ($mode === 'schedule:work') {
 $seed = $mode === 'seed';
 $database = $directory . '/trading.sqlite';
 $sqliteTarget = $seed ? ':memory:' : $directory . DIRECTORY_SEPARATOR . 'trading.sqlite';
-$scratch = realpath($local ? sys_get_temp_dir() : 'C:\\pslab-test\\tmp');
+$scratch = realpath($local || $ci ? sys_get_temp_dir() : 'C:\\pslab-test\\tmp');
 if ($local) {
     if (!$scratch || dirname($directory) !== $scratch
         || !is_file($directory.'/run-token') || !hash_equals($token, (string) file_get_contents($directory.'/run-token'))
@@ -77,8 +78,8 @@ if ($local) {
         || !in_array($mode, [null, 'seed', 'schedule', 'sltp', 'tinker', 'process-copy', 'accounting-worker'], true)) {
         throw new RuntimeException('Trading QA requires the disposable local fixture configuration.');
     }
-} elseif (!$scratch || !str_starts_with($directory, $scratch . DIRECTORY_SEPARATOR)) {
-    throw new RuntimeException('Trading QA requires a scratch directory in the Windows Sandbox guest.');
+} elseif (!$scratch || ($ci ? dirname($directory) !== $scratch : !str_starts_with($directory, $scratch . DIRECTORY_SEPARATOR))) {
+    throw new RuntimeException('Trading QA requires a scratch directory in the isolated runner.');
 }
 $path = $mode === null ? parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) : '';
 if ($mode === null && (($_SERVER['REMOTE_ADDR'] ?? '') !== '127.0.0.1' || !hash_equals($token, $_SERVER['HTTP_X_PSLAB_TRADING_QA'] ?? ''))) {
@@ -148,7 +149,7 @@ if ($local) {
         $_ENV[$key] = $_SERVER[$key] = $directory.DIRECTORY_SEPARATOR.$file;
     }
 }
-Tests\Isolation\DatabaseGuard::sqliteBeforeProviders($app, $sqliteTarget, $local ? $directory : null);
+Tests\Isolation\DatabaseGuard::sqliteBeforeProviders($app, $sqliteTarget, ($local || $ci) ? $directory : null);
 Tests\Isolation\QueueResources::configureBeforeProviders($app, true);
 Tests\Isolation\PrivateResources::configureBeforeProviders($app);
 Tests\Isolation\ExternalTransports::restrictBeforeProviderBoot($app);
