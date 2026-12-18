@@ -381,8 +381,10 @@ try {
                         const panel = document.getElementById('navbar-drawer-panel');
                         return panel.getBoundingClientRect().right <= innerWidth + 1;
                     });
-                    const signin = await drawer.getByRole('link', { name: 'Sign In', exact: true }).boundingBox();
-                    const signup = await drawer.getByRole('link', { name: 'Sign Up', exact: true }).boundingBox();
+                    assert.equal(await drawer.getByRole('link', { name: 'Sign In', exact: true }).count(), 1);
+                    assert.equal(await drawer.getByRole('link', { name: 'Sign Up', exact: true }).count(), 1);
+                    // Measure both links in the same animation frame to avoid slide-transition drift.
+                    const [signin, signup] = await drawer.evaluate(el => [...el.querySelectorAll('.nav-bar-auth .link-btn')].map(link => link.getBoundingClientRect().toJSON()));
                     assert.ok(signin && signup && signup.y >= signin.y + signin.height - 1 && Math.abs(signin.x - signup.x) < 2, 'Original mobile account actions stack: ' + JSON.stringify({ signin, signup }));
                     await navTools.click();
                     assert.equal(await navTools.getAttribute('aria-expanded'), 'true');
