@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Bot;
+use App\Models\Exchange;
+use App\Models\Symbol;
 use App\Models\BlogArticle;
 use App\Models\Plan;
 use App\Models\Script;
@@ -152,6 +154,8 @@ class LandingController extends Controller
                 ->limit(2)->get(['id', 'title', 'silo_path', 'image', 'short_description']);
         }
 
+        $homepageLogos = $this->homepageLogos();
+
         return view('landing.index', compact(
             'strategies',
             'marketplaceBots',
@@ -161,8 +165,52 @@ class LandingController extends Controller
             'homepageFaqs',
             'availableFilters',
             'approvalTimeline',
-            'latestGuides'
+            'latestGuides',
+            'homepageLogos'
         ));
+    }
+
+    /** Public catalog metadata only. Never query user accounts or contact an exchange/API here. */
+    private function homepageLogos(): array
+    {
+        $safeLogo = static function (?string $url): ?string {
+            if (!$url || !filter_var($url, FILTER_VALIDATE_URL)) {
+                return null;
+            }
+            $parts = parse_url($url);
+
+            return strtolower($parts['scheme'] ?? '') === 'https'
+                && !empty($parts['host']) && !isset($parts['user']) && !isset($parts['pass'])
+                ? $url : null;
+        };
+
+        $exchanges = collect();
+        if (Schema::hasColumns('exchanges', ['vendor', 'driver', 'market_type', 'logo_url', 'is_visible'])) {
+            $exchanges = collect(Exchange::displayItems())
+                ->mapWithKeys(fn (array $item) => [Str::slug($item['label']) => $safeLogo($item['logo_url'])]);
+        }
+
+        $coins = [];
+        $pairs = ['BTCUSDT' => 'BTC', 'ETHUSDT' => 'ETH', 'SOLUSDT' => 'SOL', 'XRPUSDT' => 'XRP'];
+        if (Schema::hasColumns('symbols', ['symbol', 'name', 'logo_url', 'ranking', 'is_enabled'])
+            && Schema::hasColumn('exchanges', 'is_visible')) {
+            $symbols = Symbol::query()
+                ->where('is_enabled', true)
+                ->whereHas('exchange', fn ($query) => $query->where('is_visible', true))
+                ->where(fn ($query) => $query->whereIn('symbol', array_keys($pairs))->orWhereIn('name', array_keys($pairs)))
+                ->whereNotNull('logo_url')
+                ->ranked()
+                ->get(['name', 'symbol', 'logo_url']);
+
+            foreach ($symbols as $symbol) {
+                $ticker = $pairs[$symbol->symbol] ?? $pairs[$symbol->name] ?? null;
+                if ($ticker && !isset($coins[$ticker]) && ($url = $safeLogo($symbol->logo_url))) {
+                    $coins[$ticker] = $url;
+                }
+            }
+        }
+
+        return ['exchanges' => $exchanges->all(), 'coins' => $coins];
     }
 
     public function faqs(FaqContentService $faqContentService)

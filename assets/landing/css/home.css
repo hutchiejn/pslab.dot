@@ -342,7 +342,29 @@
     font-size: .6875rem;
     text-align: center;
 }
-.psl-automation-home .tl-map-note img { flex: 0 0 20px; width: 20px; height: 20px; }
+.psl-automation-home .tl-map-note-logo { flex: 0 0 20px; width: 20px; height: 20px; border-radius: 50%; }
+.psl-automation-home .tl-catalog-logo {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    overflow: hidden;
+    font-size: .625rem;
+    font-weight: 750;
+    color: var(--ldp-accent);
+    background: color-mix(in srgb, var(--ldp-accent) 12%, var(--ldp-card));
+}
+.psl-automation-home .tl-catalog-logo img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 3px;
+    background: #fff;
+    object-fit: contain;
+}
+.psl-automation-home .tl-map-note-logo img { padding: 0; }
+.psl-automation-home .tl-catalog-logo img[hidden] { display: none !important; }
+.psl-automation-home .tl-catalog-logo:has(img:not([hidden])) .tl-catalog-fallback { visibility: hidden; }
 
 .psl-automation-home .tl-overline {
     color: var(--ldp-muted);
@@ -627,14 +649,10 @@
 .psl-automation-home .tl-exchange-tile + .tl-exchange-tile { border-inline-start: 1px solid var(--ldp-stroke); }
 .psl-automation-home .tl-coin-logo,
 .psl-automation-home .tl-exchange-logo {
-    display: block;
     flex: 0 0 42px;
     width: 42px;
     height: 42px;
-    padding: 3px;
     border-radius: 10px;
-    background: #fff;
-    object-fit: contain;
 }
 .psl-automation-home .tl-exchange-tile strong,
 .psl-automation-home .tl-exchange-tile small { display: block; }

@@ -49,7 +49,7 @@
                     </div>
                     <div class="tl-map-connector tl-map-outbound"><span class="tl-map-packet" aria-hidden="true"></span>Order intent <i class="fas fa-arrow-down" aria-hidden="true"></i></div>
                     <div class="tl-map-node tl-map-destination">
-                        <img class="tl-map-exchange" src="{{ asset('assets/landing/exchange-logos/bybit.png') }}" alt="" width="42" height="42">
+                        @include('landing.partials.catalog-logo', ['url' => $homepageLogos['exchanges']['bybit'] ?? null, 'class' => 'tl-map-exchange', 'fallback' => 'BY', 'size' => 42])
                         <div class="tl-map-copy">
                             <span>03 · Exchange execution</span>
                             <strong>Bybit Futures</strong>
@@ -58,7 +58,7 @@
                         <span class="tl-map-status"><i class="fas fa-check" aria-hidden="true"></i> Submitted</span>
                     </div>
                 </div>
-                <p class="tl-map-note"><img src="{{ asset('assets/landing/coin-logos/btc.png') }}" alt="" width="20" height="20"> Illustrative workflow only · no live account or order data.</p>
+                <p class="tl-map-note">@include('landing.partials.catalog-logo', ['url' => $homepageLogos['coins']['BTC'] ?? null, 'class' => 'tl-map-note-logo', 'fallback' => '₿', 'size' => 20]) Illustrative workflow only · no live account or order data.</p>
             </article>
         </div>
     </header>
@@ -72,7 +72,7 @@
             <div class="tl-exchanges" aria-label="Supported exchanges">
                 @foreach (['binance' => 'Binance', 'bybit' => 'Bybit', 'bitget' => 'Bitget', 'kucoin' => 'KuCoin', 'okx' => 'OKX'] as $logo => $exchange)
                     <div class="tl-exchange-tile">
-                        <img class="tl-exchange-logo" src="{{ asset('assets/landing/exchange-logos/'.$logo.'.png') }}" alt="" width="42" height="42">
+                        @include('landing.partials.catalog-logo', ['url' => $homepageLogos['exchanges'][$logo] ?? null, 'class' => 'tl-exchange-logo', 'fallback' => strtoupper(substr($logo, 0, 2)), 'size' => 42])
                         <strong>{{ $exchange }}</strong>
                     </div>
                 @endforeach
@@ -311,7 +311,7 @@
                 <div class="tl-coin-grid">
                     @foreach (['BTC' => 'Bitcoin', 'ETH' => 'Ethereum', 'SOL' => 'Solana', 'XRP' => 'XRP'] as $ticker => $coin)
                         <a href="{{ route('learn.index', ['topic' => 'cryptocurrencies', 'q' => $coin]) }}">
-                            <img class="tl-coin-logo" src="{{ asset('assets/landing/coin-logos/'.strtolower($ticker).'.png') }}" alt="" width="42" height="42">
+                            @include('landing.partials.catalog-logo', ['url' => $homepageLogos['coins'][$ticker] ?? null, 'class' => 'tl-coin-logo', 'fallback' => $ticker, 'size' => 42])
                             <span><strong>{{ $coin }}</strong><small>Coin guides</small></span>
                             <span class="tl-link-arrow" aria-hidden="true">↗</span>
                         </a>
@@ -369,11 +369,7 @@
                         <div class="tl-exchange-list">
                             @foreach (config('crypto-exchanges', []) as $slug => $exchange)
                                 <a class="tl-exchange-row" href="{{ route('crypto-exchanges.show', $slug) }}">
-                                    @if (is_file(public_path('assets/landing/exchange-logos/'.$slug.'.png')))
-                                        <img class="tl-exchange-logo" src="{{ asset('assets/landing/exchange-logos/'.$slug.'.png') }}" alt="" width="42" height="42">
-                                    @else
-                                        <span class="tl-exchange-icon"><i class="fas fa-exchange-alt" aria-hidden="true"></i></span>
-                                    @endif
+                                    @include('landing.partials.catalog-logo', ['url' => $homepageLogos['exchanges'][$slug] ?? null, 'class' => 'tl-exchange-logo', 'fallback' => strtoupper(substr($slug, 0, 2)), 'size' => 42])
                                     <span class="tl-exchange-copy"><strong>{{ $exchange['label'] }}</strong><small>{{ $exchange['summary'] }}</small></span>
                                     <span class="tl-review-button">View review <span aria-hidden="true">↗</span></span>
                                 </a>

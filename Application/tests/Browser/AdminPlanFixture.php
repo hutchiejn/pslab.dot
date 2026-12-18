@@ -265,6 +265,32 @@ if ($command === 'seed') {
             ];
             if (!$blogSilo && getenv('PSLAB_ADMIN_FORMS_CI') === '1') {
                 Settings::updateSettings('actions', ['registration_status' => 1], true);
+                // Real catalog rows, with synthetic HTTPS image destinations. No external image is fetched by CI.
+                (new \Database\Seeders\ExchangesSeeder())->run();
+                foreach (['binance', 'bitget', 'kucoin', 'okx'] as $vendor) {
+                    DB::table('exchanges')->where('vendor', $vendor)->update([
+                        'logo_url' => 'https://logos.example.invalid/exchanges/'.$vendor,
+                    ]);
+                }
+                // Simulate the legacy Bybit seeder URL; the model must resolve the corrected mark.
+                DB::table('exchanges')->where('vendor', 'bybit')->update([
+                    'logo_url' => 'https://s2.coinmarketcap.com/static/img/exchanges/64x64/524.png',
+                ]);
+                $binanceId = DB::table('exchanges')->where('driver', 'binance_futures')->value('id');
+                $bybitId = DB::table('exchanges')->where('driver', 'bybit_futures')->value('id');
+                foreach (['BTC', 'ETH', 'SOL', 'XRP'] as $ticker) {
+                    DB::table('symbols')->insert([
+                        'exchange_id' => $binanceId, 'name' => $ticker.'USDT', 'symbol' => $ticker.'USDT',
+                        'is_enabled' => true, 'ranking' => 1,
+                        'logo_url' => $ticker === 'XRP' ? 'http://logos.example.invalid/coins/xrp' : 'https://logos.example.invalid/coins/'.strtolower($ticker),
+                    ]);
+                }
+                // Even a valid HTTPS URL must not be emitted from a disabled symbol record.
+                DB::table('symbols')->insert([
+                    'exchange_id' => $bybitId, 'name' => 'XRPUSDT', 'symbol' => 'XRPUSDT',
+                    'is_enabled' => false, 'ranking' => 1,
+                    'logo_url' => 'https://logos.example.invalid/coins/private-xrp',
+                ]);
                 foreach ([
                     'Copy Trading' => 'copy-trading',
                     'Tools' => 'tools',

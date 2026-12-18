@@ -147,6 +147,19 @@ try {
         context.setDefaultTimeout(20000);
         context.setDefaultNavigationTimeout(35000);
     }
+    if (ci) {
+        // Fulfil only explicitly enumerated catalog image requests with a synthetic SVG.
+        // All other external requests continue to be blocked; OKX deliberately fails.
+        const logoUrls = new Set([
+            ...['binance', 'bitget', 'kucoin'].map(vendor => 'https://logos.example.invalid/exchanges/' + vendor),
+            ...['btc', 'eth', 'sol'].map(ticker => 'https://logos.example.invalid/coins/' + ticker),
+            'https://s2.coinmarketcap.com/static/img/exchanges/64x64/521.png',
+        ]);
+        await guest.route(url => logoUrls.has(url.href), route => route.fulfill({
+            status: 200, contentType: 'image/svg+xml',
+            body: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#8f37ff"/></svg>',
+        }));
+    }
     const editor = await admin.newPage();
     const publicPage = await guest.newPage();
     const memberPage = await memberContext?.newPage();
@@ -294,8 +307,13 @@ try {
                 assert.match(await preview.locator('.tl-map-engine').innerText(), /Validate the signal and apply bot rules/);
                 assert.match(await preview.locator('.tl-map-destination').innerText(), /Bybit Futures/);
                 assert.match(await preview.locator('.tl-map-note').innerText(), /Illustrative workflow only · no live account or order data/);
-                assert.equal(await preview.locator('.tl-map-note img').getAttribute('src'), origin + '/assets/landing/coin-logos/btc.png');
-                assert.equal(await preview.locator('.tl-map-exchange').getAttribute('src'), origin + '/assets/landing/exchange-logos/bybit.png');
+                const exchangeLogoUrl = slug => slug === 'bybit'
+                    ? 'https://s2.coinmarketcap.com/static/img/exchanges/64x64/521.png'
+                    : 'https://logos.example.invalid/exchanges/' + slug;
+                const coinLogoUrl = slug => 'https://logos.example.invalid/coins/' + slug;
+                assert.equal(await preview.locator('.tl-map-note img').getAttribute('src'), coinLogoUrl('btc'));
+                assert.equal(await preview.locator('.tl-map-exchange img').getAttribute('src'), exchangeLogoUrl('bybit'));
+                assert.equal(await preview.locator('.tl-map-exchange img').getAttribute('referrerpolicy'), 'no-referrer');
                 await publicPage.waitForFunction(() => {
                     const imgs = [...document.querySelectorAll('.tl-signal-map img')];
                     return imgs.length === 2 && imgs.every(img => img.complete && img.naturalWidth > 0);
@@ -314,14 +332,20 @@ try {
                 assert.equal(await main.locator('.tl-exchange-tile').count(), 5);
                 for (const [slug, label] of [['binance', 'Binance'], ['bybit', 'Bybit'], ['bitget', 'Bitget'], ['kucoin', 'KuCoin'], ['okx', 'OKX']]) {
                     const tile = main.locator('.tl-exchange-tile').filter({ hasText: label });
-                    const logo = tile.locator('img.tl-exchange-logo');
-                    assert.equal(await logo.getAttribute('src'), origin + '/assets/landing/exchange-logos/' + slug + '.png');
+                    const logo = tile.locator('.tl-exchange-logo img');
+                    assert.equal(await logo.getAttribute('src'), exchangeLogoUrl(slug));
                     assert.equal(await logo.getAttribute('alt'), '');
+                    assert.equal(await logo.getAttribute('referrerpolicy'), 'no-referrer');
+                    const fallback = tile.locator('.tl-catalog-fallback');
+                    if (slug === 'okx') {
+                        await fallback.waitFor({ state: 'visible' });
+                        assert.equal(await logo.isVisible(), false, 'Broken exchange image reveals its fallback');
+                    } else {
+                        await fallback.waitFor({ state: 'hidden' });
+                        await publicPage.waitForFunction(url => [...document.querySelectorAll('.tl-exchange-tile img')].some(img => img.src === url && img.complete && img.naturalWidth === 64), exchangeLogoUrl(slug));
+                    }
                 }
-                await publicPage.waitForFunction(() => {
-                    const logos = [...document.querySelectorAll('.tl-exchange-tile img.tl-exchange-logo')];
-                    return logos.length === 5 && logos.every(img => img.complete && img.naturalWidth === 64 && img.naturalHeight === 64);
-                });
+                assert.equal(await main.locator('.tl-exchange-tile .tl-catalog-logo').count(), 5);
                 assert.equal(await main.locator('.tl-hero').getByRole('link', { name: 'Start Automating' }).getAttribute('href'), '#pricing');
                 assert.equal(await main.locator('.tl-hero').getByRole('link', { name: 'See How It Works' }).getAttribute('href'), '#how');
                 const cta = main.getByRole('region', { name: /Build the automation once.*Run it where you trade/i });
@@ -337,20 +361,26 @@ try {
                 assert.equal(await main.locator('.tl-exchange-row').count(), 2);
                 for (const [slug, label] of [['btc', 'Bitcoin'], ['eth', 'Ethereum'], ['sol', 'Solana'], ['xrp', 'XRP']]) {
                     const link = main.locator('.tl-coin-grid a').filter({ hasText: label });
-                    const logo = link.locator('img.tl-coin-logo');
-                    assert.equal(await logo.getAttribute('src'), origin + '/assets/landing/coin-logos/' + slug + '.png');
-                    assert.equal(await logo.getAttribute('alt'), '');
+                    const logo = link.locator('.tl-coin-logo img');
+                    if (slug === 'xrp') {
+                        assert.equal(await logo.count(), 0, 'Insecure or disabled symbol logo must not appear in public markup');
+                        await link.locator('.tl-catalog-fallback').waitFor({ state: 'visible' });
+                    } else {
+                        assert.equal(await logo.getAttribute('src'), coinLogoUrl(slug));
+                        assert.equal(await logo.getAttribute('alt'), '');
+                        assert.equal(await logo.getAttribute('referrerpolicy'), 'no-referrer');
+                    }
                     assert.equal(new URL(await link.getAttribute('href')).searchParams.get('q'), label);
                 }
                 for (const [slug, label] of [['binance', 'Binance review'], ['bybit', 'Bybit review']]) {
                     const link = main.locator('.tl-exchange-row').filter({ hasText: label });
-                    const logo = link.locator('img.tl-exchange-logo');
-                    assert.equal(await logo.getAttribute('src'), origin + '/assets/landing/exchange-logos/' + slug + '.png');
+                    const logo = link.locator('.tl-exchange-logo img');
+                    assert.equal(await logo.getAttribute('src'), exchangeLogoUrl(slug));
                     assert.equal(await logo.getAttribute('alt'), '');
                 }
                 await publicPage.waitForFunction(() => {
-                    const logos = [...document.querySelectorAll('.tl-coin-grid img.tl-coin-logo, .tl-exchange-row img.tl-exchange-logo')];
-                    return logos.length === 6 && logos.every(img => img.complete && img.naturalWidth === 64 && img.naturalHeight === 64);
+                    const logos = [...document.querySelectorAll('.tl-coin-grid .tl-coin-logo img, .tl-exchange-row .tl-exchange-logo img')];
+                    return logos.length === 5 && logos.every(img => img.complete && img.naturalWidth === 64 && img.naturalHeight === 64);
                 });
                 const guides = main.locator('.tl-guide-card');
                 assert.equal(await guides.count(), 2);

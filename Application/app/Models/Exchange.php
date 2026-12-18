@@ -43,6 +43,19 @@ class Exchange extends Model
         'is_visible' => 'boolean',
     ];
 
+    public function getLogoUrlAttribute(?string $value): ?string
+    {
+        // Correct the historical Bybit seed typo on read without overwriting admin customizations.
+        if ($value === 'https://s2.coinmarketcap.com/static/img/exchanges/64x64/524.png'
+            && (($this->attributes['vendor'] ?? null) === self::VENDOR_BYBIT
+                || in_array($this->attributes['driver'] ?? null, [self::DRIVER_BYBIT_SPOT, self::DRIVER_BYBIT_FUTURES], true)
+                || in_array($this->attributes['name'] ?? null, ['Bybit', 'Bybit Spot', 'Bybit Futures'], true))) {
+            return 'https://s2.coinmarketcap.com/static/img/exchanges/64x64/521.png';
+        }
+
+        return $value;
+    }
+
     public function apiKeys(): HasMany
     {
         return $this->hasMany(ExchangeApiKey::class);
