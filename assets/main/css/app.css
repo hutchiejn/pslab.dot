@@ -6075,11 +6075,13 @@ html[data-theme="dark"] .nav-bar[data-nav-design="026c"] .nav-account-panel .dro
         border-radius: 10px;
     }
     .public-site-navbar[data-shared-navigation="public"][data-nav-design] .nav-bar-menu .nav-bar-auth {
-        flex-direction: row;
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
         gap: 10px;
     }
     .public-site-navbar[data-shared-navigation="public"][data-nav-design] .nav-bar-auth .link-btn {
-        flex: 1 1 0;
+        width: 100%;
         min-width: 0;
     }
     .public-site-navbar[data-shared-navigation="public"][data-nav-design] .nav-bar-auth .btn {

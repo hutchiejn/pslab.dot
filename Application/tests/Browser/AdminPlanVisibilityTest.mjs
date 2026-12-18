@@ -368,9 +368,14 @@ try {
                     assert.equal(await drawer.getAttribute('aria-modal'), 'true');
                     assert.ok(await main.evaluate(el => el.inert || !!el.closest('[inert]')), 'Drawer isolates background');
                     assert.ok(await drawer.locator('.nav-mobile-icon').first().evaluate(el => el.getBoundingClientRect().width === 34));
+                    // The drawer slides in; measure the paired actions only after it is in place.
+                    await publicPage.waitForFunction(() => {
+                        const panel = document.getElementById('navbar-drawer-panel');
+                        return panel.getBoundingClientRect().right <= innerWidth + 1;
+                    });
                     const signin = await drawer.getByRole('link', { name: 'Sign In', exact: true }).boundingBox();
                     const signup = await drawer.getByRole('link', { name: 'Sign Up', exact: true }).boundingBox();
-                    assert.ok(signin && signup && Math.abs(signin.y - signup.y) < 2 && signup.x >= signin.x + signin.width, 'Mobile account actions share a row');
+                    assert.ok(signin && signup && Math.abs(signin.y - signup.y) < 2 && signup.x >= signin.x + signin.width, 'Mobile account actions share a row: ' + JSON.stringify({ signin, signup }));
                     await navTools.click();
                     assert.equal(await navTools.getAttribute('aria-expanded'), 'true');
                     const mobileTools = navbar.locator('#' + await navTools.getAttribute('aria-controls'));
