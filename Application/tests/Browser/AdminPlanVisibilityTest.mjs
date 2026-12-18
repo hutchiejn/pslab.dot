@@ -299,7 +299,7 @@ try {
         assert.deepEqual(await fixture('subscription'), originalSubscriptions);
     } else if (crud) {
         const { verifyAdminPlanCrud } = await import('./AdminPlanCrudTest.mjs');
-        await verifyAdminPlanCrud({ page: editor, data, go, submit, origin });
+        await verifyAdminPlanCrud({ page: editor, data, go, submit, origin, ciHeaders: ci ? headers : null });
         assert.deepEqual(await fixture('subscription'), originalSubscriptions);
     } else if (access) {
         const { index, detail, title, home } = data.marketplace;

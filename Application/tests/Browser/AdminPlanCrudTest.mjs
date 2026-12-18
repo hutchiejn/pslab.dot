@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-export async function verifyAdminPlanCrud({ page, data, go, submit, origin }) {
+export async function verifyAdminPlanCrud({ page, data, go, submit, origin, ciHeaders }) {
     const name = 'Browser CRUD plan';
     const updatedName = 'Browser CRUD plan updated';
     const summary = 'Plan saved by the isolated CRUD check.';
@@ -14,6 +14,16 @@ export async function verifyAdminPlanCrud({ page, data, go, submit, origin }) {
 
     async function request(method, path, fields = null) {
         const url = new URL(path, origin).href;
+        if (ciHeaders) {
+            // The fixture responds over loopback; preserve browser cookies but inspect the raw redirect.
+            assert.equal(new URL(url).origin, origin);
+            const response = await page.request.fetch(url, {
+                method, maxRedirects: 0,
+                headers: { ...ciHeaders, ...(fields ? { 'content-type': 'application/x-www-form-urlencoded' } : {}) },
+                ...(fields ? { data: new URLSearchParams(fields).toString() } : {}),
+            });
+            return { status: () => response.status(), headerValue: name => response.headers()[name] };
+        }
         const [response] = await Promise.all([
             page.waitForResponse(result => result.url() === url && result.request().method() === method),
             page.evaluate(async ({ url, method, fields }) => {
