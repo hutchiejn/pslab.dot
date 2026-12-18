@@ -86,6 +86,15 @@ try {
     };
     await page.setViewportSize({ width: 1440, height: 1100 });
     await visit('?clear_filters=1');
+    // The affiliate invitation is shown on first visit; dismiss it as a user
+    // before exercising the unrelated dashboard controls.
+    const promotion = page.locator('#affiliatePromotionModal');
+    if (await promotion.count()) {
+        await promotion.waitFor({ state: 'visible' });
+        await promotion.getByRole('button', { name: 'Maybe later' }).click();
+        await promotion.waitFor({ state: 'hidden' });
+    }
+
 
     assert.ok(await page.locator('.acx-trading-dashboard > :first-child').evaluate(element => element.classList.contains('acx-dashboard-header')), 'overview comes first');
     assert.equal(await page.locator('.acx-dashboard-header .acx-subscription-item').count(), 0, 'subscription details are outside the overview');

@@ -15,7 +15,10 @@ const marker = '/* Bot detail sidebar: compact configuration and webhook panels.
 const sidebarCss = path => {
     const css = readFileSync(path, 'utf8');
     assert.equal(css.split(marker).length, 2);
-    return css.slice(css.indexOf(marker)).replaceAll('\r\n', '\n');
+    const endMarker = '/* Bot terms modal: scoped to the consent component in both creation flows. */';
+    const end = css.indexOf(endMarker, css.indexOf(marker));
+    assert.ok(end > css.indexOf(marker), 'sidebar section ends before separate risk-consent styles');
+    return css.slice(css.indexOf(marker), end).replaceAll('\r\n', '\n');
 };
 const css = sidebarCss(join(root, '../assets/extra/css/extra.css'));
 assert.equal(css, sidebarCss(join(root, 'public/assets/extra/css/extra.css')));
