@@ -225,6 +225,7 @@ class MarketplaceAvailabilityControlTest extends TestCase
 
             $landing = $this->get(route('home'))->assertOk();
             $this->assertSame($enabled, str_contains($landing->getContent(), '>Browse Marketplace</a>'));
+            $this->assertSame($enabled, str_contains($landing->getContent(), 'href="'.route('public-bots.index').'" class="ldp-footer-link">Marketplace</a>'));
         }
     }
 

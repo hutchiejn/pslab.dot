@@ -4,7 +4,7 @@
             <div class="tl-hero-copy">
                 <div class="tl-eyebrow"><span class="tl-status-dot" aria-hidden="true"></span> Automation-first trading platform</div>
                 <h1>Turn TradingView alerts into <span class="tl-accent-text">automated exchange orders.</span></h1>
-                <p>Connect your exchange, create a bot, automate webhook signals, and privately share your automation so other users can copy it using their own exchange accounts.</p>
+                <p>Connect your exchange and automate your strategy with webhook-driven bots. Share your signals privately while each trader keeps control of their own account.</p>
                 <div class="tl-actions">
                     <a class="tl-button ldp-btn-gradient" href="#pricing">Start Automating</a>
                     <a class="tl-button ldp-btn-outline" href="#how">See How It Works</a>
@@ -20,34 +20,48 @@
             <article class="tl-product-card" aria-label="Illustrative automation preview">
                 <div class="tl-window">
                     <header class="tl-window-top">
-                        <div>
-                            <span class="tl-overline">Automation preview · example</span>
-                            <strong>BTC Trend Automation</strong>
+                        <div class="tl-preview-title">
+                            <img src="{{ asset('assets/landing/coin-logos/btc.png') }}" alt="" width="44" height="44">
+                            <div>
+                                <span class="tl-overline">Automation preview · example</span>
+                                <strong>BTC Trend Automation</strong>
+                                <small>BTCUSDT · Bybit Futures</small>
+                            </div>
                         </div>
                         <span class="tl-running"><span aria-hidden="true"></span> Running</span>
                     </header>
                     <div class="tl-flow">
+                        <div class="tl-preview-label"><span>Signal pipeline</span><small>Illustrative workflow</small></div>
                         <div class="tl-flow-row">
                             <div class="tl-flow-box">
+                                <span class="tl-flow-icon"><i class="fas fa-chart-line" aria-hidden="true"></i></span>
                                 <strong>TradingView</strong>
-                                <small>Strategy alert</small><small>Example signal</small>
+                                <small>Strategy alert</small>
                             </div>
                             <span class="tl-arrow" aria-hidden="true">→</span>
                             <div class="tl-flow-box">
+                                <span class="tl-flow-icon"><i class="fas fa-bolt" aria-hidden="true"></i></span>
                                 <strong>{{ $settings->general->site_name ?? 'Tradeless' }}</strong>
-                                <small>Webhook ingest</small><small>Apply bot rules</small>
+                                <small>Validate &amp; route</small>
                             </div>
                             <span class="tl-arrow" aria-hidden="true">→</span>
                             <div class="tl-flow-box">
+                                <span class="tl-flow-icon"><i class="fas fa-exchange-alt" aria-hidden="true"></i></span>
                                 <strong>Exchange</strong>
-                                <small>Place order</small><small>Track position</small>
+                                <small>Execute order</small>
                             </div>
                         </div>
+                        <div class="tl-preview-label tl-preview-metrics"><span>Bot overview</span><small>Sample position</small></div>
                         <div class="tl-signal-grid">
                             <div class="tl-metric"><small>Exchange</small><strong>Bybit Futures</strong></div>
                             <div class="tl-metric"><small>Position</small><strong class="tl-positive">LONG</strong></div>
                             <div class="tl-metric"><small>Automation</small><strong>Webhook</strong></div>
                             <div class="tl-metric"><small>Copying</small><strong>3 accounts</strong></div>
+                        </div>
+                        <div class="tl-preview-activity">
+                            <div class="tl-preview-label"><span>Execution activity</span><small>Example events</small></div>
+                            <div class="tl-preview-event"><span><i class="fas fa-check-circle" aria-hidden="true"></i> Webhook received</span><small>Validated</small></div>
+                            <div class="tl-preview-event"><span><i class="fas fa-check-circle" aria-hidden="true"></i> Exchange order submitted</span><small>Accepted</small></div>
                         </div>
                     </div>
                 </div>
@@ -55,12 +69,29 @@
         </div>
     </header>
 
+    <section class="tl-section tl-supported">
+        <div class="container">
+            <div class="tl-supported-heading">
+                <span class="tl-badge">Supported connections</span>
+                <h2>Connect your preferred exchange.</h2>
+            </div>
+            <div class="tl-exchanges" aria-label="Supported exchanges">
+                @foreach (['binance' => 'Binance', 'bybit' => 'Bybit', 'bitget' => 'Bitget', 'kucoin' => 'KuCoin', 'okx' => 'OKX'] as $logo => $exchange)
+                    <div class="tl-exchange-tile">
+                        <img class="tl-exchange-logo" src="{{ asset('assets/landing/exchange-logos/'.$logo.'.png') }}" alt="" width="42" height="42">
+                        <strong>{{ $exchange }}</strong>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
     <section id="features" class="tl-section tl-section-soft">
         <div class="container">
             <div class="tl-section-head">
                 <span class="tl-badge">Built for automation</span>
-                <h2>Everything you need to run your trading workflow automatically.</h2>
-                <p>{{ $settings->general->site_name ?? 'Tradeless' }} connects the strategy logic you already use with your exchange accounts and manages execution, monitoring, and private copying in one place.</p>
+                <h2>Your strategy. One execution layer.</h2>
+                <p>Connect signals, execution rules, monitoring and private copy trading in one workspace.</p>
             </div>
 
             <div class="tl-features">
@@ -104,8 +135,8 @@
         <div class="container">
             <div class="tl-section-head">
                 <span class="tl-badge">Setup in minutes</span>
-                <h2>From alert to automated execution in four steps.</h2>
-                <p>No need to rebuild your strategy. Connect the tools you already use and let {{ $settings->general->site_name ?? 'Tradeless' }} handle the execution layer.</p>
+                <h2>From alert to automated execution.</h2>
+                <p>Four steps to connect the tools you already use without rebuilding your strategy.</p>
             </div>
 
             <div class="tl-steps">
@@ -177,20 +208,17 @@
         </div>
     </section>
 
-    <section class="tl-section tl-supported">
+    <section class="tl-trust" aria-labelledby="trust-heading">
         <div class="container">
-            <div class="tl-section-head tl-section-head-compact">
-                <span class="tl-badge">Supported connections</span>
-                <h2>Use the exchanges you already trade on.</h2>
-                <p>{{ $settings->general->site_name ?? 'Tradeless' }} supports multiple exchange connections while execution stays inside each user's own account.</p>
+            <div class="tl-trust-heading">
+                <span class="tl-badge">Built around your account</span>
+                <h2 id="trust-heading">Controls at every step.</h2>
             </div>
-            <div class="tl-exchanges" aria-label="Supported exchanges">
-                @foreach (['binance' => 'Binance', 'bybit' => 'Bybit', 'bitget' => 'Bitget', 'kucoin' => 'KuCoin', 'okx' => 'OKX'] as $logo => $exchange)
-                    <div class="tl-exchange-tile">
-                        <img class="tl-exchange-logo" src="{{ asset('assets/landing/exchange-logos/'.$logo.'.png') }}" alt="" width="42" height="42">
-                        <div><strong>{{ $exchange }}</strong><small>Exchange connection</small></div>
-                    </div>
-                @endforeach
+            <div class="tl-trust-grid">
+                <div><i class="fas fa-shield-alt" aria-hidden="true"></i><strong>Webhook validation</strong><small>Token-authenticated bot alerts</small></div>
+                <div><i class="fas fa-key" aria-hidden="true"></i><strong>Private credentials</strong><small>Each trader connects their own account</small></div>
+                <div><i class="fas fa-users" aria-hidden="true"></i><strong>Separate copier accounts</strong><small>Independent capital and positions</small></div>
+                <div><i class="fas fa-sliders-h" aria-hidden="true"></i><strong>Execution controls</strong><small>Configure sizing, SL/TP and schedules</small></div>
             </div>
         </div>
     </section>
@@ -278,22 +306,27 @@
         </div>
     </section>
 
-    <div class="tl-resource-hub">
-        <nav class="tl-coin-strip" aria-label="Explore popular cryptocurrencies">
-            <div class="container tl-coin-grid">
-                @foreach (['BTC' => 'Bitcoin', 'ETH' => 'Ethereum', 'SOL' => 'Solana', 'XRP' => 'XRP'] as $ticker => $coin)
-                    <a href="{{ route('learn.index', ['topic' => 'cryptocurrencies', 'q' => $coin]) }}">
-                        <img class="tl-coin-logo" src="{{ asset('assets/landing/coin-logos/'.strtolower($ticker).'.png') }}" alt="" width="42" height="42">
-                        <span><strong>{{ $coin }}</strong><small>Coin guides</small></span>
-                        <span class="tl-link-arrow" aria-hidden="true">↗</span>
-                    </a>
-                @endforeach
+    <section id="resources" class="tl-section tl-resource-hub" aria-labelledby="resources-heading">
+        <div class="container">
+            <div class="tl-section-head tl-resource-intro">
+                <span class="tl-badge">Learn and plan</span>
+                <h2 id="resources-heading">Trade with more context.</h2>
+                <p>Discover crypto guides, compare exchanges and plan your next trade using free calculators.</p>
             </div>
-        </nav>
+            <nav class="tl-coin-strip" aria-label="Explore popular cryptocurrencies">
+                <div class="tl-coin-grid">
+                    @foreach (['BTC' => 'Bitcoin', 'ETH' => 'Ethereum', 'SOL' => 'Solana', 'XRP' => 'XRP'] as $ticker => $coin)
+                        <a href="{{ route('learn.index', ['topic' => 'cryptocurrencies', 'q' => $coin]) }}">
+                            <img class="tl-coin-logo" src="{{ asset('assets/landing/coin-logos/'.strtolower($ticker).'.png') }}" alt="" width="42" height="42">
+                            <span><strong>{{ $coin }}</strong><small>Coin guides</small></span>
+                            <span class="tl-link-arrow" aria-hidden="true">↗</span>
+                        </a>
+                    @endforeach
+                </div>
+            </nav>
 
-        <section class="tl-discovery" aria-labelledby="explore-heading">
-            <div class="container">
-                <div class="tl-discovery-head"><h2 id="explore-heading">Explore cryptocurrency</h2><a href="{{ route('learn.index') }}">All learning resources →</a></div>
+            <section class="tl-discovery" aria-labelledby="explore-heading">
+                <div class="tl-discovery-head"><h3 id="explore-heading">Explore cryptocurrency</h3><a href="{{ route('learn.index') }}">All learning resources →</a></div>
                 <div class="tl-explore-grid">
                     @foreach ([
                         ['Crypto exchanges', 'fas fa-exchange-alt', route('crypto-exchanges.index')],
@@ -308,73 +341,68 @@
                         <a href="{{ $url }}"><i class="{{ $icon }}" aria-hidden="true"></i><span>{{ $label }}</span></a>
                     @endforeach
                 </div>
-            </div>
-        </section>
+            </section>
 
-        <section class="tl-discovery" aria-labelledby="exchange-heading">
-            <div class="container">
-                <div class="tl-discovery-head"><h2 id="exchange-heading">Compare crypto exchanges</h2><a href="{{ route('crypto-exchanges.index') }}">All exchanges →</a></div>
-                <div class="tl-exchange-list">
-                    @foreach (config('crypto-exchanges', []) as $slug => $exchange)
-                        <a class="tl-exchange-row" href="{{ route('crypto-exchanges.show', $slug) }}">
-                            @if (is_file(public_path('assets/landing/exchange-logos/'.$slug.'.png')))
-                                <img class="tl-exchange-logo" src="{{ asset('assets/landing/exchange-logos/'.$slug.'.png') }}" alt="" width="42" height="42">
-                            @else
-                                <span class="tl-exchange-icon"><i class="fas fa-exchange-alt" aria-hidden="true"></i></span>
-                            @endif
-                            <span class="tl-exchange-copy"><strong>{{ $exchange['label'] }}</strong><small>{{ $exchange['summary'] }}</small></span>
-                            <span class="tl-review-button">View review <span aria-hidden="true">↗</span></span>
-                        </a>
-                    @endforeach
-                </div>
-            </div>
-        </section>
-
-        <section class="tl-discovery" aria-labelledby="guides-heading">
-            <div class="container">
-                <div class="tl-discovery-head"><h2 id="guides-heading">{{ $latestGuides->isNotEmpty() ? 'Latest crypto guides' : 'Start learning crypto' }}</h2><a href="{{ route('learn.index') }}">View all guides →</a></div>
-                <div class="tl-guide-grid">
-                    @forelse ($latestGuides as $article)
-                        <a class="tl-guide-card" href="{{ $article->publicUrl() }}">
-                            @if ($article->editorialCoverUrl())
-                                <img src="{{ $article->editorialCoverUrl() }}" width="640" height="360" alt="" loading="lazy">
-                            @else
-                                <div class="tl-guide-placeholder"><i class="fas fa-book-open" aria-hidden="true"></i></div>
-                            @endif
-                            <span class="tl-guide-body"><strong>{{ $article->title }}</strong><small>{{ $article->short_description }}</small></span>
-                        </a>
-                    @empty
-                        @foreach ([
-                            ['Cryptocurrency fundamentals', 'Discover how Bitcoin and other assets work.', 'cryptocurrencies.index', '/cryptocurrencies/bitcoin'],
-                            ['TradingView automation', 'Learn how signals become automated orders.', 'tradingview-automation.index', '/tradingview-automation/how-it-works'],
-                        ] as [$title, $summary, $destination, $cover])
-                            <a class="tl-guide-card" href="{{ route($destination) }}">
-                                <img src="{{ asset(config('editorial-covers')[$cover]) }}" width="640" height="360" alt="" loading="lazy">
-                                <span class="tl-guide-body"><strong>{{ $title }}</strong><small>{{ $summary }}</small></span>
+            <div class="tl-resource-columns">
+                <section class="tl-discovery" aria-labelledby="guides-heading">
+                    <div class="tl-discovery-head"><h3 id="guides-heading">{{ $latestGuides->isNotEmpty() ? 'Latest crypto guides' : 'Start learning crypto' }}</h3><a href="{{ route('learn.index') }}">View all guides →</a></div>
+                    <div class="tl-guide-grid">
+                        @forelse ($latestGuides as $article)
+                            <a class="tl-guide-card" href="{{ $article->publicUrl() }}">
+                                @if ($article->editorialCoverUrl())
+                                    <img src="{{ $article->editorialCoverUrl() }}" width="640" height="360" alt="" loading="lazy">
+                                @else
+                                    <div class="tl-guide-placeholder"><i class="fas fa-book-open" aria-hidden="true"></i></div>
+                                @endif
+                                <span class="tl-guide-body"><strong>{{ $article->title }}</strong><small>{{ $article->short_description }}</small></span>
                             </a>
-                        @endforeach
-                    @endforelse
+                        @empty
+                            @foreach ([
+                                ['Cryptocurrency fundamentals', 'Discover how Bitcoin and other assets work.', 'cryptocurrencies.index', '/cryptocurrencies/bitcoin'],
+                                ['TradingView automation', 'Learn how signals become automated orders.', 'tradingview-automation.index', '/tradingview-automation/how-it-works'],
+                            ] as [$title, $summary, $destination, $cover])
+                                <a class="tl-guide-card" href="{{ route($destination) }}">
+                                    <img src="{{ asset(config('editorial-covers')[$cover]) }}" width="640" height="360" alt="" loading="lazy">
+                                    <span class="tl-guide-body"><strong>{{ $title }}</strong><small>{{ $summary }}</small></span>
+                                </a>
+                            @endforeach
+                        @endforelse
+                    </div>
+                </section>
+                <div class="tl-resource-side">
+                    <section class="tl-discovery" aria-labelledby="exchange-heading">
+                        <div class="tl-discovery-head"><h3 id="exchange-heading">Compare crypto exchanges</h3><a href="{{ route('crypto-exchanges.index') }}">All exchanges →</a></div>
+                        <div class="tl-exchange-list">
+                            @foreach (config('crypto-exchanges', []) as $slug => $exchange)
+                                <a class="tl-exchange-row" href="{{ route('crypto-exchanges.show', $slug) }}">
+                                    @if (is_file(public_path('assets/landing/exchange-logos/'.$slug.'.png')))
+                                        <img class="tl-exchange-logo" src="{{ asset('assets/landing/exchange-logos/'.$slug.'.png') }}" alt="" width="42" height="42">
+                                    @else
+                                        <span class="tl-exchange-icon"><i class="fas fa-exchange-alt" aria-hidden="true"></i></span>
+                                    @endif
+                                    <span class="tl-exchange-copy"><strong>{{ $exchange['label'] }}</strong><small>{{ $exchange['summary'] }}</small></span>
+                                    <span class="tl-review-button">View review <span aria-hidden="true">↗</span></span>
+                                </a>
+                            @endforeach
+                        </div>
+                    </section>
+                    <section class="tl-discovery tl-calculators" aria-labelledby="calculators-heading">
+                        <div class="tl-discovery-head"><h3 id="calculators-heading">Free crypto calculators</h3><a href="{{ route('tools') }}">All tools →</a></div>
+                        <div class="tl-calculator-grid">
+                            @foreach ([
+                                'crypto-profit-calculator' => 'Profit & Loss',
+                                'trading-fee-calculator' => 'Trading Fees',
+                                'dca-calculator' => 'DCA Calculator',
+                                'position-size-calculator' => 'Position Size',
+                            ] as $slug => $label)
+                                <a href="{{ route('tools.crypto', $slug) }}"><i class="fas fa-calculator" aria-hidden="true"></i>{{ $label }} <span aria-hidden="true">→</span></a>
+                            @endforeach
+                        </div>
+                    </section>
                 </div>
             </div>
-        </section>
-
-        <section class="tl-discovery tl-calculators" aria-labelledby="calculators-heading">
-            <div class="container">
-                <div class="tl-discovery-head"><h2 id="calculators-heading">Free crypto calculators</h2><a href="{{ route('tools') }}">All tools →</a></div>
-                <div class="tl-calculator-grid">
-                    @foreach ([
-                        'crypto-profit-calculator' => 'Profit & Loss',
-                        'trading-fee-calculator' => 'Trading Fees',
-                        'dca-calculator' => 'DCA Calculator',
-                        'position-size-calculator' => 'Position Size',
-                    ] as $slug => $label)
-                        <a href="{{ route('tools.crypto', $slug) }}"><i class="fas fa-calculator" aria-hidden="true"></i>{{ $label }} <span aria-hidden="true">→</span></a>
-                    @endforeach
-                </div>
-            </div>
-        </section>
-
-    </div>
+        </div>
+    </section>
 
     <section class="tl-cta" aria-labelledby="closing-cta-heading">
         <div class="container">

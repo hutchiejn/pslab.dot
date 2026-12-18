@@ -234,6 +234,16 @@ try {
                 assert.match(await preview.innerText(), /Automation preview · example/i);
                 assert.equal(await preview.locator('.tl-flow-box').count(), 3);
                 assert.equal(await preview.locator('.tl-metric').count(), 4);
+                assert.equal(await preview.locator('.tl-preview-event').count(), 2);
+                assert.match(await preview.locator('.tl-preview-activity').innerText(), /Example events/);
+                assert.equal(await preview.locator('.tl-preview-title img').getAttribute('src'), origin + '/assets/landing/coin-logos/btc.png');
+                assert.equal(await main.locator('.tl-trust-grid > div').count(), 4);
+                assert.match(await main.locator('.tl-trust').innerText(), /Token-authenticated bot alerts/);
+                assert.match(await main.locator('.tl-trust').innerText(), /Independent capital and positions/);
+                assert.ok(await main.evaluate(root => {
+                    const order = ['#top', '.tl-supported', '#features', '#how', '#copy', '.tl-trust', '#pricing', '#faq', '#resources', '.tl-cta'];
+                    return order.slice(1).every((selector, i) => root.querySelector(order[i]).compareDocumentPosition(root.querySelector(selector)) & Node.DOCUMENT_POSITION_FOLLOWING);
+                }), 'Core platform sections precede the compact learning hub and CTA');
                 assert.equal(await main.locator('.tl-feature-primary').count(), 2);
                 assert.equal(await main.locator('.tl-feature-card').count(), 6);
                 assert.equal(await main.locator('.tl-step-card').count(), 4);
@@ -288,6 +298,21 @@ try {
                 assert.equal(await main.locator('.tl-calculator-grid a').first().getAttribute('href'), origin + '/tools/crypto-profit-calculator');
                 assert.equal(await publicPage.locator('[data-shared-navigation="public"]').count(), 1);
                 assert.equal(await publicPage.locator('footer .tl-home-footer').count(), 1);
+                const footer = publicPage.locator('footer.ldp-footer-container');
+                for (const [group, links] of [
+                    ['Platform', ['Features', 'How it works', 'Copy trading', 'Pricing']],
+                    ['Resources', ['Learn', 'Exchanges', 'Tools']],
+                    ['Company', ['About Us', 'Affiliates', 'Affiliate terms']],
+                    ['Legal', ['Terms of Service', 'Privacy Policy', 'Refund Policy', 'Disclaimer']],
+                ]) {
+                    const section = footer.getByRole('navigation', { name: group, exact: true });
+                    await section.waitFor();
+                    for (const label of links) assert.equal(await section.getByRole('link', { name: label, exact: true }).count(), 1);
+                }
+                assert.equal(await main.locator('#resources .tl-coin-grid a').count(), 4);
+                assert.equal(await main.locator('#resources .tl-guide-card').count(), 2);
+                assert.equal(await main.locator('#resources .tl-exchange-row').count(), 2);
+                assert.equal(await main.locator('#resources .tl-calculator-grid a').count(), 4);
                 const cover = main.locator('.tl-guide-card img').first();
                 await cover.scrollIntoViewIfNeeded();
                 await publicPage.waitForFunction(() => {
@@ -339,6 +364,20 @@ try {
                         } else {
                             assert.ok(secondary.y >= primary.y + primary.height && Math.abs(primary.width - secondary.width) < 2, 'Mobile CTA buttons stack');
                         }
+                        const guideSection = await main.locator('#resources section[aria-labelledby="guides-heading"]').boundingBox();
+                        const reviewSection = await main.locator('#resources section[aria-labelledby="exchange-heading"]').boundingBox();
+                        const brand = await footer.locator('.tl-footer-brand').boundingBox();
+                        const platform = await footer.getByRole('navigation', { name: 'Platform', exact: true }).boundingBox();
+                        const trust = await main.locator('.tl-trust-grid').boundingBox();
+                        assert.ok(guideSection && reviewSection && brand && platform && trust);
+                        if (width === 1440) {
+                            assert.ok(reviewSection.x >= guideSection.x + guideSection.width && Math.abs(reviewSection.y - guideSection.y) < 2, 'Resource columns align on desktop');
+                            assert.ok(platform.x >= brand.x + brand.width, 'Footer is grouped in columns');
+                        } else {
+                            assert.ok(reviewSection.y >= guideSection.y + guideSection.height, 'Resource columns stack on mobile');
+                            assert.ok(platform.y >= brand.y + brand.height, 'Footer brand is above mobile link groups');
+                        }
+                        assert.ok(trust.x >= 0 && trust.x + trust.width <= width + 1, 'Trust controls fit viewport');
                         const bounds = await main.locator('.tl-explore-grid').boundingBox();
                         assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= width + 1, 'Explore grid must fit viewport');
                         assert.ok(await publicPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Homepage must not scroll horizontally');
@@ -389,6 +428,8 @@ try {
         assert.equal(await more.getAttribute('aria-expanded'), 'false');
         const link = nav.getByRole('link', { name: 'Marketplace', exact: true });
         const browse = publicPage.getByRole('link', { name: 'Browse Marketplace', exact: true });
+        const footerMarketplace = publicPage.locator('footer').getByRole('navigation', { name: 'Platform', exact: true }).getByRole('link', { name: 'Marketplace', exact: true });
+        assert.equal(await footerMarketplace.count(), enabled ? 1 : 0, 'Footer Marketplace link follows availability');
         if (enabled) {
             await link.waitFor();
             await browse.waitFor();
