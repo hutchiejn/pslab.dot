@@ -521,6 +521,16 @@
     border-radius: var(--ldp-radius);
     background: var(--ldp-card);
 }
+.psl-automation-home .tl-exchange-logo {
+    display: block;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    padding: 3px;
+    border-radius: 10px;
+    background: #fff;
+    object-fit: contain;
+}
 .psl-automation-home .tl-exchange-tile strong,
 .psl-automation-home .tl-exchange-tile small { display: block; }
 .psl-automation-home .tl-exchange-tile small { color: var(--ldp-muted); font-size: .75rem; overflow-wrap: anywhere; }
