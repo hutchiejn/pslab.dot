@@ -371,7 +371,7 @@ try {
                             };
                         });
                         assert.deepEqual(authSpacing.padding, ['6px', '6px'], 'Global !important padding must not make Sign In oversized');
-                        assert.equal(authSpacing.themeWidth, 36);
+                        assert.equal(authSpacing.themeWidth, 32);
                         assert.ok(authSpacing.themeToSignIn >= 0 && authSpacing.themeToSignIn <= 25 && authSpacing.signInToSignUp >= 0 && authSpacing.signInToSignUp <= 15, 'Visible gaps around Sign In are compact: ' + JSON.stringify(authSpacing));
                         for (const trigger of [navTools, navLearn, navMore]) {
                             await trigger.click();
