@@ -17,54 +17,48 @@
                 </div>
             </div>
 
-            <article class="tl-product-card" aria-label="Illustrative automation preview">
-                <div class="tl-window">
-                    <header class="tl-window-top">
-                        <div class="tl-preview-title">
-                            <img src="{{ asset('assets/landing/coin-logos/btc.png') }}" alt="" width="44" height="44">
-                            <div>
-                                <span class="tl-overline">Automation preview · example</span>
-                                <strong>BTC Trend Automation</strong>
-                                <small>BTCUSDT · Bybit Futures</small>
-                            </div>
+            <article class="tl-signal-map" aria-label="Illustrative automation preview">
+                <div class="tl-map-top">
+                    <span class="tl-overline">Automation preview · example</span>
+                    <span class="tl-map-symbol">BTCUSDT <span>LONG</span></span>
+                </div>
+                <div class="tl-map-path">
+                    <div class="tl-map-node tl-map-source">
+                        <span class="tl-map-icon"><i class="fas fa-chart-line" aria-hidden="true"></i></span>
+                        <div class="tl-map-copy">
+                            <span>01 · Signal source</span>
+                            <strong>TradingView</strong>
+                            <small>BTCUSDT strategy alert</small>
                         </div>
-                        <span class="tl-running"><span aria-hidden="true"></span> Running</span>
-                    </header>
-                    <div class="tl-flow">
-                        <div class="tl-preview-label"><span>Signal pipeline</span><small>Illustrative workflow</small></div>
-                        <div class="tl-flow-row">
-                            <div class="tl-flow-box">
-                                <span class="tl-flow-icon"><i class="fas fa-chart-line" aria-hidden="true"></i></span>
-                                <strong>TradingView</strong>
-                                <small>Strategy alert</small>
-                            </div>
-                            <span class="tl-arrow" aria-hidden="true">→</span>
-                            <div class="tl-flow-box">
-                                <span class="tl-flow-icon"><i class="fas fa-bolt" aria-hidden="true"></i></span>
-                                <strong>{{ $settings->general->site_name ?? 'Tradeless' }}</strong>
-                                <small>Validate &amp; route</small>
-                            </div>
-                            <span class="tl-arrow" aria-hidden="true">→</span>
-                            <div class="tl-flow-box">
-                                <span class="tl-flow-icon"><i class="fas fa-exchange-alt" aria-hidden="true"></i></span>
-                                <strong>Exchange</strong>
-                                <small>Execute order</small>
-                            </div>
+                        <span class="tl-map-status"><i class="fas fa-check" aria-hidden="true"></i> Received</span>
+                    </div>
+                    <div class="tl-map-connector tl-map-inbound">Webhook payload <i class="fas fa-arrow-down" aria-hidden="true"></i></div>
+                    <div class="tl-map-node tl-map-engine">
+                        <span class="tl-map-icon"><i class="fas fa-bolt" aria-hidden="true"></i></span>
+                        <div class="tl-map-copy">
+                            <span>02 · Execution engine</span>
+                            <strong>{{ $settings->general->site_name ?? 'Tradeless' }}</strong>
+                            <small>Validate the signal and apply bot rules</small>
                         </div>
-                        <div class="tl-preview-label tl-preview-metrics"><span>Bot overview</span><small>Sample position</small></div>
-                        <div class="tl-signal-grid">
-                            <div class="tl-metric"><small>Exchange</small><strong>Bybit Futures</strong></div>
-                            <div class="tl-metric"><small>Position</small><strong class="tl-positive">LONG</strong></div>
-                            <div class="tl-metric"><small>Automation</small><strong>Webhook</strong></div>
-                            <div class="tl-metric"><small>Copying</small><strong>3 accounts</strong></div>
-                        </div>
-                        <div class="tl-preview-activity">
-                            <div class="tl-preview-label"><span>Execution activity</span><small>Example events</small></div>
-                            <div class="tl-preview-event"><span><i class="fas fa-check-circle" aria-hidden="true"></i> Webhook received</span><small>Validated</small></div>
-                            <div class="tl-preview-event"><span><i class="fas fa-check-circle" aria-hidden="true"></i> Exchange order submitted</span><small>Accepted</small></div>
+                        <span class="tl-map-status"><i class="fas fa-check" aria-hidden="true"></i> Validated</span>
+                        <div class="tl-map-controls" aria-label="Example bot controls">
+                            <span><i class="fas fa-shield-alt" aria-hidden="true"></i> Token check</span>
+                            <span><i class="fas fa-sliders-h" aria-hidden="true"></i> Position rules</span>
+                            <span><i class="fas fa-lock" aria-hidden="true"></i> Risk controls</span>
                         </div>
                     </div>
+                    <div class="tl-map-connector tl-map-outbound">Order intent <i class="fas fa-arrow-down" aria-hidden="true"></i></div>
+                    <div class="tl-map-node tl-map-destination">
+                        <img class="tl-map-exchange" src="{{ asset('assets/landing/exchange-logos/bybit.png') }}" alt="" width="42" height="42">
+                        <div class="tl-map-copy">
+                            <span>03 · Exchange execution</span>
+                            <strong>Bybit Futures</strong>
+                            <small>Example market order</small>
+                        </div>
+                        <span class="tl-map-status"><i class="fas fa-check" aria-hidden="true"></i> Submitted</span>
+                    </div>
                 </div>
+                <p class="tl-map-note"><img src="{{ asset('assets/landing/coin-logos/btc.png') }}" alt="" width="20" height="20"> Illustrative workflow only · no live account or order data.</p>
             </article>
         </div>
     </header>
@@ -407,14 +401,16 @@
     <section class="tl-cta" aria-labelledby="closing-cta-heading">
         <div class="container">
             <div class="tl-cta-box">
-                <span class="tl-cta-kicker"><i class="fas fa-bolt" aria-hidden="true"></i> Ready to automate?</span>
-                <h2 id="closing-cta-heading">Build the automation once.<br><span class="tl-accent-text">Run it where you trade.</span></h2>
-                <p>Connect your exchange, create your bot, and start testing your {{ $settings->general->site_name ?? 'Tradeless' }} workflow.</p>
+                <div class="tl-cta-copy">
+                    <span class="tl-cta-kicker"><i class="fas fa-bolt" aria-hidden="true"></i> Ready to automate?</span>
+                    <h2 id="closing-cta-heading">Build the automation once. <span class="tl-accent-text">Run it where you trade.</span></h2>
+                    <p>Connect your exchange, create your bot, and start testing your {{ $settings->general->site_name ?? 'Tradeless' }} workflow.</p>
+                </div>
                 <div class="tl-cta-actions">
                     <a class="tl-button ldp-btn-gradient" href="#pricing">Start Automating <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
                     <a class="tl-button ldp-btn-outline" href="#how">See How It Works</a>
+                    <div class="tl-proof"><span>Your exchange account</span><span>Your own execution rules</span></div>
                 </div>
-                <div class="tl-proof"><span>Your exchange account</span><span>Your own execution rules</span></div>
             </div>
             <p class="tl-disclaimer">Educational only, not financial advice. Trading involves risk. Past performance is not indicative of future results.</p>
         </div>
