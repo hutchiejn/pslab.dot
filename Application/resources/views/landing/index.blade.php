@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="description" content="Explore cryptocurrency guides, compare crypto exchanges, use free trading calculators, and automate TradingView alerts with {{ $settings->general->site_name ?? 'Tradeless' }}.">
+    <meta name="description" content="Automate TradingView alerts, connect exchanges and privately share trading bots. Explore cryptocurrency guides and free calculators with {{ $settings->general->site_name ?? 'Tradeless' }}.">
     <meta name="keywords" content="cryptocurrency guides, crypto exchange reviews, trading calculators, TradingView automation, copy trading">
     <meta name="author" content="{{ $settings->general->site_name ?? 'Tradeless' }}">
     <meta name="google-site-verification" content="erF7wF3FDNm2Rra4V0OhZODMZ9eeNT49fodpsl3x3mw" />
     
     <!-- Open Graph meta tags -->
-    <meta property="og:title" content="{{ $settings->general->site_name ?? 'Tradeless' }} - Learn Crypto, Compare Exchanges &amp; Automate Trading">
-    <meta property="og:description" content="Explore crypto guides, exchange reviews, trading tools and TradingView automation.">
+    <meta property="og:title" content="{{ $settings->general->site_name ?? 'Tradeless' }} - Automated Trading &amp; Crypto Resources">
+    <meta property="og:description" content="Turn TradingView alerts into automated exchange orders, privately share bots, and explore crypto guides and tools.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url()->current() }}">
     @if(isset($settings->media->og_image))
@@ -20,10 +20,10 @@
     
     <!-- Twitter Card meta tags -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{{ $settings->general->site_name ?? 'Tradeless' }} - Learn Crypto, Compare Exchanges &amp; Automate Trading">
-    <meta name="twitter:description" content="Explore crypto guides, exchange reviews, trading tools and TradingView automation.">
+    <meta name="twitter:title" content="{{ $settings->general->site_name ?? 'Tradeless' }} - Automated Trading &amp; Crypto Resources">
+    <meta name="twitter:description" content="Turn TradingView alerts into automated exchange orders, privately share bots, and explore crypto guides and tools.">
     
-    <title>{{ $settings->general->site_name ?? 'Tradeless' }} - Learn Crypto, Compare Exchanges &amp; Automate Trading</title>
+    <title>{{ $settings->general->site_name ?? 'Tradeless' }} - Automated Trading &amp; Crypto Resources</title>
     
     <!-- Preconnect to external domains -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
