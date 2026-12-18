@@ -160,6 +160,7 @@
     grid-template-columns: minmax(0, 1fr);
 }
 .psl-automation-home .tl-map-node {
+    position: relative;
     display: grid;
     grid-template-columns: 42px minmax(0, 1fr) auto;
     align-items: center;
@@ -245,6 +246,7 @@
     white-space: nowrap;
 }
 .psl-automation-home .tl-map-connector {
+    position: relative;
     width: fit-content;
     margin-left: 39%;
     padding: 12px 0 12px 10px;
@@ -255,6 +257,61 @@
 }
 .psl-automation-home .tl-map-connector i { margin-left: 5px; color: var(--ldp-accent); }
 .psl-automation-home .tl-map-outbound { margin-left: 59%; }
+/* A single illustrative signal moves down the existing path, without shifting any cards. */
+.psl-automation-home .tl-map-packet {
+    position: absolute;
+    z-index: 1;
+    left: -1px;
+    top: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ldp-accent2);
+    box-shadow: 0 0 12px var(--ldp-accent2);
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .psl-automation-home .tl-map-playing .tl-map-node::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border: 1px solid var(--ldp-accent2);
+        border-radius: inherit;
+        box-shadow: 0 0 20px color-mix(in srgb, var(--ldp-accent2) 42%, transparent);
+        opacity: 0;
+        pointer-events: none;
+        animation: tl-map-stage 1.15s ease-out both;
+    }
+    .psl-automation-home .tl-map-playing .tl-map-source::after { animation-delay: .15s; }
+    .psl-automation-home .tl-map-playing .tl-map-engine::after { animation-delay: 1.35s; }
+    .psl-automation-home .tl-map-playing .tl-map-destination::after {
+        border-color: var(--ldp-good);
+        box-shadow: 0 0 20px color-mix(in srgb, var(--ldp-good) 42%, transparent);
+        animation-delay: 3.15s;
+    }
+    .psl-automation-home .tl-map-playing .tl-map-packet {
+        animation: tl-map-travel .8s ease-in-out both;
+    }
+    .psl-automation-home .tl-map-playing .tl-map-inbound .tl-map-packet { animation-delay: .65s; }
+    .psl-automation-home .tl-map-playing .tl-map-outbound .tl-map-packet {
+        background: var(--ldp-good);
+        box-shadow: 0 0 12px var(--ldp-good);
+        animation-delay: 2.45s;
+    }
+}
+@keyframes tl-map-travel {
+    0% { top: 0; opacity: 0; }
+    15% { opacity: 1; }
+    85% { opacity: 1; }
+    100% { top: 100%; opacity: 0; }
+}
+@keyframes tl-map-stage {
+    0%, 100% { opacity: 0; }
+    25%, 65% { opacity: 1; }
+}
+
 .psl-automation-home .tl-map-controls {
     grid-column: 1 / -1;
     display: flex;

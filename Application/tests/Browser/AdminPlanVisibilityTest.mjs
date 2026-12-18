@@ -254,6 +254,42 @@ try {
                 assert.equal(await preview.locator('.tl-map-node').count(), 3);
                 assert.equal(await preview.locator('.tl-map-connector').count(), 2);
                 assert.equal(await preview.locator('.tl-map-controls span').count(), 3);
+                // The diagram remains readable without motion; enable motion again to inspect its real CSS timeline.
+                await preview.scrollIntoViewIfNeeded();
+                await publicPage.waitForFunction(() => document.querySelector('.tl-signal-map').classList.contains('tl-map-playing'));
+                await publicPage.emulateMedia({ reducedMotion: 'reduce' });
+                const packets = preview.locator('.tl-map-packet');
+                assert.equal(await packets.count(), 2);
+                await publicPage.waitForFunction(() => matchMedia('(prefers-reduced-motion: reduce)').matches && [...document.querySelectorAll('.tl-map-packet')].every(packet => getComputedStyle(packet).opacity === '0' && packet.getAnimations().length === 0), null, { timeout: 3000 });
+                assert.ok(await preview.evaluate(el => [...el.querySelectorAll('.tl-map-packet')].every(packet => packet.getAnimations().length === 0 && getComputedStyle(packet).opacity === '0')), 'Reduced motion keeps the static diagram');
+                assert.ok(await preview.evaluate(el => [...el.querySelectorAll('.tl-map-node')].every(node => getComputedStyle(node, '::after').animationName === 'none')), 'Reduced motion disables stage pulses');
+                await publicPage.emulateMedia({ reducedMotion: 'no-preference' });
+                await publicPage.waitForFunction(() => [...document.querySelectorAll('.tl-map-packet')].every(packet => getComputedStyle(packet).animationName === 'tl-map-travel' && packet.getAnimations().length > 0), null, { timeout: 3000 });
+                const motion = await preview.evaluate(el => {
+                    const nodes = [...el.querySelectorAll('.tl-map-node')].map(node => {
+                        const style = getComputedStyle(node, '::after');
+                        return [style.animationName, Number.parseFloat(style.animationDelay), Number.parseFloat(style.animationDuration), style.animationIterationCount];
+                    });
+                    const packets = [...el.querySelectorAll('.tl-map-packet')].map(packet => {
+                        const animation = packet.getAnimations()[0];
+                        if (!animation) return null;
+                        const timing = animation.effect.getTiming();
+                        animation.pause();
+                        animation.currentTime = timing.delay + timing.duration * 0.25;
+                        const start = packet.getBoundingClientRect().top;
+                        const visible = Number(getComputedStyle(packet).opacity);
+                        animation.currentTime = timing.delay + timing.duration * 0.75;
+                        const end = packet.getBoundingClientRect().top;
+                        animation.finish();
+                        return { delay: timing.delay, duration: timing.duration, iterations: timing.iterations, travel: end - start, visible };
+                    });
+                    return { nodes, packets };
+                });
+                assert.deepEqual(motion.nodes.map(node => node[0]), ['tl-map-stage', 'tl-map-stage', 'tl-map-stage']);
+                assert.ok(motion.nodes.every(node => node[1] + node[2] < 5 && node[3] === '1'));
+                assert.ok(motion.packets.every(packet => packet && packet.travel > 10 && packet.visible > 0 && packet.iterations === 1 && packet.delay + packet.duration < 5000), 'Signals move down each connector once: ' + JSON.stringify(motion));
+                assert.ok(motion.packets[0].delay < motion.packets[1].delay && motion.nodes[0][1] < motion.nodes[1][1] && motion.nodes[1][1] < motion.nodes[2][1], 'The illustrative flow progresses in sequence');
+                await publicPage.evaluate(() => window.scrollTo(0, 0));
                 assert.match(await preview.locator('.tl-map-source').innerText(), /TradingView/);
                 assert.match(await preview.locator('.tl-map-engine').innerText(), /Validate the signal and apply bot rules/);
                 assert.match(await preview.locator('.tl-map-destination').innerText(), /Bybit Futures/);
@@ -377,14 +413,17 @@ try {
                                 padding: [style.paddingLeft, style.paddingRight],
                                 outline: [style.borderTopWidth, style.borderTopStyle, style.borderTopColor],
                                 themeWidth: toggle.getBoundingClientRect().width,
+                                signInWidth: signin.getBoundingClientRect().width,
+                                actionGap: signup.getBoundingClientRect().left - signin.getBoundingClientRect().right,
                                 themeToSignIn: label.left - icon.getBoundingClientRect().right,
                                 signInToSignUp: signup.getBoundingClientRect().left - label.right,
                             };
                         });
-                        assert.deepEqual(authSpacing.padding, ['6px', '6px'], 'Global !important padding must not make Sign In oversized');
+                        assert.deepEqual(authSpacing.padding, ['12px', '12px'], 'Global !important padding must not make Sign In oversized');
                         assert.equal(authSpacing.themeWidth, 32);
                         assert.deepEqual(authSpacing.outline, ['3px', 'solid', 'rgba(152, 86, 236, 0.55)'], 'Sign In outline is visibly restored in both themes');
-                        assert.ok(authSpacing.themeToSignIn >= 0 && authSpacing.themeToSignIn <= 25 && authSpacing.signInToSignUp >= 0 && authSpacing.signInToSignUp <= 15, 'Visible gaps around Sign In are compact: ' + JSON.stringify(authSpacing));
+                        assert.ok(authSpacing.signInWidth >= 88 && authSpacing.signInWidth <= 104, 'Sign In is wider without restoring oversized spacing: ' + JSON.stringify(authSpacing));
+                        assert.ok(Math.abs(authSpacing.actionGap - 4) < 1 && authSpacing.themeToSignIn >= 0 && authSpacing.themeToSignIn <= 36 && authSpacing.signInToSignUp >= 0 && authSpacing.signInToSignUp <= 25, 'Visible gaps around the wider button remain compact: ' + JSON.stringify(authSpacing));
                         for (const trigger of [navTools, navLearn, navMore]) {
                             await trigger.click();
                             assert.equal(await trigger.getAttribute('aria-expanded'), 'true');

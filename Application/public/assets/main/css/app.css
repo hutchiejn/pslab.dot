@@ -5938,8 +5938,8 @@ html[data-theme="dark"] .nav-bar[data-nav-design="026c"] .nav-account-panel .dro
     }
     .public-site-navbar[data-shared-navigation="public"][data-nav-design="026c"] .nav-bar-auth .ldp-signin-btn {
         /* The global extra.css Sign In rule uses 36px !important padding. */
-        padding-inline: 6px !important;
-        min-width: 0;
+        padding-inline: 12px !important;
+        min-width: 88px;
         border: 3px solid rgb(152 86 236 / 55%) !important;
     }
 }
