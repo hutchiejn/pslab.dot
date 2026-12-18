@@ -891,6 +891,110 @@ try {
             console.log('PASS Admin settings form saved site branding and Marketplace visibility. Guest branding and navigation updated, and listing and detail returned 404 then 200.');
         } else {
             console.log('PASS Admin plan visibility saved, hid and restored the plan on the homepage and pricing page, and preserved its subscription.');
+            if (ci) {
+                // Real public auth flows against the same disposable fixture/database.
+                const authPage = await guest.newPage();
+                const returnTo = origin + '/register/success';
+                const entry = '/login?return_to=' + encodeURIComponent(returnTo);
+                assert.equal((await go(authPage, entry)).status(), 200);
+                assert.equal(await authPage.locator('form input[name="_token"]').count(), 1);
+                assert.equal(await authPage.locator('input[name="return_to"]').inputValue(), returnTo);
+                async function assertAuthLayout(title) {
+                    await authPage.getByRole('heading', { level: 1, name: title, exact: true }).waitFor();
+                    const form = authPage.locator('.auth-entry-card');
+                    const nav = authPage.locator('.sign-nav-entry');
+                    const submitButton = form.getByRole('button', { name: title, exact: true });
+                    assert.equal(await form.locator('.login-with .btn-social').count(), 1, 'Enabled synthetic OAuth link remains visible');
+                    assert.equal(new URL(await form.locator('.login-with .btn-social').getAttribute('href')).pathname, '/oauth/google');
+                    for (const theme of ['light', 'dark']) {
+                        await authPage.evaluate(theme => window.PinescriptLabTheme.set(theme), theme);
+                        for (const width of [1440, 390, 320]) {
+                            await authPage.setViewportSize({ width, height: 900 });
+                            const bounds = await form.boundingBox();
+                            assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= width + 1, 'Auth card fits: ' + JSON.stringify({ width, bounds }));
+                            assert.ok(await submitButton.evaluate(el => el.getBoundingClientRect().height >= 44));
+                            assert.ok(await authPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Auth page must not scroll sideways');
+                            const navAction = nav.locator('.auth-nav-action');
+                            const toggle = nav.locator('[data-theme-toggle]');
+                            assert.ok(await navAction.isVisible(), 'Auth switch remains readable on mobile');
+                            const actionBounds = await navAction.boundingBox();
+                            const toggleBounds = await toggle.boundingBox();
+                            assert.ok(actionBounds && toggleBounds && actionBounds.height >= 44 && toggleBounds.width >= 44);
+                            assert.ok(Math.abs(actionBounds.x - (toggleBounds.x + toggleBounds.width) - 10) < 1);
+                            assert.ok(Math.abs(bounds.x - (width - bounds.width) / 2) <= 12, 'Form remains centered');
+                            if (width === 1440) {
+                                assert.ok(await nav.getByRole('link', { name: 'Back to home' }).isVisible());
+                            }
+
+                        }
+                    }
+                    assert.ok(await form.locator('[name="email"]').evaluate(el => !!el.labels?.length && el.autocomplete === 'email'));
+                }
+                await assertAuthLayout('Sign In');
+                assert.equal(await authPage.getByRole('link', { name: 'Forgot Your Password?', exact: true }).count(), 1);
+                assert.equal(await authPage.locator('input[name="remember"]').count(), 1);
+                await authPage.locator('.sign-nav-entry .auth-nav-action').click();
+                await authPage.waitForURL('**/register?return_to=*');
+                assert.equal(await authPage.locator('input[name="return_to"]').inputValue(), returnTo);
+                await assertAuthLayout('Sign Up');
+                assert.equal(await authPage.locator('.sign-nav-entry .auth-nav-outline').count(), 1);
+                assert.equal(await authPage.locator('.auth-entry-switch a').getAttribute('href'), await authPage.locator('.sign-nav-entry .auth-nav-action').getAttribute('href'));
+                assert.equal(await authPage.locator('input[name="password"]').getAttribute('autocomplete'), 'new-password');
+                assert.equal(await authPage.locator('input[name="password_confirmation"]').getAttribute('minlength'), '8');
+                assert.equal(await authPage.locator('#terms').count(), 1);
+                assert.equal(await authPage.locator('form input[name="_token"]').count(), 1);
+                assert.deepEqual(await fixture('auth-account'), { count: 0, passwordMatches: false, loginLogs: 0 });
+                const csrfRejected = await authPage.request.post(origin + '/register', { form: { email: 'auth-redesign@example.invalid', password: token, password_confirmation: token, terms: 'on' }, maxRedirects: 0 });
+                assert.equal(csrfRejected.status(), 419, 'Missing CSRF token is rejected');
+                await authPage.getByLabel('Email address', { exact: true }).fill('auth-redesign@example.invalid');
+                await authPage.getByLabel('Password', { exact: true }).fill(token);
+                await authPage.getByLabel('Confirm password', { exact: true }).fill(token + '-wrong');
+                await authPage.locator('#terms').check();
+                const [invalidRegistration] = await Promise.all([
+                    authPage.waitForResponse(response => new URL(response.url()).pathname === '/register' && response.request().method() === 'POST'),
+                    authPage.locator('.sign-box').getByRole('button', { name: 'Sign Up', exact: true }).click(),
+                ]);
+                assert.equal(invalidRegistration.status(), 302);
+                await authPage.locator('#register-password-error').waitFor();
+                assert.equal(await authPage.locator('#register-password').getAttribute('aria-invalid'), 'true');
+                assert.deepEqual(await fixture('auth-account'), { count: 0, passwordMatches: false, loginLogs: 0 });
+                await authPage.getByLabel('Password', { exact: true }).fill(token);
+                await authPage.getByLabel('Confirm password', { exact: true }).fill(token);
+                await authPage.locator('#terms').check();
+                const [registration] = await Promise.all([
+                    authPage.waitForResponse(response => new URL(response.url()).pathname === '/register' && response.request().method() === 'POST'),
+                    authPage.locator('.sign-box').getByRole('button', { name: 'Sign Up', exact: true }).click(),
+                ]);
+                assert.equal(registration.status(), 302);
+                await authPage.waitForURL(returnTo);
+                await authPage.getByText('Registration successful', { exact: true }).waitFor();
+                assert.deepEqual(await fixture('auth-account'), { count: 1, passwordMatches: true, loginLogs: 1 });
+                assert.equal((await go(authPage, '/register/success')).status(), 200);
+                await authPage.locator('form[action$="/logout"] button').click();
+                await authPage.waitForURL(origin + '/');
+                assert.equal((await go(authPage, entry)).status(), 200);
+                await authPage.getByLabel('Email address', { exact: true }).fill('auth-redesign@example.invalid');
+                await authPage.getByLabel('Password', { exact: true }).fill(token + '-wrong');
+                const [invalidLogin] = await Promise.all([
+                    authPage.waitForResponse(response => new URL(response.url()).pathname === '/login' && response.request().method() === 'POST'),
+                    authPage.locator('.sign-box').getByRole('button', { name: 'Sign In', exact: true }).click(),
+                ]);
+                assert.equal(invalidLogin.status(), 302);
+                await authPage.locator('#login-email-error').waitFor();
+                assert.equal(await authPage.locator('#login-email').getAttribute('aria-invalid'), 'true');
+                await authPage.getByLabel('Password', { exact: true }).fill(token);
+                const [loginResponse] = await Promise.all([
+                    authPage.waitForResponse(response => new URL(response.url()).pathname === '/login' && response.request().method() === 'POST'),
+                    authPage.locator('.sign-box').getByRole('button', { name: 'Sign In', exact: true }).click(),
+                ]);
+                assert.equal(loginResponse.status(), 302);
+                await authPage.waitForURL(returnTo);
+                assert.equal((await go(authPage, '/register/success')).status(), 200);
+                await authPage.getByText('Registration successful', { exact: true }).waitFor();
+                assert.deepEqual(await fixture('auth-account'), { count: 1, passwordMatches: true, loginLogs: 1 });
+                await authPage.close();
+                console.log('PASS Auth redesign: desktop/mobile and themes, preserved OAuth link, CSRF and password mismatch rejection, persisted registration, invalid login rejection and real successful login.');
+            }
         }
     }
     }

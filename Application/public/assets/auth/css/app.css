@@ -993,3 +993,126 @@ html[data-theme="light"] .auth-entry-page .sign-footer {
 .dark .lang .auth-dropdown-btn {
     color: #ffffff;
 }
+
+/* Focused sign-in and registration: keep the existing single-column flow. */
+.sign-nav-entry {
+    height: 72px;
+}
+.sign-nav-entry .auth-nav-actions {
+    --bs-gutter-x: 10px;
+    --bs-gutter-y: 0;
+}
+.sign-nav-entry .theme-toggle {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 10px;
+}
+.sign-nav-entry .theme-toggle__label {
+    display: none;
+}
+.sign-nav-entry .auth-nav-home {
+    color: var(--color-text-muted);
+    font-weight: 500;
+    font-size: 14px;
+    margin-right: 10px;
+}
+.sign-nav-entry .auth-nav-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 88px;
+    padding: 0 15px;
+    border-radius: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.sign-nav-entry .auth-nav-outline {
+    color: var(--color-text);
+    border: 2px solid color-mix(in srgb, var(--color-primary) 55%, transparent);
+}
+.sign-nav-entry .auth-nav-outline:hover {
+    background: var(--color-primary-soft);
+    color: var(--color-text);
+}
+.auth-entry-page .sign-body:has(.auth-entry-card) {
+    background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--color-primary) 8%, transparent), transparent 65%);
+}
+.auth-entry-page .auth-entry-card {
+    max-width: 440px;
+    padding: clamp(22px, 5vw, 38px);
+    border: 1px solid var(--color-border);
+    border-radius: 18px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.10);
+}
+.auth-entry-heading {
+    margin-bottom: 26px;
+}
+.auth-entry-heading h1 {
+    font-size: clamp(24px, 4vw, 30px);
+    font-weight: 700;
+    letter-spacing: -.035em;
+    margin-bottom: 8px;
+    color: var(--color-text);
+}
+.auth-entry-heading p,
+.auth-entry-hint,
+.auth-entry-switch {
+    color: var(--color-text-muted);
+}
+.auth-entry-heading p {
+    margin: 0;
+    line-height: 1.55;
+}
+.auth-entry-card .form-label {
+    font-size: 14px;
+    font-weight: 500;
+}
+.auth-entry-card .form-control {
+    border-radius: 9px;
+    min-height: 46px;
+}
+.auth-entry-card .form-control[aria-invalid="true"] {
+    border-color: var(--color-danger) !important;
+}
+.auth-entry-card .btn-md {
+    min-height: 46px;
+    border-radius: 10px;
+}
+.auth-entry-card .row .link {
+    font-size: 13px;
+}
+.auth-entry-hint,
+.auth-entry-error {
+    display: block;
+    margin: 6px 0 0;
+    font-size: 12px;
+}
+.auth-entry-error {
+    color: var(--color-danger);
+}
+.auth-entry-switch {
+    margin: 22px 0 0;
+    padding-top: 18px;
+    border-top: 1px solid var(--color-border);
+    text-align: center;
+    font-size: 14px;
+}
+.auth-entry-switch a {
+    font-weight: 600;
+}
+@media (max-width: 499.98px) {
+    .sign-nav-entry {
+        height: 64px;
+    }
+    .sign-nav-entry .auth-nav-action {
+        min-width: 78px;
+        padding-inline: 10px;
+        font-size: 14px;
+    }
+    .auth-entry-page .sign-body:has(.auth-entry-card) {
+        padding-block: 24px;
+    }
+}

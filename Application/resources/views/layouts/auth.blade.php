@@ -12,6 +12,7 @@
 
 <body class="{{ request()->routeIs('login', 'register', 'register.success') ? 'auth-entry-page' : '' }}">
     @php
+        $isAuthEntry = request()->routeIs('login', 'register');
         $authReturnTo = old('return_to', $returnTo ?? request()->query('return_to'));
         $loginLink = route('login') . ($authReturnTo ? '?return_to=' . urlencode($authReturnTo) : '');
         $registerLink = route('register') . ($authReturnTo ? '?return_to=' . urlencode($authReturnTo) : '');
@@ -23,7 +24,7 @@
         $registrationEnabled = (bool) data_get($settings ?? null, 'actions.registration_status', true);
     @endphp
     <div class="sign">
-        <nav class="sign-nav">
+        <nav class="sign-nav{{ $isAuthEntry ? ' sign-nav-entry' : '' }}" aria-label="{{ __('Account navigation') }}">
             <div class="container h-100">
                 <div class="row row-cols-auto justify-content-between align-items-center flex-nowrap h-100">
                     <div class="col sign-nav-brand">
@@ -35,7 +36,12 @@
                         </a>
                     </div>
                     <div class="col">
-                        <div class="row row-cols-auto g-2 align-items-center flex-nowrap">
+                        <div class="row row-cols-auto g-2 align-items-center flex-nowrap auth-nav-actions">
+                            @if ($isAuthEntry)
+                                <div class="col d-none d-md-block">
+                                    <a class="auth-nav-home" href="{{ route('home') }}">{{ __('Back to home') }}</a>
+                                </div>
+                            @endif
                             <div class="col">
                                 @include('includes.theme-toggle')
                             </div>
@@ -69,17 +75,13 @@
                                     </form>
                                 @else
                                     @if (request()->routeIs('register'))
-                                        <a href="{{ $loginLink }}" class="btn btn-outline-primary ldp-btn-gradient">
-                                            <i class="fa fa-sign-in"></i>
-                                            <span
-                                                class="ms-1 d-none d-sm-inline-block">{{ lang('Sign In', 'auth') }}</span>
+                                        <a href="{{ $loginLink }}" class="auth-nav-action auth-nav-outline">
+                                            {{ lang('Sign In', 'auth') }}
                                         </a>
                                     @elseif(request()->routeIs('login'))
                                         @if ($registrationEnabled)
-                                            <a href="{{ $registerLink }}" class="btn btn-outline-primary ldp-btn-gradient">
-                                                <i class="fas fa-user-plus"></i>
-                                                <span
-                                                    class="ms-1 d-none d-sm-inline-block">{{ lang('Sign Up', 'auth') }}</span>
+                                            <a href="{{ $registerLink }}" class="auth-nav-action ldp-btn-gradient">
+                                                {{ lang('Sign Up', 'auth') }}
                                             </a>
                                         @endif
                                     @else

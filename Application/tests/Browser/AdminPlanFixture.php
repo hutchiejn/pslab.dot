@@ -48,7 +48,7 @@ if (!$directory || !$scratch || dirname($directory) !== $scratch || !str_starts_
         || ini_get('allow_url_fopen') || function_exists('curl_exec') || function_exists('stream_socket_client')
         || PDO::getAvailableDrivers() !== ['sqlite']))
     || (!$local && PHP_SAPI !== 'cli-server' && !in_array($command, ['seed', 'subscription'], true)
-        && !($ci && $command === 'homepage-marketplace'))) {
+        && !($ci && in_array($command, ['homepage-marketplace', 'auth-account'], true)))) {
     throw new RuntimeException('Start this fixture using the Playwright admin plan test.');
 }
 
@@ -75,6 +75,23 @@ if ($ci && $command === 'homepage-marketplace') {
     }
     $pdo->commit();
     echo json_encode(['previous' => $previous, 'enabled' => $input['enabled']], JSON_THROW_ON_ERROR);
+    return;
+}
+
+// Read only the one synthetic account created by the browser auth acceptance check.
+if ($ci && $command === 'auth-account') {
+    if (realpath($database) !== $database || !is_file($database) || is_link($database)) {
+        throw new RuntimeException('The disposable database is missing.');
+    }
+    $pdo = new PDO('sqlite:'.$database);
+    $pdo->exec('PRAGMA query_only = ON');
+    $rows = $pdo->query("SELECT id, password FROM users WHERE email = 'auth-redesign@example.invalid'")->fetchAll(PDO::FETCH_ASSOC);
+    $logs = (int) $pdo->query("SELECT COUNT(*) FROM user_logs INNER JOIN users ON users.id = user_logs.user_id WHERE users.email = 'auth-redesign@example.invalid'")->fetchColumn();
+    echo json_encode([
+        'count' => count($rows),
+        'passwordMatches' => count($rows) === 1 && password_verify($token, $rows[0]['password']),
+        'loginLogs' => $logs,
+    ], JSON_THROW_ON_ERROR);
     return;
 }
 
@@ -264,7 +281,15 @@ if ($command === 'seed') {
                 'control' => $control->name,
             ];
             if (!$blogSilo && getenv('PSLAB_ADMIN_FORMS_CI') === '1') {
-                Settings::updateSettings('actions', ['registration_status' => 1], true);
+                Settings::updateSettings('actions', ['registration_status' => 1, 'email_verification_status' => 0], true);
+                Settings::updateSettings('general', ['terms_of_service_link' => route('terms'), 'site_url' => config('app.url')], true);
+                (require database_path('migrations/2024_11_01_181001_create_oauth_providers_table.php'))->up();
+                require_once database_path('migrations/2021_11_03_225531_create_countries_table.php');
+                (new CreateCountriesTable())->up();
+                DB::table('oauth_providers')->insert([
+                    'name' => 'Google', 'alias' => 'google', 'logo' => 'images/logo-dark.png',
+                    'credentials' => '{}', 'status' => 1,
+                ]);
                 // Real catalog rows, with synthetic HTTPS image destinations. No external image is fetched by CI.
                 (new \Database\Seeders\ExchangesSeeder())->run();
                 foreach (['binance', 'bitget', 'kucoin', 'okx'] as $vendor) {

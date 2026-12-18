@@ -4,30 +4,36 @@
     @php
         $resolvedReturnTo = old('return_to', $returnTo ?? request()->query('return_to'));
     @endphp
-    <div class="sign-box">
-        <h4>{{ lang('Sign Up', 'auth') }}</h4>
-        <p class="text-muted fw-light mb-4">{{ lang('Enter your details to create an account.', 'auth') }}.</p>
+    <div class="sign-box auth-entry-card">
+        <div class="auth-entry-heading">
+            <h1>{{ lang('Sign Up', 'auth') }}</h1>
+            <p>{{ lang('Enter your details to create an account.', 'auth') }}</p>
+        </div>
         <form action="{{ route('register') }}" method="POST">
             @csrf
             @if (!empty($resolvedReturnTo))
                 <input type="hidden" name="return_to" value="{{ $resolvedReturnTo }}">
             @endif
             <div class="mb-3">
-                <label class="form-label">{{ lang('Email address', 'forms') }}</label>
-                <input type="email" name="email" class="form-control form-control-md" value="{{ old('email') }}"
-                    placeholder="{{ lang('Email address', 'forms') }}" required>
+                <label class="form-label" for="register-email">{{ lang('Email address', 'forms') }}</label>
+                <input id="register-email" type="email" name="email" class="form-control form-control-md" value="{{ old('email') }}"
+                    autocomplete="email" placeholder="{{ lang('Email address', 'forms') }}"
+                    @error('email') aria-invalid="true" aria-describedby="register-email-error" @enderror required>
+                @error('email') <p id="register-email-error" class="auth-entry-error" role="alert">{{ $message }}</p> @enderror
             </div>
             <div class="mb-3">
-                <label class="form-label">{{ lang('Password', 'forms') }}
-                </label>
-                <input type="password" name="password" class="form-control form-control-md"
-                    placeholder="{{ lang('Password', 'forms') }}" minlength="8" required>
+                <label class="form-label" for="register-password">{{ lang('Password', 'forms') }}</label>
+                <input id="register-password" type="password" name="password" class="form-control form-control-md"
+                    autocomplete="new-password" placeholder="{{ lang('Password', 'forms') }}" minlength="8"
+                    aria-describedby="register-password-hint @error('password') register-password-error @enderror"
+                    @error('password') aria-invalid="true" @enderror required>
+                <small id="register-password-hint" class="auth-entry-hint">{{ __('Use at least 8 characters.') }}</small>
+                @error('password') <p id="register-password-error" class="auth-entry-error" role="alert">{{ $message }}</p> @enderror
             </div>
             <div class="mb-3">
-                <label class="form-label">{{ lang('Confirm password', 'forms') }}
-                </label>
-                <input type="password" name="password_confirmation" class="form-control form-control-md"
-                    placeholder="{{ lang('Confirm password', 'forms') }}" minlength="8" required>
+                <label class="form-label" for="register-confirmation">{{ lang('Confirm password', 'forms') }}</label>
+                <input id="register-confirmation" type="password" name="password_confirmation" class="form-control form-control-md"
+                    autocomplete="new-password" placeholder="{{ lang('Confirm password', 'forms') }}" minlength="8" required>
             </div>
             @if ($settings->general->terms_of_service_link)
                 <div class="mb-3">
@@ -45,5 +51,6 @@
             <button class="btn btn-primary ldp-btn-gradient btn-md w-100">{{ lang('Sign Up', 'auth') }}</button>
         </form>
         <x-oauth-buttons />
+        <p class="auth-entry-switch">{{ __('Already have an account?') }} <a href="{{ route('login', $resolvedReturnTo ? ['return_to' => $resolvedReturnTo] : []) }}">{{ lang('Sign In', 'auth') }}</a></p>
     </div>
 @endsection
