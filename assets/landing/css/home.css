@@ -521,6 +521,7 @@
     border-radius: var(--ldp-radius);
     background: var(--ldp-card);
 }
+.psl-automation-home .tl-coin-logo,
 .psl-automation-home .tl-exchange-logo {
     display: block;
     flex: 0 0 42px;
@@ -1159,7 +1160,6 @@
 .psl-automation-home .tl-coin-grid a + a {
     border-inline-start: 1px solid var(--ldp-stroke);
 }
-.psl-automation-home .tl-coin-symbol,
 .psl-automation-home .tl-exchange-icon {
     display: grid;
     place-items: center;
@@ -1256,7 +1256,7 @@
     .psl-automation-home .tl-coin-grid a { padding: 10px 6px; gap: 7px; }
     .psl-automation-home .tl-coin-grid a:nth-child(odd) { border-inline-start: 0; }
     .psl-automation-home .tl-coin-grid a:nth-child(n+3) { border-top: 1px solid var(--ldp-stroke); }
-    .psl-automation-home .tl-coin-symbol { flex-basis: 36px; min-height: 36px; }
+    .psl-automation-home .tl-coin-logo { flex-basis: 36px; width: 36px; height: 36px; }
     .psl-automation-home .tl-guide-grid { grid-template-columns: 1fr; }
     .psl-automation-home .tl-exchange-row { flex-wrap: wrap; padding: 14px; }
     .psl-automation-home .tl-review-button { margin-left: 56px; }

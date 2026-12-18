@@ -283,7 +283,7 @@
             <div class="container tl-coin-grid">
                 @foreach (['BTC' => 'Bitcoin', 'ETH' => 'Ethereum', 'SOL' => 'Solana', 'XRP' => 'XRP'] as $ticker => $coin)
                     <a href="{{ route('learn.index', ['topic' => 'cryptocurrencies', 'q' => $coin]) }}">
-                        <span class="tl-coin-symbol">{{ $ticker }}</span>
+                        <img class="tl-coin-logo" src="{{ asset('assets/landing/coin-logos/'.strtolower($ticker).'.png') }}" alt="" width="42" height="42">
                         <span><strong>{{ $coin }}</strong><small>Coin guides</small></span>
                         <span class="tl-link-arrow" aria-hidden="true">↗</span>
                     </a>
@@ -317,7 +317,11 @@
                 <div class="tl-exchange-list">
                     @foreach (config('crypto-exchanges', []) as $slug => $exchange)
                         <a class="tl-exchange-row" href="{{ route('crypto-exchanges.show', $slug) }}">
-                            <span class="tl-exchange-icon"><i class="fas fa-exchange-alt" aria-hidden="true"></i></span>
+                            @if (is_file(public_path('assets/landing/exchange-logos/'.$slug.'.png')))
+                                <img class="tl-exchange-logo" src="{{ asset('assets/landing/exchange-logos/'.$slug.'.png') }}" alt="" width="42" height="42">
+                            @else
+                                <span class="tl-exchange-icon"><i class="fas fa-exchange-alt" aria-hidden="true"></i></span>
+                            @endif
                             <span class="tl-exchange-copy"><strong>{{ $exchange['label'] }}</strong><small>{{ $exchange['summary'] }}</small></span>
                             <span class="tl-review-button">View review <span aria-hidden="true">↗</span></span>
                         </a>
