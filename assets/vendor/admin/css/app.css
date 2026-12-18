@@ -2268,7 +2268,7 @@ a.btn {
     font-size: 0.875rem;
 }
 
-footer {
+.vironeer-page-content > footer {
     position: absolute;
     display: -webkit-box;
     display: -ms-flexbox;

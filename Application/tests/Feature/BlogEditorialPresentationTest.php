@@ -20,6 +20,8 @@ class BlogEditorialPresentationTest extends TestCase
             DB::table('languages')->insert(['name' => 'English', 'flag' => '', 'code' => 'en', 'direction' => 1, 'sort_id' => 1]);
         }
         $this->seed(SiloContentSeeder::class);
+        $this->seed(\Database\Seeders\SettingsTableSeeder::class);
+        $this->resetSettingsCache();
 
         return BlogArticle::where('silo_path', '/tradingview-automation/how-it-works')->firstOrFail();
     }

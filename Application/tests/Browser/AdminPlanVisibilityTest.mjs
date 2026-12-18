@@ -138,7 +138,7 @@ try {
     }
 
     browser = await chromium.launch(ci ? {} : local ? { channel: 'chrome', args: ['--no-proxy-server'] }
-        : { executablePath: join(root, 'browser', 'headless_shell.exe') });
+        : { executablePath: join(root, 'browser', 'chrome-headless-shell.exe') });
     const admin = await browser.newContext({ extraHTTPHeaders: headers, serviceWorkers: 'block' });
     const guest = await browser.newContext({ extraHTTPHeaders: headers, serviceWorkers: 'block' });
     const memberContext = access ? await browser.newContext({ serviceWorkers: 'block' }) : null;

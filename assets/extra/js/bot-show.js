@@ -778,20 +778,23 @@ function initBotExecutionRuleConfirmation() {
     modal.dataset.ruleConfirmReady = 'true';
 
     const confirm = modal.querySelector('[data-rule-confirm-submit]');
-    document.querySelectorAll('#bot-execution-rules .bot-rule-form').forEach(function (form) {
-        form.addEventListener('submit', function (event) {
-            if (event.submitter === confirm && modal.classList.contains('show')) return;
-            event.preventDefault();
-            const field = form.querySelector('select[name], input[name]:not([type="hidden"])');
-            modal.querySelector('[data-rule-confirm-label]').textContent = form.querySelector('label').textContent;
-            modal.querySelector('[data-rule-confirm-value]').textContent = field.selectedOptions
-                ? field.selectedOptions[0].textContent
-                : (field.value || (field.type === 'date' ? 'No cutoff' : 'Unlimited'));
-            modal.querySelector('[data-rule-confirm-help]').textContent = document.getElementById(field.getAttribute('aria-describedby')).textContent;
-            confirm.setAttribute('form', form.id);
-            BootstrapModal.getOrCreateInstance(modal).show();
-        });
-    });
+    // Delegate to the live form; the details panel may be replaced after a
+    // refresh. The first submit is always a preview, never a mutation.
+    document.addEventListener('submit', function (event) {
+        const form = event.target;
+        if (!form.matches('#bot-execution-rules .bot-rule-form')) return;
+        if (event.submitter === confirm && modal.classList.contains('show')) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        const field = form.querySelector('select[name], input[name]:not([type="hidden"])');
+        modal.querySelector('[data-rule-confirm-label]').textContent = form.querySelector('label').textContent;
+        modal.querySelector('[data-rule-confirm-value]').textContent = field.selectedOptions
+            ? field.selectedOptions[0].textContent
+            : (field.value || (field.type === 'date' ? 'No cutoff' : 'Unlimited'));
+        modal.querySelector('[data-rule-confirm-help]').textContent = document.getElementById(field.getAttribute('aria-describedby')).textContent;
+        confirm.setAttribute('form', form.id);
+        BootstrapModal.getOrCreateInstance(modal).show();
+    }, true);
 }
 
 function initBotScheduledActionCancellation() {

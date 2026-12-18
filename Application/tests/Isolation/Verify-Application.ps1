@@ -40,7 +40,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Application payload extraction failed.' }
 $keyFiles = 'Application/artisan','Application/composer.json','Application/composer.lock','Application/phpunit.xml',
     'Application/vendor/composer/installed.json','Application/bootstrap/app.php','Application/config/database.php',
     'Application/tests/CreatesApplication.php','Application/tests/Isolation/preflight.php','Application/tests/Isolation/BoundaryProbeTest.php',
-    'Application/tests/Isolation/http-probe.php','Application/tests/Isolation/browser-probe.mjs','php/php.exe','node/node.exe','browser/headless_shell.exe'
+    'Application/tests/Isolation/http-probe.php','Application/tests/Isolation/browser-probe.mjs','php/php.exe','node/node.exe','browser/chrome-headless-shell.exe'
 if ($manifest.verify_admin_forms -eq $true) {
     $keyFiles += 'Application/tests/Browser/AdminPlanFixture.php','Application/tests/Browser/AdminPlanVisibilityTest.mjs'
 }

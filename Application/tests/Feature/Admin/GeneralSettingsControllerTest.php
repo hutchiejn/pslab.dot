@@ -14,13 +14,8 @@ class GeneralSettingsControllerTest extends TestCase
     use RefreshDatabase;
 
     protected Admin $admin;
-    protected string $envFilePath;
-    protected string $envFileContents;
-    protected bool $envFileExisted = false;
-    protected string $colorsFilePath;
-    protected bool $colorsFileExisted = false;
-    protected ?string $colorsFileContents = null;
-    protected bool $colorsDirectoryExisted = false;
+    protected ?string $fixtureDirectory = null;
+    protected ?string $originalDirectory = null;
 
     protected function setUp(): void
     {
@@ -29,59 +24,33 @@ class GeneralSettingsControllerTest extends TestCase
         $this->withoutMiddleware();
 
         $this->seed(SettingsTableSeeder::class);
-        Settings::flushCache();
+        $this->resetSettingsCache();
 
         $this->admin = Admin::factory()->create([
             'email' => 'settings-admin@test.com',
             'password' => bcrypt('password'),
         ]);
 
-        $this->envFilePath = base_path('.env');
-        $this->envFileExisted = file_exists($this->envFilePath);
-        $this->envFileContents = $this->envFileExisted
-            ? (string) file_get_contents($this->envFilePath)
-            : '';
-
-        $this->colorsFilePath = getcwd() . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'extra' . DIRECTORY_SEPARATOR . 'css' . DIRECTORY_SEPARATOR . 'colors.css';
-        $this->colorsFileExisted = file_exists($this->colorsFilePath);
-        $this->colorsFileContents = $this->colorsFileExisted
-            ? (string) file_get_contents($this->colorsFilePath)
-            : null;
-        $this->colorsDirectoryExisted = is_dir(dirname($this->colorsFilePath));
-
-        if (!$this->colorsDirectoryExisted) {
-            mkdir(dirname($this->colorsFilePath), 0777, true);
-        }
+        // General settings intentionally write .env and generated colors. Route
+        // those writes into one disposable, synthetic directory after preflight.
+        $this->originalDirectory = getcwd();
+        $this->fixtureDirectory = sys_get_temp_dir().DIRECTORY_SEPARATOR.'pslab-general-'.bin2hex(random_bytes(12));
+        mkdir($this->fixtureDirectory.'/assets/extra/css', 0700, true);
+        file_put_contents($this->fixtureDirectory.'/.env', "APP_ENV=testing\nAPP_URL=http://example.invalid\n");
+        $this->app->useEnvironmentPath($this->fixtureDirectory);
+        config(['filesystems.disks.direct.root' => $this->fixtureDirectory]);
+        chdir($this->fixtureDirectory);
     }
 
     protected function tearDown(): void
     {
-        if ($this->envFileExisted) {
-            file_put_contents($this->envFilePath, $this->envFileContents);
+        if ($this->originalDirectory !== null) {
+            chdir($this->originalDirectory);
         }
-
-        if ($this->colorsFileExisted) {
-            file_put_contents($this->colorsFilePath, $this->colorsFileContents ?? '');
-        } elseif (file_exists($this->colorsFilePath)) {
-            unlink($this->colorsFilePath);
+        if ($this->fixtureDirectory !== null) {
+            \Illuminate\Support\Facades\File::deleteDirectory($this->fixtureDirectory);
         }
-
-        if (!$this->colorsDirectoryExisted) {
-            $directories = [
-                dirname($this->colorsFilePath),
-                dirname(dirname($this->colorsFilePath)),
-                dirname(dirname(dirname($this->colorsFilePath))),
-            ];
-
-            foreach ($directories as $directory) {
-                if (is_dir($directory) && count(scandir($directory)) === 2) {
-                    rmdir($directory);
-                }
-            }
-        }
-
-        Settings::flushCache();
-
+        $this->resetSettingsCache();
         parent::tearDown();
     }
 

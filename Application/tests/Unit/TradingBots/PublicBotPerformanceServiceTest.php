@@ -14,6 +14,7 @@ class PublicBotPerformanceServiceTest extends TestCase
 {
     public function test_marketplace_performance_includes_public_safe_current_open_position(): void
     {
+        $this->travelTo(\Carbon\Carbon::parse('2026-08-14 09:25:00'));
         $bot = new Bot();
         $position = new BotPosition([
             'type' => 'short',

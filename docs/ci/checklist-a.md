@@ -7,7 +7,7 @@ endpoint is needed. No deployment or merge is included.
 
 ## A1. Code and test inventory
 
-The current Composer lock is Laravel 13.44.1 / PHPUnit 12.5.45; AGENTS.md's
+The current Composer lock is Laravel 13.48.0 / PHPUnit 12.5.45; AGENTS.md's
 Laravel 10 version note is historical. CI uses PHP 8.5 (current patch),
 Node 22, locked Composer/npm dependencies, SQLite and installed Playwright
 Chromium. No external DB, Redis, or exchange service is used by the hosted jobs.

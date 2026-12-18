@@ -20,6 +20,8 @@ class SiloHubPresentationTest extends TestCase
             DB::table('languages')->insert(['name' => 'English', 'flag' => '', 'code' => 'en', 'direction' => 1, 'sort_id' => 1]);
         }
         $this->seed(SiloContentSeeder::class);
+        $this->seed(\Database\Seeders\SettingsTableSeeder::class);
+        $this->resetSettingsCache();
         $bitcoin = BlogArticle::where('silo_path', '/cryptocurrencies/bitcoin')->firstOrFail();
         $bitcoin->update(['title' => 'Unique pillar marker', 'views' => 100000]);
         $child = $bitcoin->supportingArticles()->firstOrFail();

@@ -94,6 +94,7 @@ class TradingviewControllerTest extends TestCase
             'user_id' => $user->id,
             'plan_id' => $plan->id,
             'status' => 1,
+            'expiry_at' => now()->addMonth(),
         ]);
 
         $tradingviewUsername = TradingviewUsername::create([

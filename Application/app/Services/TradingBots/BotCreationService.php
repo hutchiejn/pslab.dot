@@ -198,7 +198,16 @@ class BotCreationService
         ];
         $data = array_merge($data, $serverOwnedScaleIn);
 
-        $this->validateAgainstSettings($data, $account, $user);
+        // Apply the existing legacy investment resolver before checking margin
+        // limits, but preserve the original request's margin-mode contract.
+        $validationData = $data;
+        if (!array_key_exists('investment_value', $data)) {
+            $resolved = $this->executionTargets->resolveInvestmentConfigurations(
+                collect([$account]), Arr::except($data, 'execution_target_configs')
+            );
+            $validationData = array_merge($data, $resolved[(int) $account->id]);
+        }
+        $this->validateAgainstSettings($validationData, $account, $user, $this->shouldRequireMarginMode($data));
         $data = $this->normalizeBotData($data, $account);
         $data = array_merge($data, $serverOwnedScaleIn);
         $this->marginModes->assertCanChange($bot, $data['margin_mode'] ?? null);

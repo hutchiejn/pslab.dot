@@ -8,7 +8,7 @@ final class BoundaryProbeTest extends TestCase
 {
     public function test_guest_boots_the_actual_harness_with_the_synthetic_profile(): void
     {
-        $this->assertSame('13.44.1', $this->app->version());
+        $this->assertSame('13.48.0', $this->app->version());
         $this->assertTrue($this->app->isBooted());
         $this->assertSame('testing', $this->app->environment());
         $this->assertSame('sqlite', config('database.default'));

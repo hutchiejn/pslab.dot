@@ -631,6 +631,6 @@ class ScriptAccessServiceTest extends TestCase
             ], $overrides))]
         );
 
-        Settings::flushCache();
+        $this->resetSettingsCache();
     }
 }

@@ -32,7 +32,7 @@ foreach ($library in @('vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll')
 
 $packages = (Get-Content -Raw -LiteralPath "$application\vendor\composer\installed.json" | ConvertFrom-Json).packages
 $versions = [ordered]@{}
-foreach ($expected in @{ 'laravel/framework' = '13.44.1'; 'phpunit/phpunit' = '12.5.45' }.GetEnumerator()) {
+foreach ($expected in @{ 'laravel/framework' = '13.48.0'; 'phpunit/phpunit' = '12.5.45' }.GetEnumerator()) {
     $package = $packages | Where-Object name -eq $expected.Key
     if ($package.version.TrimStart('v') -ne $expected.Value) {
         throw ('Unexpected installed package version for {0}.' -f $expected.Key)
