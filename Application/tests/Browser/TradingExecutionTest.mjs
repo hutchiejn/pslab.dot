@@ -12,6 +12,7 @@ import { chromium } from 'playwright';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const router = fileURLToPath(new URL('TradingFixture.php', import.meta.url));
 const local = process.argv.includes('--local');
+const ci = !local && process.env.GITHUB_ACTIONS === 'true' && process.platform === 'linux';
 const php = local
     ? realpathSync(process.env.PSLAB_QA_PHP || 'C:/ProgramData/envkit/services/php/8.5.13/php.exe')
     : process.env.PSLAB_QA_PHP || 'php';
@@ -86,10 +87,8 @@ try {
                 ...env,
                 DB_CONNECTION: 'sqlite',
                 DB_DATABASE: ':memory:',
-                DATABASE_URL: '',
-                APP_CONFIG_CACHE: join(directory, 'config.php'),
-                APP_ROUTES_CACHE: join(directory, 'routes.php'),
-                VIEW_COMPILED_PATH: join(directory, 'views'),
+                ...(ci ? {} : { DATABASE_URL: '', APP_CONFIG_CACHE: join(directory, 'config.php'),
+                    APP_ROUTES_CACHE: join(directory, 'routes.php'), VIEW_COMPILED_PATH: join(directory, 'views') }),
                 LOG_CHANNEL: 'stderr',
             },
             stdio: 'inherit',

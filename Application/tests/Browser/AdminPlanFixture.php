@@ -23,6 +23,7 @@ use Tests\Isolation\PrivateResources;
 use Tests\Isolation\QueueResources;
 
 $local = getenv('PSLAB_ADMIN_FORMS_LOCAL') === '1';
+$ci = !$local && getenv('PSLAB_ADMIN_FORMS_CI') === '1' && PHP_OS_FAMILY === 'Linux';
 $marketplace = $local && getenv('PSLAB_ADMIN_FORMS_MARKETPLACE') === '1';
 $publicBot = $local && getenv('PSLAB_ADMIN_FORMS_PUBLIC_BOT') === '1';
 $history = $local && getenv('PSLAB_ADMIN_FORMS_HISTORY') === '1';
@@ -35,7 +36,7 @@ if (!$local) {
 }
 
 $directory = realpath(getenv('PSLAB_ADMIN_FORMS_DIR') ?: '');
-$scratch = realpath($local ? sys_get_temp_dir() : 'C:\\pslab-test\\tmp');
+$scratch = realpath($local || $ci ? sys_get_temp_dir() : 'C:\\pslab-test\\tmp');
 $token = getenv('PSLAB_ADMIN_FORMS_TOKEN') ?: '';
 $origin = getenv('PSLAB_ADMIN_FORMS_ORIGIN') ?: '';
 $command = PHP_SAPI === 'cli' ? ($argv[1] ?? '') : null;
@@ -74,7 +75,8 @@ if (in_array($command, ['subscription', 'history', 'billing'], true)) {
     return;
 }
 
-if ($command === null && !hash_equals($token, $_SERVER['HTTP_X_PSLAB_ADMIN_FORMS'] ?? '')) {
+if ($command === null && (($ci && ($_SERVER['REMOTE_ADDR'] ?? '') !== '127.0.0.1')
+    || !hash_equals($token, $_SERVER['HTTP_X_PSLAB_ADMIN_FORMS'] ?? ''))) {
     http_response_code(404);
     return;
 }

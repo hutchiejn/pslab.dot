@@ -12,6 +12,8 @@ import { chromium } from 'playwright';
 
 const root = 'C:\\pslab-test';
 const local = process.argv.includes('--local');
+const ci = process.argv.includes('--ci');
+assert.ok(!(local && ci), 'Select only one fixture runner.');
 const marketplace = process.argv.includes('--marketplace');
 const publicBot = process.argv.includes('--public-bot');
 const history = process.argv.includes('--tradingview-history');
@@ -21,10 +23,10 @@ const crud = process.argv.includes('--plan-crud');
 const coupons = process.argv.includes('--coupon-crud');
 const blogSilo = process.argv.includes('--blog-silo');
 const selectedChecks = [marketplace, publicBot, history, access, billing, crud, coupons, blogSilo].filter(Boolean).length;
-assert.ok(local || selectedChecks === 0, 'Run the optional browser checks with --local.');
+assert.ok(local || selectedChecks === 0 || (ci && crud), 'Only plan CRUD is additionally enabled in hosted CI.');
 assert.ok(selectedChecks <= 1, 'Select one browser check at a time.');
 const application = await realpath(fileURLToPath(new URL('../../', import.meta.url)));
-if (!local) {
+if (!local && !ci) {
     const runId = process.env.PSLAB_ISOLATED_RUN;
     assert.equal(application, join(root, 'Application'));
     assert.match(runId ?? '', /^[a-f0-9]{32}$/);
@@ -32,14 +34,14 @@ if (!local) {
 }
 const php = local
     ? await realpath(process.env.PSLAB_QA_PHP ?? 'C:\\ProgramData\\envkit\\services\\php\\8.5.13\\php.exe')
-    : join(root, 'php', 'php.exe');
+    : ci ? 'php' : join(root, 'php', 'php.exe');
 const router = fileURLToPath(new URL('AdminPlanFixture.php', import.meta.url));
 const phpArgs = local
     ? ['-n', '-d', 'variables_order=EGPCS', '-d', 'display_errors=stderr', '-d', 'allow_url_fopen=0',
         '-d', 'disable_functions=curl_exec,curl_multi_exec,stream_socket_client,fsockopen,pfsockopen,mail,exec,shell_exec,system,passthru,popen,proc_open',
         '-d', 'extension_dir=' + join(dirname(php), 'ext'),
         ...['fileinfo', 'gd', 'intl', 'mbstring', 'openssl', 'pdo_sqlite', 'sqlite3', 'zip'].flatMap(name => ['-d', 'extension=' + name])]
-    : ['-c', join(root, 'php', 'test.ini')];
+    : ci ? [] : ['-c', join(root, 'php', 'test.ini')];
 const token = randomBytes(16).toString('hex');
 let address = '127.0.0.1:17337';
 if (!local) {
@@ -49,7 +51,7 @@ if (!local) {
     await new Promise(done => listener.close(done));
 }
 const origin = 'http://' + address;
-const temporary = await realpath(local ? tmpdir() : join(root, 'tmp'));
+const temporary = await realpath(local || ci ? tmpdir() : join(root, 'tmp'));
 const scratch = await mkdtemp(join(temporary, 'admin-forms-'));
 const env = {
     ...(local ? {
@@ -75,6 +77,7 @@ const env = {
         PSLAB_ADMIN_FORMS_BLOG_SILO: blogSilo ? '1' : '0',
         PSLAB_ADMIN_FORMS_BILLING: billing ? '1' : coupons ? 'coupons' : '',
     } : process.env),
+    ...(ci ? { PSLAB_ADMIN_FORMS_CI: '1' } : {}),
     PSLAB_ADMIN_FORMS_DIR: scratch,
     PSLAB_ADMIN_FORMS_ORIGIN: origin,
     PSLAB_ADMIN_FORMS_TOKEN: token,
@@ -134,7 +137,7 @@ try {
         }
     }
 
-    browser = await chromium.launch(local ? { channel: 'chrome', args: ['--no-proxy-server'] }
+    browser = await chromium.launch(ci ? {} : local ? { channel: 'chrome', args: ['--no-proxy-server'] }
         : { executablePath: join(root, 'browser', 'headless_shell.exe') });
     const admin = await browser.newContext({ extraHTTPHeaders: headers, serviceWorkers: 'block' });
     const guest = await browser.newContext({ extraHTTPHeaders: headers, serviceWorkers: 'block' });
@@ -296,7 +299,7 @@ try {
         assert.deepEqual(await fixture('subscription'), originalSubscriptions);
     } else if (crud) {
         const { verifyAdminPlanCrud } = await import('./AdminPlanCrudTest.mjs');
-        await verifyAdminPlanCrud({ page: editor, data, go, submit, origin });
+        await verifyAdminPlanCrud({ page: editor, data, go, submit, origin, ciHeaders: ci ? headers : null });
         assert.deepEqual(await fixture('subscription'), originalSubscriptions);
     } else if (access) {
         const { index, detail, title, home } = data.marketplace;
@@ -509,7 +512,7 @@ try {
     }
     }
 } catch (error) {
-    console.error(logs);
+    console.error(ci ? logs.replaceAll(token, '[synthetic-token]') : logs);
     throw error;
 } finally {
     try {
