@@ -60,6 +60,17 @@ Chromium. No external DB, Redis, or exchange service is used by the hosted jobs.
   synthetic. The browser job runs independently of Laravel and audits for
   early feedback. Superseded PR revisions cancel; final revision must run all.
 
+## Evidence and baseline
+
+Focused acceptance and broader regression are independent PR workflows.
+[Run 2 on this PR](https://github.com/hutchiejn/pslab.dot/actions/runs/50240679887)
+also ran the starting commit with only the hosted preflight overlaid:
+2,769 tests, 336 errors and 65 failures. The PR run matched all 401
+failing test identities and added one assertion-fixture error, addressed
+in the following revision. The locked dependency audit is intentionally
+not waived: the unchanged lockfiles reported 62 Composer advisories
+(across 17 packages) and 19 npm vulnerabilities.
+
 ## Acceptance status
 
 Prepared, not verified. A1 requires inventory in the draft PR; A2–A5 require

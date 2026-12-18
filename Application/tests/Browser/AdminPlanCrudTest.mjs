@@ -19,7 +19,7 @@ export async function verifyAdminPlanCrud({ page, data, go, submit, origin, ciHe
             assert.equal(new URL(url).origin, origin);
             const response = await page.request.fetch(url, {
                 method, maxRedirects: 0,
-                headers: { ...ciHeaders, ...(fields ? { 'content-type': 'application/x-www-form-urlencoded' } : {}) },
+                headers: { ...ciHeaders, referer: page.url(), ...(fields ? { 'content-type': 'application/x-www-form-urlencoded' } : {}) },
                 ...(fields ? { data: new URLSearchParams(fields).toString() } : {}),
             });
             return { status: () => response.status(), headerValue: name => response.headers()[name] };

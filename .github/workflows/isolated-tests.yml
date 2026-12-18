@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   phpunit:
-    name: Laravel isolation, trading, security and regression
+    name: Laravel isolation and webhook replay
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
@@ -32,11 +32,8 @@ jobs:
         run: bash ../.github/scripts/isolated-ci.sh isolation
       - name: Prove webhook execution and replay handling
         run: bash ../.github/scripts/isolated-ci.sh trading
-      - name: Run full regression, compatibility and security checks
-        if: ${{ !cancelled() && steps.isolation.outcome == 'success' }}
-        run: bash ../.github/scripts/isolated-ci.sh phpunit
   browser:
-    name: Vite and synthetic browser workflows
+    name: Vite and admin plan form
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     defaults:
@@ -62,51 +59,3 @@ jobs:
       - name: Build and verify admin plan form submission and rejection
         id: admin-form
         run: bash ../.github/scripts/isolated-ci.sh form
-      - name: Run wider synthetic browser regression
-        if: ${{ !cancelled() && (steps.admin-form.outcome == 'success' || steps.admin-form.outcome == 'failure') }}
-        run: bash ../.github/scripts/isolated-ci.sh browser
-  audit:
-    name: Locked PHP and npm dependency audit
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: Application
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.5'
-          coverage: none
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: composer audit --locked --no-interaction
-      - if: always()
-        run: npm audit --package-lock-only
-  starting-commit:
-    name: Starting commit PHPUnit comparison
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          ref: 228fc633902218c9437b4bf4c56341d1841b3e90
-          path: starting-commit
-          persist-credentials: false
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.5'
-          extensions: ctype, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo_sqlite, simplexml, xml, xmlreader, xmlwriter, zip
-          coverage: none
-      - name: Run unchanged starting tests with hosted isolation entry point only
-        working-directory: starting-commit/Application
-        run: |
-          composer install --no-interaction --prefer-dist --no-progress --no-scripts --no-plugins
-          cp "$GITHUB_WORKSPACE/Application/tests/Isolation/preflight.php" tests/Isolation/preflight.php
-          GITHUB_WORKSPACE="$GITHUB_WORKSPACE/starting-commit" bash "$GITHUB_WORKSPACE/.github/scripts/isolated-ci.sh" baseline

@@ -64,6 +64,7 @@ sudo unshare --net -- bash -euc '
         node tests/Browser/AdminPlanVisibilityTest.mjs --ci --plan-crud
         ;;
       browser)
+        npm run build
         failed=0
         node tests/Browser/AdminPlanVisibilityTest.mjs --ci || failed=1
         # Standalone scripts, not a Playwright Test runner suite.

@@ -1,0 +1,103 @@
+name: Isolated regression and dependency audits
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+concurrency:
+  group: isolated-regression-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  phpunit:
+    name: Laravel isolation, trading, security and regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: Application
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: ctype, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo_sqlite, simplexml, xml, xmlreader, xmlwriter, zip
+          coverage: none
+      - name: Install locked dependencies without application scripts
+        run: composer install --no-interaction --prefer-dist --no-progress --no-scripts --no-plugins
+      - name: Run full regression, compatibility and security checks
+        run: bash ../.github/scripts/isolated-ci.sh phpunit
+  browser:
+    name: Vite and synthetic browser workflows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: Application
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: ctype, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo_sqlite, simplexml, xml, xmlreader, xmlwriter, zip
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked dependencies and Chromium
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress --no-scripts --no-plugins
+          npm ci --no-audit
+          npx --no-install playwright install --with-deps chromium
+      - name: Build and run wider synthetic browser regression
+        run: bash ../.github/scripts/isolated-ci.sh browser
+  audit:
+    name: Locked PHP and npm dependency audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: Application
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: composer audit --locked --no-interaction
+      - if: always()
+        run: npm audit --package-lock-only
+  starting-commit:
+    if: github.event.action != 'synchronize'
+    name: Starting commit PHPUnit comparison
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 228fc633902218c9437b4bf4c56341d1841b3e90
+          path: starting-commit
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: ctype, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo_sqlite, simplexml, xml, xmlreader, xmlwriter, zip
+          coverage: none
+      - name: Run unchanged starting tests with hosted isolation entry point only
+        working-directory: starting-commit/Application
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress --no-scripts --no-plugins
+          cp "$GITHUB_WORKSPACE/Application/tests/Isolation/preflight.php" tests/Isolation/preflight.php
+          GITHUB_WORKSPACE="$GITHUB_WORKSPACE/starting-commit" bash "$GITHUB_WORKSPACE/.github/scripts/isolated-ci.sh" baseline

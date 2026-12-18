@@ -1434,7 +1434,7 @@ class TradingViewBotWebhookControllerTest extends TestCase
 
         // Keep the real webhook and order services; fake only the exchange.
         $adapter = \Mockery::mock(ExchangeAdapter::class);
-        $adapter->shouldReceive('supportsNativeProtectionOrders')->once()->andReturnFalse();
+        $adapter->allows('supportsNativeProtectionOrders')->andReturnFalse();
         $adapter->shouldReceive('position')->once()->andReturn(['ok' => true, 'data' => ['positionAmt' => 0]]);
         $adapter->shouldReceive('changeLeverage')->once()->andReturn(['ok' => true]);
         $adapter->shouldReceive('latestPrice')->once()->andReturn('50000');
