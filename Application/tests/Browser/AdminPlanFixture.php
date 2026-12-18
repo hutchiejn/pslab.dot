@@ -47,11 +47,37 @@ if (!$directory || !$scratch || dirname($directory) !== $scratch || !str_starts_
         || file_get_contents($directory.'/run-token') !== $token || php_ini_loaded_file() !== false
         || ini_get('allow_url_fopen') || function_exists('curl_exec') || function_exists('stream_socket_client')
         || PDO::getAvailableDrivers() !== ['sqlite']))
-    || (!$local && PHP_SAPI !== 'cli-server' && !in_array($command, ['seed', 'subscription'], true))) {
+    || (!$local && PHP_SAPI !== 'cli-server' && !in_array($command, ['seed', 'subscription'], true)
+        && !($ci && $command === 'homepage-marketplace'))) {
     throw new RuntimeException('Start this fixture using the Playwright admin plan test.');
 }
 
 $database = $directory.DIRECTORY_SEPARATOR.'admin-forms.sqlite';
+// CI-only fixture setup for checking visibility on two real guest homepage requests.
+// The preflight, exact scratch path and loopback-origin checks above still apply.
+if ($ci && $command === 'homepage-marketplace') {
+    if (realpath($database) !== $database || !is_file($database) || is_link($database)) {
+        throw new RuntimeException('The disposable database is missing.');
+    }
+    $input = json_decode(stream_get_contents(STDIN), true, flags: JSON_THROW_ON_ERROR);
+    if (!is_array($input) || array_keys($input) !== ['enabled'] || !is_bool($input['enabled'])) {
+        throw new RuntimeException('Expected a boolean marketplace fixture flag.');
+    }
+    $pdo = new PDO('sqlite:'.$database);
+    $pdo->beginTransaction();
+    $actions = json_decode($pdo->query("SELECT value FROM settings WHERE key = 'actions'")->fetchColumn(), true, flags: JSON_THROW_ON_ERROR);
+    $previous = (bool) ($actions['marketplace_status'] ?? true);
+    $actions['marketplace_status'] = (int) $input['enabled'];
+    $update = $pdo->prepare("UPDATE settings SET value = ? WHERE key = 'actions'");
+    $update->execute([json_encode($actions, JSON_THROW_ON_ERROR)]);
+    if ($update->rowCount() !== 1) {
+        throw new RuntimeException('The synthetic actions setting is missing or ambiguous.');
+    }
+    $pdo->commit();
+    echo json_encode(['previous' => $previous, 'enabled' => $input['enabled']], JSON_THROW_ON_ERROR);
+    return;
+}
+
 if (in_array($command, ['subscription', 'history', 'billing'], true)) {
     if (realpath($database) !== $database) {
         throw new RuntimeException('The disposable database is missing.');

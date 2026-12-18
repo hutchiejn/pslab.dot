@@ -228,18 +228,6 @@ class MarketplaceAvailabilityControlTest extends TestCase
         }
     }
 
-    public function test_homepage_footer_follows_marketplace_availability(): void
-    {
-        $this->createPublicBot();
-        $footerLink = 'href="'.route('public-bots.index').'" class="ldp-footer-link">Marketplace</a>';
-
-        foreach ([true, false] as $enabled) {
-            $this->setMarketplaceEnabled($enabled);
-            $landing = $this->get(route('home'))->assertOk();
-            $this->assertSame($enabled, str_contains($landing->getContent(), $footerLink));
-        }
-    }
-
     public function test_strategy_analyzer_lists_only_bots_available_in_the_marketplace(): void
     {
         $publicBot = $this->createPublicBot([

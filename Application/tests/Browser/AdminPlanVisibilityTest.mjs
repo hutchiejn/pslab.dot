@@ -227,6 +227,21 @@ try {
         for (const path of data.publicPages) {
             assert.equal((await go(publicPage, path)).status(), 200, path);
             if (ci && visible && path === '/') {
+                const set = await fixture('homepage-marketplace', { enabled: false });
+                assert.equal(set.enabled, false);
+                try {
+                    const footerMarketplace = publicPage.locator('footer').getByRole('navigation', { name: 'Platform', exact: true }).getByRole('link', { name: 'Marketplace', exact: true });
+                    for (const enabled of [false, true]) {
+                        const configured = await fixture('homepage-marketplace', { enabled });
+                        assert.equal(configured.enabled, enabled);
+                        assert.equal((await go(publicPage, path)).status(), 200);
+                        assert.equal(await footerMarketplace.count(), enabled ? 1 : 0, 'Footer Marketplace link follows the actual synthetic admin setting');
+                        assert.equal(await publicPage.locator('.tl-hero').getByRole('link', { name: 'Browse Marketplace', exact: true }).count(), enabled ? 1 : 0);
+                    }
+                } finally {
+                    await fixture('homepage-marketplace', { enabled: set.previous });
+                    assert.equal((await go(publicPage, path)).status(), 200);
+                }
                 const main = publicPage.locator('#main-content');
                 await main.getByRole('heading', { level: 1, name: /Turn TradingView alerts into automated exchange orders/i }).waitFor();
                 const preview = main.getByRole('article', { name: 'Illustrative automation preview' });
