@@ -254,6 +254,23 @@ try {
                 assert.equal(await main.getByRole('heading', { name: 'Explore cryptocurrency' }).count(), 1);
                 assert.equal(await main.locator('.tl-explore-grid a').count(), 8);
                 assert.equal(await main.locator('.tl-exchange-row').count(), 2);
+                for (const [slug, label] of [['btc', 'Bitcoin'], ['eth', 'Ethereum'], ['sol', 'Solana'], ['xrp', 'XRP']]) {
+                    const link = main.locator('.tl-coin-grid a').filter({ hasText: label });
+                    const logo = link.locator('img.tl-coin-logo');
+                    assert.equal(await logo.getAttribute('src'), origin + '/assets/landing/coin-logos/' + slug + '.png');
+                    assert.equal(await logo.getAttribute('alt'), '');
+                    assert.equal(new URL(await link.getAttribute('href')).searchParams.get('q'), label);
+                }
+                for (const [slug, label] of [['binance', 'Binance review'], ['bybit', 'Bybit review']]) {
+                    const link = main.locator('.tl-exchange-row').filter({ hasText: label });
+                    const logo = link.locator('img.tl-exchange-logo');
+                    assert.equal(await logo.getAttribute('src'), origin + '/assets/landing/exchange-logos/' + slug + '.png');
+                    assert.equal(await logo.getAttribute('alt'), '');
+                }
+                await publicPage.waitForFunction(() => {
+                    const logos = [...document.querySelectorAll('.tl-coin-grid img.tl-coin-logo, .tl-exchange-row img.tl-exchange-logo')];
+                    return logos.length === 6 && logos.every(img => img.complete && img.naturalWidth === 64 && img.naturalHeight === 64);
+                });
                 const guides = main.locator('.tl-guide-card');
                 assert.equal(await guides.count(), 2);
                 assert.match(await guides.first().innerText(), /Published homepage guide two/);
@@ -295,6 +312,11 @@ try {
                         for (const logo of await main.locator('.tl-exchange-logo').all()) {
                             const box = await logo.boundingBox();
                             assert.ok(box && box.width === 42 && box.height === 42 && box.x >= 0 && box.x + box.width <= width + 1, 'Exchange logo must fit the viewport without distortion');
+                        }
+                        for (const logo of await main.locator('.tl-coin-logo').all()) {
+                            const box = await logo.boundingBox();
+                            const size = width === 390 ? 36 : 42;
+                            assert.ok(box && box.width === size && box.height === size && box.x >= 0 && box.x + box.width <= width + 1, 'Coin logo must fit the viewport without distortion');
                         }
                         const bounds = await main.locator('.tl-explore-grid').boundingBox();
                         assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= width + 1, 'Explore grid must fit viewport');
