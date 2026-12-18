@@ -251,6 +251,14 @@ try {
                 });
                 assert.equal(await main.locator('.tl-hero').getByRole('link', { name: 'Start Automating' }).getAttribute('href'), '#pricing');
                 assert.equal(await main.locator('.tl-hero').getByRole('link', { name: 'See How It Works' }).getAttribute('href'), '#how');
+                const cta = main.getByRole('region', { name: /Build the automation once.*Run it where you trade/i });
+                await cta.waitFor();
+                const start = cta.getByRole('link', { name: 'Start Automating' });
+                const learn = cta.getByRole('link', { name: 'See How It Works' });
+                assert.equal(await start.getAttribute('href'), '#pricing');
+                assert.equal(await learn.getAttribute('href'), '#how');
+                assert.match(await cta.innerText(), /Trading involves risk/);
+                assert.match(await cta.innerText(), /Your exchange account/);
                 assert.equal(await main.getByRole('heading', { name: 'Explore cryptocurrency' }).count(), 1);
                 assert.equal(await main.locator('.tl-explore-grid a').count(), 8);
                 assert.equal(await main.locator('.tl-exchange-row').count(), 2);
@@ -318,12 +326,29 @@ try {
                             const size = width === 390 ? 36 : 42;
                             assert.ok(box && box.width === size && box.height === size && box.x >= 0 && box.x + box.width <= width + 1, 'Coin logo must fit the viewport without distortion');
                         }
+                        const ctaCard = await cta.locator('.tl-cta-box').boundingBox();
+                        const ctaHeading = await cta.getByRole('heading').boundingBox();
+                        const primary = await start.boundingBox();
+                        const secondary = await learn.boundingBox();
+                        assert.ok(ctaCard && ctaHeading && primary && secondary);
+                        assert.ok(ctaCard.x >= 0 && ctaCard.x + ctaCard.width <= width + 1);
+                        assert.ok(Math.abs(ctaHeading.x + ctaHeading.width / 2 - (ctaCard.x + ctaCard.width / 2)) < 2, 'CTA headline is centered');
+                        assert.ok(primary.height >= 44 && secondary.height >= 44);
+                        if (width === 1440) {
+                            assert.ok(secondary.x >= primary.x + primary.width && Math.abs(primary.y - secondary.y) < 2, 'Desktop CTA buttons share a row');
+                        } else {
+                            assert.ok(secondary.y >= primary.y + primary.height && Math.abs(primary.width - secondary.width) < 2, 'Mobile CTA buttons stack');
+                        }
                         const bounds = await main.locator('.tl-explore-grid').boundingBox();
                         assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= width + 1, 'Explore grid must fit viewport');
                         assert.ok(await publicPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Homepage must not scroll horizontally');
                     }
                 }
                 await publicPage.setViewportSize({ width: 1280, height: 900 });
+                await start.click();
+                await publicPage.waitForFunction(() => location.hash === '#pricing');
+                await learn.click();
+                await publicPage.waitForFunction(() => location.hash === '#how');
                 console.log('PASS automation homepage: illustrative pipeline, responsive bento cards, real links, published guides, shared navigation, light/dark desktop/mobile layout.');
             }
             await publicPage.getByRole('heading', { name: data.control, exact: true }).waitFor();

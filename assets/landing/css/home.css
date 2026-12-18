@@ -1058,30 +1058,65 @@
 
 .psl-automation-home .tl-cta-box {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: space-between;
-    gap: 28px;
-    padding: 48px;
+    text-align: center;
+    gap: 18px;
+    padding: clamp(36px, 6vw, 76px) clamp(22px, 5vw, 60px);
     max-width: 1024px;
     margin-inline: auto;
-    border: 1px solid var(--ldp-accent);
+    border: 1px solid color-mix(in srgb, var(--ldp-accent) 35%, var(--ldp-stroke));
     border-radius: calc(var(--ldp-radius) + 8px);
-    background: var(--ldp-card2);
+    background:
+        radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--ldp-accent) 20%, transparent), transparent 64%),
+        radial-gradient(ellipse at 100% 100%, color-mix(in srgb, var(--ldp-accent2) 10%, transparent), transparent 52%),
+        var(--ldp-card2);
     box-shadow: var(--ldp-shadow);
 }
 
+.psl-automation-home .tl-cta-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border: 1px solid var(--ldp-stroke);
+    border-radius: 999px;
+    background: var(--ldp-card);
+    color: var(--ldp-text);
+    font-size: .75rem;
+    font-weight: 700;
+}
+.psl-automation-home .tl-cta-kicker i { color: var(--ldp-accent); }
+
 .psl-automation-home .tl-cta-box h2 {
-    margin: 0 0 10px;
-    font-size: clamp(1.9rem, 3vw, 2.25rem);
+    margin: 0;
+    font-size: clamp(2rem, 4.2vw, 3.25rem);
     line-height: 1.12;
 }
 
 .psl-automation-home .tl-cta-box p {
     margin: 0;
+    max-width: 620px;
+    font-size: 1.05rem;
 }
 
-.psl-automation-home .tl-cta-box .tl-button {
-    flex: 0 0 auto;
+.psl-automation-home .tl-cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.psl-automation-home .tl-cta-actions .tl-button {
+    min-height: 52px;
+    padding-inline: 24px;
+    gap: 10px;
+}
+
+.psl-automation-home .tl-cta-box .tl-proof {
+    justify-content: center;
+    margin-top: 2px;
 }
 
 .psl-automation-home .tl-disclaimer {
@@ -1357,13 +1392,16 @@
     }
 
     .psl-automation-home .tl-cta-box {
-        display: block;
-        padding: 32px 24px;
+        padding: 36px 22px;
     }
 
-    .psl-automation-home .tl-cta-box .tl-button {
+    .psl-automation-home .tl-cta-actions {
+        flex-direction: column;
         width: 100%;
-        margin-top: 22px;
+    }
+
+    .psl-automation-home .tl-cta-actions .tl-button {
+        width: 100%;
     }
 }
 

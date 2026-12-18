@@ -376,14 +376,17 @@
 
     </div>
 
-    <section class="tl-cta">
+    <section class="tl-cta" aria-labelledby="closing-cta-heading">
         <div class="container">
             <div class="tl-cta-box">
-                <div>
-                    <h2>Build the automation once.<br>Run it where you trade.</h2>
-                    <p>Connect your exchange, create your bot, and start testing your {{ $settings->general->site_name ?? 'Tradeless' }} workflow.</p>
+                <span class="tl-cta-kicker"><i class="fas fa-bolt" aria-hidden="true"></i> Ready to automate?</span>
+                <h2 id="closing-cta-heading">Build the automation once.<br><span class="tl-accent-text">Run it where you trade.</span></h2>
+                <p>Connect your exchange, create your bot, and start testing your {{ $settings->general->site_name ?? 'Tradeless' }} workflow.</p>
+                <div class="tl-cta-actions">
+                    <a class="tl-button ldp-btn-gradient" href="#pricing">Start Automating <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                    <a class="tl-button ldp-btn-outline" href="#how">See How It Works</a>
                 </div>
-                <a class="tl-button ldp-btn-gradient" href="#pricing">Start Automating</a>
+                <div class="tl-proof"><span>Your exchange account</span><span>Your own execution rules</span></div>
             </div>
             <p class="tl-disclaimer">Educational only, not financial advice. Trading involves risk. Past performance is not indicative of future results.</p>
         </div>
