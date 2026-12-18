@@ -247,11 +247,21 @@ try {
                 const preview = main.getByRole('article', { name: 'Illustrative automation preview' });
                 await preview.waitFor();
                 assert.match(await preview.innerText(), /Automation preview · example/i);
-                assert.equal(await preview.locator('.tl-flow-box').count(), 3);
-                assert.equal(await preview.locator('.tl-metric').count(), 4);
-                assert.equal(await preview.locator('.tl-preview-event').count(), 2);
-                assert.match(await preview.locator('.tl-preview-activity').innerText(), /Example events/);
-                assert.equal(await preview.locator('.tl-preview-title img').getAttribute('src'), origin + '/assets/landing/coin-logos/btc.png');
+                assert.equal(await main.locator('.tl-hero-copy > p').innerText(), 'Connect your exchange and automate your strategy with webhook-driven bots. Share your signals privately while each trader keeps control of their own account.');
+                assert.deepEqual(await main.locator('.tl-hero-copy .tl-proof span').allTextContents(), ['Spot & futures', 'Private copy trading', 'Your exchange credentials stay private']);
+                assert.equal(await preview.locator('.tl-map-node').count(), 3);
+                assert.equal(await preview.locator('.tl-map-connector').count(), 2);
+                assert.equal(await preview.locator('.tl-map-controls span').count(), 3);
+                assert.match(await preview.locator('.tl-map-source').innerText(), /TradingView/);
+                assert.match(await preview.locator('.tl-map-engine').innerText(), /Validate the signal and apply bot rules/);
+                assert.match(await preview.locator('.tl-map-destination').innerText(), /Bybit Futures/);
+                assert.match(await preview.locator('.tl-map-note').innerText(), /Illustrative workflow only · no live account or order data/);
+                assert.equal(await preview.locator('.tl-map-note img').getAttribute('src'), origin + '/assets/landing/coin-logos/btc.png');
+                assert.equal(await preview.locator('.tl-map-exchange').getAttribute('src'), origin + '/assets/landing/exchange-logos/bybit.png');
+                await publicPage.waitForFunction(() => {
+                    const imgs = [...document.querySelectorAll('.tl-signal-map img')];
+                    return imgs.length === 2 && imgs.every(img => img.complete && img.naturalWidth > 0);
+                });
                 assert.equal(await main.locator('.tl-trust-grid > div').count(), 4);
                 assert.match(await main.locator('.tl-trust').innerText(), /Token-authenticated bot alerts/);
                 assert.match(await main.locator('.tl-trust').innerText(), /Independent capital and positions/);
@@ -366,15 +376,25 @@ try {
                             const size = width === 390 ? 36 : 42;
                             assert.ok(box && box.width === size && box.height === size && box.x >= 0 && box.x + box.width <= width + 1, 'Coin logo must fit the viewport without distortion');
                         }
+                        const source = await preview.locator('.tl-map-source').boundingBox();
+                        const engine = await preview.locator('.tl-map-engine').boundingBox();
+                        const destination = await preview.locator('.tl-map-destination').boundingBox();
+                        assert.ok(source && engine && destination);
+                        assert.ok(source.y + source.height < engine.y && engine.y + engine.height < destination.y, 'Execution path flows in order');
+                        assert.ok(destination.x > source.x && engine.width > source.width, 'Staggered flow highlights the execution engine');
+                        const home = await main.locator('.tl-home').boundingBox();
+                        const ctaBand = await cta.boundingBox();
                         const ctaCard = await cta.locator('.tl-cta-box').boundingBox();
                         const ctaHeading = await cta.getByRole('heading').boundingBox();
                         const primary = await start.boundingBox();
                         const secondary = await learn.boundingBox();
-                        assert.ok(ctaCard && ctaHeading && primary && secondary);
+                        assert.ok(home && ctaBand && ctaCard && ctaHeading && primary && secondary);
+                        assert.ok(Math.abs(ctaBand.x - home.x) < 2 && Math.abs(ctaBand.width - home.width) < 2, 'CTA background spans the full page width');
                         assert.ok(ctaCard.x >= 0 && ctaCard.x + ctaCard.width <= width + 1);
-                        assert.ok(Math.abs(ctaHeading.x + ctaHeading.width / 2 - (ctaCard.x + ctaCard.width / 2)) < 2, 'CTA headline is centered');
                         assert.ok(primary.height >= 44 && secondary.height >= 44);
                         if (width === 1440) {
+                            assert.ok(ctaBand.height < 260, 'Desktop full-width CTA is compact');
+                            assert.ok(primary.x >= ctaHeading.x + ctaHeading.width, 'Desktop CTA copy and actions use one band');
                             assert.ok(secondary.x >= primary.x + primary.width && Math.abs(primary.y - secondary.y) < 2, 'Desktop CTA buttons share a row');
                         } else {
                             assert.ok(secondary.y >= primary.y + primary.height && Math.abs(primary.width - secondary.width) < 2, 'Mobile CTA buttons stack');
