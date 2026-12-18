@@ -75,7 +75,7 @@ sudo unshare --net -- bash -euc '
         node tests/Browser/AdminPlanVisibilityTest.mjs --ci --plan-crud
         ;;
       homepage)
-        php vendor/bin/phpunit --do-not-cache-result --filter "MarketplaceAvailabilityControlTest::test_navigation_markup_follows_authoritative_availability_result"
+        php vendor/bin/phpunit --do-not-cache-result --filter "MarketplaceAvailabilityControlTest::test_homepage_footer_follows_marketplace_availability"
         node tests/Browser/AdminPlanVisibilityTest.mjs --ci
         ;;
       browser)
