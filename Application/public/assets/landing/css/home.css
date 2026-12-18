@@ -1,4 +1,4 @@
-/* Automation homepage layout. Colors intentionally inherit the existing ldp theme. */
+/* Public homepage layout. Colors intentionally inherit the existing ldp theme. */
 .psl-automation-home .tl-home {
     position: relative;
     z-index: 1;
@@ -11,7 +11,7 @@
 }
 
 .psl-automation-home .tl-hero {
-    padding: 82px 0 58px;
+    padding: 56px 0 48px;
     scroll-margin-top: 92px;
 }
 
@@ -1065,6 +1065,150 @@
     text-align: center;
 }
 
+/* Discovery sections use the existing site theme and shared navigation. */
+.psl-automation-home .tl-coin-strip {
+    background: var(--ldp-card2);
+    border-block: 1px solid var(--ldp-stroke);
+}
+.psl-automation-home .tl-coin-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.psl-automation-home .tl-coin-grid a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 13px 16px;
+    color: var(--ldp-text);
+    text-decoration: none;
+}
+.psl-automation-home .tl-coin-grid a + a {
+    border-inline-start: 1px solid var(--ldp-stroke);
+}
+.psl-automation-home .tl-coin-symbol,
+.psl-automation-home .tl-exchange-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 42px;
+    min-height: 42px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--ldp-accent) 12%, var(--ldp-card));
+    color: var(--ldp-accent);
+    font-size: .75rem;
+    font-weight: 800;
+}
+.psl-automation-home .tl-coin-grid strong,
+.psl-automation-home .tl-coin-grid small { display: block; }
+.psl-automation-home .tl-coin-grid small { color: var(--ldp-muted); font-size: .75rem; }
+.psl-automation-home .tl-link-arrow { margin-inline-start: auto; color: var(--ldp-muted); }
+.psl-automation-home .tl-actions .tl-button { gap: 10px; }
+.psl-automation-home .tl-market-illustration {
+    min-width: 0;
+    padding: clamp(16px, 3vw, 30px);
+    border: 1px solid var(--ldp-stroke);
+    border-radius: var(--ldp-radius);
+    background: var(--ldp-card);
+}
+.psl-automation-home .tl-market-label {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: .875rem;
+}
+.psl-automation-home .tl-market-label i { color: var(--ldp-accent); margin-right: 6px; }
+.psl-automation-home .tl-market-label small,
+.psl-automation-home .tl-market-illustration p { color: var(--ldp-muted); font-size: .75rem; }
+.psl-automation-home .tl-market-illustration svg { display: block; width: 100%; height: auto; margin-block: 18px; }
+.psl-automation-home .tl-market-illustration p { margin: 0; }
+.psl-automation-home .tl-chart-grid { stroke: var(--ldp-stroke); stroke-width: 1.5; }
+.psl-automation-home .tl-chart-up { fill: var(--ldp-good); stroke: var(--ldp-good); stroke-width: 2; }
+.psl-automation-home .tl-chart-down { fill: #dc6262; stroke: #dc6262; stroke-width: 2; }
+.psl-automation-home .tl-chart-line { stroke: var(--ldp-accent); stroke-width: 3; }
+.psl-automation-home .tl-discovery { padding: 25px 0; }
+.psl-automation-home .tl-discovery-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin-bottom: 18px;
+}
+.psl-automation-home .tl-discovery-head h2 { margin: 0; font-size: clamp(1.25rem, 2vw, 1.65rem); font-weight: 800; letter-spacing: -.025em; color: var(--ldp-text); }
+.psl-automation-home .tl-discovery-head a { color: var(--ldp-accent); font-size: .875rem; font-weight: 700; text-decoration: none; }
+.psl-automation-home .tl-explore-grid,
+.psl-automation-home .tl-calculator-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+.psl-automation-home .tl-explore-grid a,
+.psl-automation-home .tl-calculator-grid a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 88px;
+    padding: 12px;
+    background: var(--ldp-card);
+    color: var(--ldp-text);
+    border: 1px solid var(--ldp-stroke);
+    border-radius: 12px;
+    font-size: .875rem;
+    font-weight: 650;
+    text-align: center;
+    text-decoration: none;
+}
+.psl-automation-home .tl-explore-grid i,
+.psl-automation-home .tl-calculator-grid i { font-size: 1.2rem; color: var(--ldp-accent); }
+.psl-automation-home .tl-exchange-list { border: 1px solid var(--ldp-stroke); border-radius: 14px; overflow: hidden; background: var(--ldp-card); }
+.psl-automation-home .tl-exchange-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    color: var(--ldp-text);
+    text-decoration: none;
+}
+.psl-automation-home .tl-exchange-row + .tl-exchange-row { border-top: 1px solid var(--ldp-stroke); }
+.psl-automation-home .tl-exchange-copy { flex: 1; min-width: 0; }
+.psl-automation-home .tl-exchange-copy strong,
+.psl-automation-home .tl-exchange-copy small { display: block; }
+.psl-automation-home .tl-exchange-copy small { margin-top: 4px; color: var(--ldp-muted); font-size: .8125rem; line-height: 1.5; }
+.psl-automation-home .tl-review-button { padding: 8px 12px; border: 1px solid var(--ldp-stroke); border-radius: 8px; white-space: nowrap; font-size: .8125rem; font-weight: 700; }
+.psl-automation-home .tl-guide-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.psl-automation-home .tl-guide-card { display: block; overflow: hidden; min-width: 0; background: var(--ldp-card); border: 1px solid var(--ldp-stroke); border-radius: 14px; color: var(--ldp-text); text-decoration: none; }
+.psl-automation-home .tl-guide-card img,
+.psl-automation-home .tl-guide-placeholder { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.psl-automation-home .tl-guide-placeholder { display: grid; place-items: center; background: var(--ldp-card2); font-size: 3rem; color: var(--ldp-accent); }
+.psl-automation-home .tl-guide-body { display: block; padding: 16px; }
+.psl-automation-home .tl-guide-body strong,
+.psl-automation-home .tl-guide-body small { display: block; }
+.psl-automation-home .tl-guide-body small { margin-top: 6px; color: var(--ldp-muted); line-height: 1.5; }
+.psl-automation-home .tl-calculator-grid a { flex-direction: row; justify-content: flex-start; min-height: 56px; text-align: left; }
+.psl-automation-home .tl-calculator-grid a span { margin-inline-start: auto; color: var(--ldp-muted); }
+.psl-automation-home .tl-calculators { padding-bottom: 48px; }
+.psl-automation-home :is(.tl-explore-grid, .tl-guide-grid, .tl-calculator-grid) a:hover { border-color: var(--ldp-accent); }
+.psl-automation-home :is(.tl-exchange-list, .tl-coin-strip) a:hover { background: color-mix(in srgb, var(--ldp-accent) 7%, var(--ldp-card)); }
+.psl-automation-home :is(.tl-discovery, .tl-coin-strip) a:focus-visible { outline: 2px solid var(--ldp-accent); outline-offset: -3px; }
+
+@media (max-width: 640px) {
+    .psl-automation-home .tl-coin-grid,
+    .psl-automation-home .tl-explore-grid,
+    .psl-automation-home .tl-calculator-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .psl-automation-home .tl-coin-grid a { padding: 10px 6px; gap: 7px; }
+    .psl-automation-home .tl-coin-grid a:nth-child(odd) { border-inline-start: 0; }
+    .psl-automation-home .tl-coin-grid a:nth-child(n+3) { border-top: 1px solid var(--ldp-stroke); }
+    .psl-automation-home .tl-coin-symbol { flex-basis: 36px; min-height: 36px; }
+    .psl-automation-home .tl-guide-grid { grid-template-columns: 1fr; }
+    .psl-automation-home .tl-exchange-row { flex-wrap: wrap; padding: 14px; }
+    .psl-automation-home .tl-review-button { margin-left: 56px; }
+    .psl-automation-home .tl-calculator-grid a { font-size: .8125rem; padding: 10px; gap: 6px; }
+}
 @media (max-width: 980px) {
     .psl-automation-home .tl-hero-grid,
     .psl-automation-home .tl-copy-grid {
@@ -1088,7 +1232,7 @@
     }
 
     .psl-automation-home .tl-hero {
-        padding: 56px 0 58px;
+        padding: 38px 0 32px;
     }
 
     .psl-automation-home .tl-hero-grid {

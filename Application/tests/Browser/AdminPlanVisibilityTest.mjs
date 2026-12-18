@@ -226,6 +226,37 @@ try {
     async function checkPublic(visible) {
         for (const path of data.publicPages) {
             assert.equal((await go(publicPage, path)).status(), 200, path);
+            if (ci && visible && path === '/') {
+                const main = publicPage.locator('#main-content');
+                await main.getByRole('heading', { level: 1, name: /Explore crypto.*Trade smarter/i }).waitFor();
+                assert.equal(await main.getByRole('heading', { name: 'Explore cryptocurrency' }).count(), 1);
+                assert.equal(await main.locator('.tl-explore-grid a').count(), 8);
+                assert.equal(await main.locator('.tl-exchange-row').count(), 2);
+                const guides = main.locator('.tl-guide-card');
+                assert.equal(await guides.count(), 2);
+                assert.match(await guides.first().innerText(), /Published homepage guide two/);
+                assert.match(await guides.last().innerText(), /Published homepage guide one/);
+                assert.doesNotMatch(await main.innerText(), /Hidden homepage|Unrelated homepage article/);
+                assert.equal(await main.locator('.tl-calculator-grid a').count(), 4);
+                assert.equal(await main.locator('.tl-calculator-grid a').first().getAttribute('href'), origin + '/tools/crypto-profit-calculator');
+                assert.equal(await publicPage.locator('[data-shared-navigation="public"]').count(), 1);
+                for (const theme of ['light', 'dark']) {
+                    await publicPage.evaluate(value => {
+                        document.documentElement.dataset.theme = value;
+                        document.documentElement.classList.toggle('dark', value === 'dark');
+                        document.documentElement.classList.toggle('light', value === 'light');
+                    }, theme);
+                    for (const width of [1440, 390]) {
+                        await publicPage.setViewportSize({ width, height: 900 });
+                        const bounds = await main.locator('.tl-explore-grid').boundingBox();
+                        assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= width + 1, 'Explore grid must fit viewport');
+                        assert.ok(await publicPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Homepage must not scroll horizontally');
+                        assert.equal(await main.locator('.tl-guide-card img').first().evaluate(img => img.complete || img.loading === 'lazy'), true);
+                    }
+                }
+                await publicPage.setViewportSize({ width: 1280, height: 900 });
+                console.log('PASS redesigned homepage: real links, only published guides, shared navigation, light/dark desktop/mobile layout.');
+            }
             await publicPage.getByRole('heading', { name: data.control, exact: true }).waitFor();
             const plan = publicPage.locator('.pricing-plan-title').filter({ hasText: data.plan });
             if (visible) {
