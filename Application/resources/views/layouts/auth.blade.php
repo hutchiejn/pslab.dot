@@ -98,23 +98,7 @@
         </nav>
         <div class="sign-body my-auto">
             <div class="container">
-                @if (request()->routeIs('login', 'register'))
-                    <div class="auth-entry-layout">
-                        <aside class="auth-entry-story" aria-label="{{ __('Platform highlights') }}">
-                            <span class="auth-entry-eyebrow"><i class="fas fa-bolt" aria-hidden="true"></i> {{ $siteName }}</span>
-                            <h2>{{ __('Automate your strategy.') }} <span>{{ __('Stay in control.') }}</span></h2>
-                            <p>{{ __('Connect your exchange, set your own bot rules, and manage your trading workflow in one place.') }}</p>
-                            <ul class="auth-entry-highlights">
-                                <li><span class="auth-entry-icon"><i class="fas fa-chart-line" aria-hidden="true"></i></span><div><strong>{{ __('Connect your signals') }}</strong><small>{{ __('Turn TradingView alerts into bot actions.') }}</small></div></li>
-                                <li><span class="auth-entry-icon"><i class="fas fa-sliders-h" aria-hidden="true"></i></span><div><strong>{{ __('Define your rules') }}</strong><small>{{ __('Set position size and risk controls.') }}</small></div></li>
-                                <li><span class="auth-entry-icon"><i class="fas fa-shield-alt" aria-hidden="true"></i></span><div><strong>{{ __('Your exchange account') }}</strong><small>{{ __('Your credentials and capital stay under your control.') }}</small></div></li>
-                            </ul>
-                        </aside>
-                        @yield('content')
-                    </div>
-                @else
-                    @yield('content')
-                @endif
+                @yield('content')
             </div>
         </div>
         <footer class="sign-footer mt-auto">
