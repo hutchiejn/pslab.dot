@@ -5,9 +5,11 @@ namespace Tests\Unit\Services\Trading;
 use App\Models\Script;
 use App\Services\Trading\ScriptUploadFileResolver;
 use Tests\TestCase;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
 class ScriptUploadFileResolverTest extends TestCase
 {
+    use RefreshDatabase;
     public function test_it_falls_back_to_local_storage_app_files_when_no_storage_provider_is_configured(): void
     {
         $relativePath = 'scripts/excel/unit-test-resolver.csv';

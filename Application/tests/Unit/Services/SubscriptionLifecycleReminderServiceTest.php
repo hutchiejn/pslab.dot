@@ -93,9 +93,13 @@ class SubscriptionLifecycleReminderServiceTest extends TestCase
             'stripe_subscription_id' => null,
             'expiry_at' => now()->addDays(2),
         ]);
+        $wholeDayEdge = $this->createSubscription($user, $plan, [
+            'stripe_subscription_id' => null,
+            'expiry_at' => now()->addDays(3)->addHours(23),
+        ]);
         $notDueYet = $this->createSubscription($user, $plan, [
             'stripe_subscription_id' => null,
-            'expiry_at' => now()->addDays(7),
+            'expiry_at' => now()->addDays(4),
         ]);
 
         $sent = app(SubscriptionLifecycleReminderService::class)->sendAboutToExpireReminders();
@@ -105,6 +109,7 @@ class SubscriptionLifecycleReminderServiceTest extends TestCase
 
         $this->assertSame(1, (int) $soonSubscription->fresh()->about_to_expire_reminder);
         $this->assertSame(1, (int) $laterSubscription->fresh()->about_to_expire_reminder);
+        $this->assertSame(1, (int) $wholeDayEdge->fresh()->about_to_expire_reminder);
         $this->assertSame(0, (int) $notDueYet->fresh()->about_to_expire_reminder);
     }
 

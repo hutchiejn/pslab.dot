@@ -28,7 +28,7 @@ use App\Services\Exchanges\ExchangeManager;
 use App\Services\Exchanges\ExchangeRegistry;
 use InvalidArgumentException;
 use Mockery;
-use PHPUnit\Framework\TestCase;
+use Tests\TestCase;
 
 class ExchangeManagerTest extends TestCase
 {

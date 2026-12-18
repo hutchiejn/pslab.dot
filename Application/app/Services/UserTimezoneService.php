@@ -64,7 +64,7 @@ class UserTimezoneService
         $dateFormats = dateFormatsArray();
         $dateFormatKey = settings('general')->date_format ?? 0;
 
-        return Carbon::parse($dateValue, 'UTC')
+        return Carbon::parseFromLocale($dateValue, getLang(), 'UTC')
             ->setTimezone($timezone ?: $this->fallbackTimezone())
             ->locale(getLang())
             ->translatedFormat($dateFormats[$dateFormatKey] ?? $dateFormats[0]);

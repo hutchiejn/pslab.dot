@@ -3,9 +3,7 @@
 namespace Tests\Concerns;
 
 use App\Models\TelegramConnection;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Config;
-use Illuminate\Support\Facades\Schema;
 
 trait UsesTelegramNotificationSchema
 {
@@ -23,9 +21,6 @@ trait UsesTelegramNotificationSchema
             'pairing_ttl_minutes' => 10,
         ]);
 
-        Schema::table('users', function (Blueprint $table) {
-            $table->string('timezone')->nullable();
-        });
     }
 
     protected function connectTelegramUser(int $userId, array $overrides = []): TelegramConnection

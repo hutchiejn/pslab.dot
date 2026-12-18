@@ -13,12 +13,12 @@ use App\Models\Subscription;
 use App\Models\TradingviewUsername;
 use App\Models\User;
 use App\Models\UserPlanPinescriptAccess;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class TradingviewUsernameAccessTest extends TestCase
 {
-    use DatabaseTransactions;
+    use RefreshDatabase;
 
     public function test_adding_a_tradingview_username_creates_pending_script_access_records()
     {
