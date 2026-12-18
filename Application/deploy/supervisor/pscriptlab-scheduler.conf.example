@@ -1,0 +1,12 @@
+; TEMPLATE ONLY. Run exactly one scheduler per deployment unless distributed scheduling is configured.
+[program:pscriptlab-scheduler]
+directory=/path/to/Application
+command=/usr/bin/php artisan schedule:work
+user=pslab
+autostart=true
+autorestart=true
+stopasgroup=true
+killasgroup=true
+stopwaitsecs=420
+redirect_stderr=true
+stdout_logfile=/path/to/Application/storage/logs/scheduler.log

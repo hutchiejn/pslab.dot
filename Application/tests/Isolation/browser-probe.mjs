@@ -23,7 +23,7 @@ try {
     ], { timeout: 12000, windowsHide: true });
 
     sandboxBrowser = await chromium.launchPersistentContext(profile, {
-        executablePath: 'C:\\pslab-test\\browser\\headless_shell.exe',
+        executablePath: 'C:\\pslab-test\\browser\\chrome-headless-shell.exe',
         headless: true,
         args: ['--no-proxy-server'],
     });

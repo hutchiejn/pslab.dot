@@ -198,20 +198,20 @@ class Subscription extends Model
     public function scopeIsAboutToExpire($query)
     {
         $now = Carbon::now();
-        $expiryThreshold = $now->copy()->addDays((int) settings('subscription')->about_to_expire_reminder);
+        $expiryThreshold = self::reminderWindowEnd($now);
         return $query->whereHas('plan', function ($planQuery) {
             $planQuery->where('is_free', false);
         })->where('status', self::STATUS_ACTIVE)
             ->where(function ($query) use ($now, $expiryThreshold) {
                 $query->where(function ($legacyQuery) use ($now, $expiryThreshold) {
                     $legacyQuery->whereNull('stripe_subscription_id')
-                        ->where('expiry_at', '>=', $now)
-                        ->where('expiry_at', '<=', $expiryThreshold);
+                        ->where('expiry_at', '>', $now)
+                        ->where('expiry_at', '<', $expiryThreshold);
                 })->orWhere(function ($stripeQuery) use ($now, $expiryThreshold) {
                     $stripeQuery->whereNotNull('stripe_subscription_id')
                         ->where('cancel_at_period_end', true)
-                        ->where('current_period_end_at', '>=', $now)
-                        ->where('current_period_end_at', '<=', $expiryThreshold);
+                        ->where('current_period_end_at', '>', $now)
+                        ->where('current_period_end_at', '<', $expiryThreshold);
 
                     if (self::hasLifecycleColumn('expired_at')) {
                         $stripeQuery->whereNull('expired_at');
@@ -242,11 +242,15 @@ class Subscription extends Model
 
         $expiry = Carbon::parse($reminderDate);
         $now = Carbon::now();
-        $expiryThreshold = $now->copy()->addDays(
-            (int) settings('subscription')->about_to_expire_reminder
-        );
+        $expiryThreshold = self::reminderWindowEnd($now);
 
-        return $now->lt($expiry) && $expiry->lte($expiryThreshold);
+        return $now->lt($expiry) && $expiry->lt($expiryThreshold);
+    }
+
+    /** Whole days remaining, preserving the reminder threshold across Carbon versions. */
+    private static function reminderWindowEnd(Carbon $now): Carbon
+    {
+        return $now->copy()->addDays((int) settings('subscription')->about_to_expire_reminder + 1);
     }
 
     public function scopeFree($query)

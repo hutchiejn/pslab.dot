@@ -642,7 +642,22 @@ try {
     const binanceOption = primaryExchange.getByRole('option', { name: /Copier Binance Futures/ });
     const binanceId = await binanceOption.getAttribute('value');
     const accountPicker = page.locator('#copyExchangeAccount + .bot-rich-select-ui');
-    await accountPicker.locator('.bot-rich-select-button').click();
+    const pickerButton = accountPicker.locator('.bot-rich-select-button');
+    try {
+        await pickerButton.click();
+    } catch (error) {
+        const geometry = await pickerButton.evaluate(button => {
+            const rect = button.getBoundingClientRect();
+            const target = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+            const footer = document.querySelector('footer');
+            const copyPage = document.querySelector('.bot-copy-page');
+            return { button: rect.toJSON(), target: target?.className, footer: footer?.getBoundingClientRect().toJSON(),
+                copyPage: copyPage?.getBoundingClientRect().toJSON(), viewport: [innerWidth, innerHeight],
+                parent: button.parentElement?.getBoundingClientRect().toJSON() };
+        });
+        console.error('Copy picker layout geometry:', JSON.stringify(geometry));
+        throw error;
+    }
     const binanceItem = page.locator('.bot-select-menu-item[data-value="' + binanceId + '"]');
     if (copierOnly) {
         assert.equal(await binanceItem.locator('img').getAttribute('src'), '/images/icon-logo.svg');

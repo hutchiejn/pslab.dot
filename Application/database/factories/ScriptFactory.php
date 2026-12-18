@@ -13,7 +13,7 @@ class ScriptFactory extends Factory
     {
         return [
             'name' => $this->faker->words(3, true),
-            'category_id' => null,
+            'category_id' => \App\Models\ScriptCategory::factory(),
             'type' => $this->faker->randomElement(['indicator', 'strategy']),
             'slug' => $this->faker->slug(),
             'short_description' => $this->faker->sentence(),

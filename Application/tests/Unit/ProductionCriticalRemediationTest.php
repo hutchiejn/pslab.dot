@@ -69,11 +69,18 @@ final class ProductionCriticalRemediationTest extends TestCase
         }
 
         self::assertSame('testing', $values['APP_ENV'] ?? null);
-        self::assertSame('mysql', $values['DB_CONNECTION'] ?? null);
-        self::assertSame('pscriptlab_testing', $values['DB_DATABASE'] ?? null);
+        // Neither PHPUnit nor the developer host selects a database anymore.
+        // The approved runner proves an isolated SQLite (or guest MariaDB) profile.
+        self::assertArrayNotHasKey('DB_CONNECTION', $values);
+        self::assertArrayNotHasKey('DB_DATABASE', $values);
+        self::assertSame('tests/Isolation/phpunit-bootstrap.php', (string) $xml['bootstrap']);
+        $preflight = (string) file_get_contents($this->root().'/Application/tests/Isolation/preflight.php');
+        self::assertStringContainsString("getenv('DB_CONNECTION') !== 'sqlite'", $preflight);
+        self::assertStringContainsString("getenv('DB_DATABASE') !== ':memory:'", $preflight);
 
         $guard = (string) file_get_contents($this->root().'/Application/tests/CreatesApplication.php');
         self::assertStringContainsString('PSLAB_PHASE1_TEST_DATABASE_GUARD_V1', $guard);
         self::assertStringContainsString('assertSafeTestingDatabase', $guard);
+        self::assertStringContainsString('DatabaseGuard::selectedBeforeProviders', $guard);
     }
 }

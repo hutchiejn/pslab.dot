@@ -10,12 +10,12 @@ use App\Models\TradingviewUsername;
 use App\Models\User;
 use App\Models\UserPlanPinescriptAccess;
 use App\Services\UserActivationService;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class UserActivationServiceTest extends TestCase
 {
-    use DatabaseTransactions;
+    use RefreshDatabase;
 
     protected UserActivationService $service;
 

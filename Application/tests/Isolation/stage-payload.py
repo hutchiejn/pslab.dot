@@ -16,7 +16,7 @@ if profile not in {'sqlite', 'mariadb', 'queue'}:
     raise SystemExit('Unexpected payload profile')
 app = repo / 'Application'
 maria = php.parent.parent / 'mysql/11.8.2'
-browser = app / 'node_modules/playwright-core/.local-browsers/chromium_headless_shell-1169/chrome-win'
+browser = app / 'node_modules/playwright-core/.local-browsers/chromium_headless_shell-1260/chrome-headless-shell-win64'
 source_extensions = set('.php .js .mjs .css .json .xml .html .svg .png .jpg .jpeg .gif .ico .webp .woff .woff2 .ttf .eot .md .ps1 .py .pem'.split())
 text_extensions = set('.php .js .mjs .cjs .json .xml .html .css .md .txt .sql .yml .yaml .ps1 .py .svg'.split())
 credential_pattern = re.compile(rb'''-----BEGIN (?:RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY-----(?:\r?\n|\\n)[A-Za-z0-9+/]{24,}|\b[psr]k_live_[A-Za-z0-9]{16,}|\b[psr]k_test_[A-Za-z0-9]{24,}|\bAKIA[A-Z0-9]{16}\b|\bgh[pousr]_[A-Za-z0-9]{30,}|\b[0-9]{8,10}:[A-Za-z0-9_-]{30,}|\b(?:https?|mysql|postgres(?:ql)?|redis)://[A-Za-z0-9_.%+-]{1,128}:[A-Za-z0-9_.%+!$&*=-]{1,256}@[A-Za-z0-9]''')

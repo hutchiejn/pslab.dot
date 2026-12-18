@@ -4,7 +4,7 @@
 
 ## Evidence procedure used
 
-From PowerShell at the repository root, run the fixed safety checks with Windows Sandbox, EnvKit PHP 8.5.13, Laravel 13.44.1, PHPUnit 12.5.45, Python 3.11 or later, Node.js and Playwright Chromium headless shell revision 1169. Close other Sandbox sessions first. The default command accepts no test selectors.
+From PowerShell at the repository root, run the fixed safety checks with Windows Sandbox, EnvKit PHP 8.5.13, Laravel 13.48.0, PHPUnit 12.5.45, Python 3.11 or later, Node.js and Playwright Chromium headless shell revision 1260. Close other Sandbox sessions first. The default command accepts no test selectors.
 
 ```powershell
 powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File Application/tests/Isolation/Run-SafetyChecks.ps1

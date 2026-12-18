@@ -42,10 +42,6 @@
 .bot-ui .bot-list-target-config .bot-row-meta { font-size: 11px; }
 .bot-ui .bot-list-mobile-metrics { display: none; }
 @media (max-width: 767.98px) {
-    .bot-ui .bot-list-primary-metrics { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; }
-    .bot-ui .bot-list-primary-metrics .bot-metric { padding: 10px 8px; }
-    .bot-ui .bot-list-primary-metrics .bot-metric-label { font-size: 10px; }
-    .bot-ui .bot-list-primary-metrics .bot-metric-value { font-size: 12px; }
     .bot-ui .bot-list-desktop-metrics { display: none; }
     .bot-ui .bot-list-mobile-metrics { display: block; }
     .bot-ui .bot-list-mobile-metrics summary {
@@ -67,8 +63,6 @@
     .bot-ui .bot-list-target-description small { font-size: 10px; }
 }
 @media (max-width: 360px) {
-    .bot-ui .bot-list-primary-metrics .bot-metric { padding: 8px 6px; }
-    .bot-ui .bot-list-primary-metrics .bot-metric-value { font-size: 11px; }
     .bot-ui .bot-list-mobile-metrics .bot-more-metrics-grid { grid-template-columns: 1fr; }
 }
 

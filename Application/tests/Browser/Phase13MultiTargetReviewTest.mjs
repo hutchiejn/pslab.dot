@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 function extractFunction(source, marker) {
     const start = source.indexOf(marker);
     assert.notEqual(start, -1, `Missing ${marker}`);
-    const bodyStart = source.indexOf('{', start);
+    const bodyStart = source.indexOf('{', source.indexOf(')', start));
     let depth = 0;
 
     for (let index = bodyStart; index < source.length; index++) {
@@ -35,7 +35,11 @@ function targetCard(id, label, type, investment, percentage, leverage) {
 }
 
 const source = readFileSync('../assets/extra/js/bot-create.js', 'utf8');
-const refresh = extractFunction(source, 'function refreshExecutionTargetReview()');
+const refresh = [
+    'function selectedInvestmentCards()',
+    'function refreshAllocationSummary(',
+    'function refreshExecutionTargetReview()',
+    ].map(marker => extractFunction(source, marker)).join('\n');
 const browser = await chromium.launch({ headless: true });
 
 try {
@@ -48,7 +52,7 @@ try {
             ${targetCard(1, 'Futures A — Primary', 'Fixed', 25, 0, 10)}
             ${targetCard(2, 'Futures B — Secondary', 'Compounding', 60, 35, 5)}
             ${targetCard(3, 'Futures C — Unselected', 'Fixed', 99, 0, 3)}
-            <div data-review-targets></div>
+            <div data-review-targets></div><span data-review-margin></span><span data-review-notional></span>
         </form>`);
     await page.addScriptTag({ content: `
         const accountSelect = document.getElementById('primary');
@@ -64,13 +68,24 @@ try {
 
     const review = async () => page.evaluate(() => ({
         text: document.querySelector('[data-review-targets]').textContent.replace(/\s+/g, ' ').trim(),
-        targets: Array.from(document.querySelectorAll('[data-review-targets] > section')).map((target) => ({
-            text: target.textContent.replace(/\s+/g, ' ').trim(),
-            items: Object.fromEntries(Array.from(target.querySelectorAll('.bot-review-item')).map((item) => [
-                item.querySelector('span').textContent,
-                item.querySelector('strong').textContent,
-            ])),
-        })),
+        targets: Array.from(document.querySelectorAll('[data-review-targets] tbody tr')).map((target) => {
+            const cells = Object.fromEntries(Array.from(target.querySelectorAll('td')).map(cell => [
+                cell.dataset.label, { main: cell.querySelector('strong').textContent, detail: cell.querySelector('small')?.textContent },
+            ]));
+            const [type, percentage] = cells.Investment.detail.split(' · ');
+            return {
+                text: target.textContent.replace(/\s+/g, ' ').trim(),
+                items: {
+                    'Investment Type': type,
+                    'Initial Margin': cells.Investment.main,
+                    'Compounding Percentage': percentage,
+                    'Leverage': cells.Leverage.main,
+                    'Entry notional': cells['Entry notional'].main,
+                },
+            };
+        }),
+        combinedMargin: document.querySelector('[data-review-margin]').textContent,
+        combinedNotional: document.querySelector('[data-review-notional]').textContent,
         payload: Array.from(new FormData(document.getElementById('form')).entries()),
     }));
 
@@ -87,6 +102,10 @@ try {
     assert.equal(current.targets[1].items['Initial Margin'], '60.00 USDT', 'compounding target retains required base investment');
     assert.equal(current.targets[1].items['Compounding Percentage'], '35.00%', 'compounding target exposes its own percentage');
     assert.equal(current.targets[1].items.Leverage, '5x', 'compounding target exposes its own leverage');
+    assert.equal(current.combinedMargin, '85.00 USDT');
+    assert.equal(current.combinedNotional, '550.00 USDT');
+    assert.equal(current.targets[0].items['Entry notional'], '250.00 USDT');
+    assert.equal(current.targets[1].items['Entry notional'], '300.00 USDT');
     assert.doesNotMatch(current.text, /Futures C — Unselected/, 'unselected target cannot bleed into review');
 
     const payloadBeforeRefresh = current.payload;
@@ -110,7 +129,7 @@ try {
         window.refreshExecutionTargetReview();
     });
     assert.equal((await review()).targets.length, 1, 'deselected target is removed on refresh');
-    console.log('Phase 13 multi-target review browser checks passed (16 assertions).');
+    console.log('Phase 13 multi-target review browser checks passed, including combined margin and notional.');
     await page.close();
 } finally {
     await browser.close();

@@ -27,7 +27,6 @@ class TradingviewControllerTest extends TestCase
         $this->admin = Admin::factory()->create([
             'email' => 'admin@test.com',
             'password' => bcrypt('password'),
-            'status' => 1,
         ]);
 
         $this->seedSubscriptionSettings();
@@ -95,6 +94,7 @@ class TradingviewControllerTest extends TestCase
             'user_id' => $user->id,
             'plan_id' => $plan->id,
             'status' => 1,
+            'expiry_at' => now()->addMonth(),
         ]);
 
         $tradingviewUsername = TradingviewUsername::create([
