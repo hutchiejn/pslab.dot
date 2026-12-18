@@ -344,7 +344,16 @@ try {
                         const logo = await navbar.locator('.logo').boundingBox();
                         const auth = await navbar.locator('.nav-bar-auth').boundingBox();
                         assert.ok(rail && logo && auth && logo.x + logo.width <= rail.x && rail.x + rail.width <= auth.x && auth.x + auth.width <= width + 1, 'Desktop navbar fits: ' + JSON.stringify({ width, rail, logo, auth }));
-                        assert.equal(await primaryNav.evaluate(el => getComputedStyle(el).borderRadius), '14px');
+                        const spacing = await navbar.evaluate(root => {
+                            const selectors = ['.nav-bar-links', '.nav-bar-primary', '.nav-bar-utilities', '.nav-bar-auth'];
+                            const groups = selectors.map(selector => getComputedStyle(root.querySelector(selector)).columnGap);
+                            const nav = root.querySelector('.nav-bar-primary');
+                            const items = [...nav.children].filter(el => el.matches('.link, .drop-down')).map(el => el.getBoundingClientRect());
+                            return { groups, gaps: items.slice(1).map((item, i) => item.left - items[i].right), border: getComputedStyle(nav).borderTopWidth };
+                        });
+                        assert.deepEqual(spacing.groups, ['4px', '4px', '4px', '4px']);
+                        assert.ok(spacing.gaps.length >= 4 && spacing.gaps.every(gap => Math.abs(gap - 4) < 1), 'Equal compact link spacing: ' + JSON.stringify(spacing));
+                        assert.equal(spacing.border, '0px', 'Original navbar has no framed navigation rail');
                         for (const trigger of [navTools, navLearn, navMore]) {
                             await trigger.click();
                             assert.equal(await trigger.getAttribute('aria-expanded'), 'true');
@@ -367,7 +376,6 @@ try {
                     assert.equal(await menuToggle.getAttribute('aria-expanded'), 'true');
                     assert.equal(await drawer.getAttribute('aria-modal'), 'true');
                     assert.ok(await main.evaluate(el => el.inert || !!el.closest('[inert]')), 'Drawer isolates background');
-                    assert.ok(await drawer.locator('.nav-mobile-icon').first().evaluate(el => el.getBoundingClientRect().width === 34));
                     // The drawer slides in; measure the paired actions only after it is in place.
                     await publicPage.waitForFunction(() => {
                         const panel = document.getElementById('navbar-drawer-panel');
@@ -375,7 +383,7 @@ try {
                     });
                     const signin = await drawer.getByRole('link', { name: 'Sign In', exact: true }).boundingBox();
                     const signup = await drawer.getByRole('link', { name: 'Sign Up', exact: true }).boundingBox();
-                    assert.ok(signin && signup && Math.abs(signin.y - signup.y) < 2 && signup.x >= signin.x + signin.width, 'Mobile account actions share a row: ' + JSON.stringify({ signin, signup }));
+                    assert.ok(signin && signup && signup.y >= signin.y + signin.height - 1 && Math.abs(signin.x - signup.x) < 2, 'Original mobile account actions stack: ' + JSON.stringify({ signin, signup }));
                     await navTools.click();
                     assert.equal(await navTools.getAttribute('aria-expanded'), 'true');
                     const mobileTools = navbar.locator('#' + await navTools.getAttribute('aria-controls'));
