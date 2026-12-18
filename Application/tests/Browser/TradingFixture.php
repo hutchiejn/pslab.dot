@@ -605,7 +605,10 @@ if (in_array($mode, ['schedule', 'schedule:run'], true)) {
     }
     $event->createMutexNameUsing($event->mutexName());
     // Route the child through the same guarded simulator bootstrap.
-    $event->command = ProcessUtils::escapeArgument(PHP_BINARY)
+    // Symfony inherits the bootstrapped fixture environment on Linux. Reset
+    // only its known overrides so the child must pass the original preflight.
+    $event->command = ($ci ? 'env -u APP_CONFIG_CACHE -u DATABASE_URL APP_ENV=testing DB_DATABASE=:memory: ' : '')
+        . ProcessUtils::escapeArgument(PHP_BINARY)
         . ' tests/Browser/TradingFixture.php scheduled-command' . $clockArgument;
     $event->appendOutputTo($directory . '/scheduled-command.log');
     $exitCode = Artisan::call('schedule:run');

@@ -2,7 +2,7 @@ name: Isolated regression and dependency audits
 on:
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened]
 permissions:
   contents: read
 concurrency:
@@ -77,8 +77,10 @@ jobs:
       - if: always()
         run: npm audit --package-lock-only
   starting-commit:
-    if: github.event.action != 'synchronize'
-    name: Starting commit PHPUnit comparison
+    # Only PR #1 needs the remaining historical comparison; full PHPUnit already
+    # has baseline evidence. Do not run this additional comparison on future PRs.
+    if: github.event.pull_request.number == 1
+    name: Starting commit compatibility and browser comparison
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -95,9 +97,16 @@ jobs:
           php-version: '8.5'
           extensions: ctype, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo_sqlite, simplexml, xml, xmlreader, xmlwriter, zip
           coverage: none
-      - name: Run unchanged starting tests with hosted isolation entry point only
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare remaining failures on baseline with hosted fixture portability only
         working-directory: starting-commit/Application
         run: |
           composer install --no-interaction --prefer-dist --no-progress --no-scripts --no-plugins
+          npm ci --no-audit
+          npx --no-install playwright install --with-deps chromium
           cp "$GITHUB_WORKSPACE/Application/tests/Isolation/preflight.php" tests/Isolation/preflight.php
-          GITHUB_WORKSPACE="$GITHUB_WORKSPACE/starting-commit" bash "$GITHUB_WORKSPACE/.github/scripts/isolated-ci.sh" baseline
+          cp "$GITHUB_WORKSPACE/Application/tests/Browser/TradingFixture.php" tests/Browser/TradingFixture.php
+          cp "$GITHUB_WORKSPACE/Application/tests/Browser/TradingExecutionTest.mjs" tests/Browser/TradingExecutionTest.mjs
+          GITHUB_WORKSPACE="$GITHUB_WORKSPACE/starting-commit" bash "$GITHUB_WORKSPACE/.github/scripts/isolated-ci.sh" baseline-comparison

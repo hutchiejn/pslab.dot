@@ -3,7 +3,7 @@
 # inherits the runner environment, network interface, or GitHub credentials.
 set -euo pipefail
 mode="${1:-}"
-case "$mode" in isolation|trading|form|phpunit|browser|baseline) ;; *) echo 'Unknown CI suite' >&2; exit 2;; esac
+case "$mode" in isolation|trading|form|phpunit|browser|baseline|baseline-comparison) ;; *) echo 'Unknown CI suite' >&2; exit 2;; esac
 test "${GITHUB_ACTIONS:-}" = true
 test "${RUNNER_ENVIRONMENT:-}" = github-hosted
 test "$(pwd -P)" = "$(realpath "$GITHUB_WORKSPACE/Application")"
@@ -51,6 +51,17 @@ sudo unshare --net -- bash -euc '
         ;;
       baseline)
         php vendor/bin/phpunit --do-not-cache-result
+        ;;
+      baseline-comparison)
+        failed=0
+        php vendor/bin/phpunit --do-not-cache-result tests/Isolation/QueueBoundaryProbeTest.php tests/Isolation/Laravel11CompatibilityTest.php tests/Isolation/UpgradeCompatibilityTest.php || failed=1
+        npm run build
+        for script in Phase13MultiTargetReviewTest BotDetailsSidebarTest BotListMetricsTest DashboardTradingTest TradingExecutionTest; do
+          echo "::group::$script"
+          node "tests/Browser/$script.mjs" || failed=1
+          echo "::endgroup::"
+        done
+        exit "$failed"
         ;;
       phpunit)
         failed=0
