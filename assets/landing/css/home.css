@@ -1527,13 +1527,20 @@
     }
 
     .psl-automation-home .tl-cta-actions {
-        display: grid;
-        grid-template-columns: 1fr;
+        display: flex;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: stretch;
         width: 100%;
         gap: 8px;
     }
 
-    .psl-automation-home .tl-cta-actions .tl-button { width: 100%; }
+    .psl-automation-home .tl-cta-actions .tl-button {
+        box-sizing: border-box;
+        width: 100%;
+        flex: 0 0 auto;
+    }
+    .psl-automation-home .tl-cta-actions .tl-proof { flex-basis: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {

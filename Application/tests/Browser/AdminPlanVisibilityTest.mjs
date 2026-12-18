@@ -397,7 +397,7 @@ try {
                             assert.ok(primary.x >= ctaHeading.x + ctaHeading.width, 'Desktop CTA copy and actions use one band');
                             assert.ok(secondary.x >= primary.x + primary.width && Math.abs(primary.y - secondary.y) < 2, 'Desktop CTA buttons share a row');
                         } else {
-                            assert.ok(secondary.y >= primary.y + primary.height && Math.abs(primary.width - secondary.width) < 2, 'Mobile CTA buttons stack');
+                            assert.ok(secondary.y >= primary.y + primary.height && Math.abs(primary.width - secondary.width) < 2, 'Mobile CTA buttons stack: ' + JSON.stringify({ primary, secondary }));
                         }
                         const guideSection = await main.locator('#resources section[aria-labelledby="guides-heading"]').boundingBox();
                         const reviewSection = await main.locator('#resources section[aria-labelledby="exchange-heading"]').boundingBox();
