@@ -40,7 +40,7 @@ class ExchangesSeeder extends Seeder
                 'market_type' => Exchange::MARKET_TYPE_FUTURES,
                 'description' => 'Bybit USDT Perpetual Futures',
                 'link' => 'https://www.bybit.com',
-                'logo_url' => 'https://s2.coinmarketcap.com/static/img/exchanges/64x64/524.png',
+                'logo_url' => 'https://s2.coinmarketcap.com/static/img/exchanges/64x64/521.png',
                 'is_visible' => true,
             ],
             [
@@ -50,7 +50,7 @@ class ExchangesSeeder extends Seeder
                 'market_type' => Exchange::MARKET_TYPE_SPOT,
                 'description' => 'Bybit Spot Trading',
                 'link' => 'https://www.bybit.com',
-                'logo_url' => 'https://s2.coinmarketcap.com/static/img/exchanges/64x64/524.png',
+                'logo_url' => 'https://s2.coinmarketcap.com/static/img/exchanges/64x64/521.png',
                 'is_visible' => true,
             ],
             [
