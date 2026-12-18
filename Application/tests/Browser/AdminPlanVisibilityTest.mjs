@@ -260,9 +260,11 @@ try {
                 await publicPage.emulateMedia({ reducedMotion: 'reduce' });
                 const packets = preview.locator('.tl-map-packet');
                 assert.equal(await packets.count(), 2);
+                await publicPage.waitForFunction(() => matchMedia('(prefers-reduced-motion: reduce)').matches && [...document.querySelectorAll('.tl-map-packet')].every(packet => getComputedStyle(packet).opacity === '0' && packet.getAnimations().length === 0), null, { timeout: 3000 });
                 assert.ok(await preview.evaluate(el => [...el.querySelectorAll('.tl-map-packet')].every(packet => packet.getAnimations().length === 0 && getComputedStyle(packet).opacity === '0')), 'Reduced motion keeps the static diagram');
                 assert.ok(await preview.evaluate(el => [...el.querySelectorAll('.tl-map-node')].every(node => getComputedStyle(node, '::after').animationName === 'none')), 'Reduced motion disables stage pulses');
                 await publicPage.emulateMedia({ reducedMotion: 'no-preference' });
+                await publicPage.waitForFunction(() => [...document.querySelectorAll('.tl-map-packet')].every(packet => getComputedStyle(packet).animationName === 'tl-map-travel' && packet.getAnimations().length > 0), null, { timeout: 3000 });
                 const motion = await preview.evaluate(el => {
                     const nodes = [...el.querySelectorAll('.tl-map-node')].map(node => {
                         const style = getComputedStyle(node, '::after');
