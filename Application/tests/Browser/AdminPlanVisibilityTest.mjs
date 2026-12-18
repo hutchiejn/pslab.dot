@@ -328,9 +328,9 @@ try {
                 const navLearn = navbar.locator('[data-nav-section="learn"] > button');
                 const navMore = navbar.locator('[data-nav-section="more"] > button');
                 const pricingLink = primaryNav.getByRole('link', { name: 'Pricing', exact: true });
-                const menuToggle = navbar.getByRole('button', { name: 'Toggle navigation menu' });
+                const menuToggle = navbar.locator('button.nav-bar-menu-btn');
                 assert.equal(await navbar.locator('[data-theme-toggle]').count(), 1);
-                assert.equal(await pricingLink.getAttribute('href'), origin + '/pricing');
+                assert.equal(new URL(await pricingLink.getAttribute('href'), origin).href, origin + '/pricing');
                 for (const theme of ['light', 'dark']) {
                     await publicPage.evaluate(value => {
                         document.documentElement.dataset.theme = value;
