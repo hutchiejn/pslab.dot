@@ -240,6 +240,13 @@ try {
                 assert.equal(await main.locator('.tl-calculator-grid a').count(), 4);
                 assert.equal(await main.locator('.tl-calculator-grid a').first().getAttribute('href'), origin + '/tools/crypto-profit-calculator');
                 assert.equal(await publicPage.locator('[data-shared-navigation="public"]').count(), 1);
+                assert.equal(await publicPage.locator('footer .tl-home-footer').count(), 1);
+                const cover = main.locator('.tl-guide-card img').first();
+                await cover.scrollIntoViewIfNeeded();
+                await publicPage.waitForFunction(() => {
+                    const img = document.querySelector('.tl-guide-card img');
+                    return img?.complete && img.naturalWidth > 0;
+                });
                 for (const theme of ['light', 'dark']) {
                     await publicPage.evaluate(value => {
                         document.documentElement.dataset.theme = value;
@@ -251,7 +258,6 @@ try {
                         const bounds = await main.locator('.tl-explore-grid').boundingBox();
                         assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= width + 1, 'Explore grid must fit viewport');
                         assert.ok(await publicPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Homepage must not scroll horizontally');
-                        assert.equal(await main.locator('.tl-guide-card img').first().evaluate(img => img.complete || img.loading === 'lazy'), true);
                     }
                 }
                 await publicPage.setViewportSize({ width: 1280, height: 900 });

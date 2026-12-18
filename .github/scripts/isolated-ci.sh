@@ -3,7 +3,7 @@
 # inherits the runner environment, network interface, or GitHub credentials.
 set -euo pipefail
 mode="${1:-}"
-case "$mode" in isolation|trading|form|phpunit|browser|baseline|baseline-comparison) ;; *) echo 'Unknown CI suite' >&2; exit 2;; esac
+case "$mode" in isolation|trading|form|homepage|phpunit|browser|baseline|baseline-comparison) ;; *) echo 'Unknown CI suite' >&2; exit 2;; esac
 test "${GITHUB_ACTIONS:-}" = true
 test "${RUNNER_ENVIRONMENT:-}" = github-hosted
 test "$(pwd -P)" = "$(realpath "$GITHUB_WORKSPACE/Application")"
@@ -74,10 +74,12 @@ sudo unshare --net -- bash -euc '
         npm run build
         node tests/Browser/AdminPlanVisibilityTest.mjs --ci --plan-crud
         ;;
+      homepage)
+        node tests/Browser/AdminPlanVisibilityTest.mjs --ci
+        ;;
       browser)
         npm run build
         failed=0
-        node tests/Browser/AdminPlanVisibilityTest.mjs --ci || failed=1
         # Standalone scripts, not a Playwright Test runner suite.
         for script in BotRiskConsentModalTest GatewayCredentialVisibilityTest MetaPixelFunnelTest PurchaseSuccessTrackingTest ThemePreferenceTest BlogArticleEditorTest Phase13ExecutionTargetCompatibilityTest Phase13MultiTargetReviewTest BotDetailsSidebarTest BotListMetricsTest DashboardTradingTest TradingExecutionTest; do
           echo "::group::$script"

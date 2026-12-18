@@ -1192,6 +1192,11 @@
 .psl-automation-home .tl-calculator-grid a { flex-direction: row; justify-content: flex-start; min-height: 56px; text-align: left; }
 .psl-automation-home .tl-calculator-grid a span { margin-inline-start: auto; color: var(--ldp-muted); }
 .psl-automation-home .tl-calculators { padding-bottom: 48px; }
+.psl-automation-home .tl-home-footer { padding: 12px 0 20px; text-align: left; }
+.psl-automation-home .tl-home-footer strong { font-size: 1.125rem; color: var(--ldp-text); }
+.psl-automation-home .tl-home-footer p { margin: 8px 0 12px; color: var(--ldp-muted); font-size: .875rem; }
+.psl-automation-home .tl-home-footer nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+
 .psl-automation-home :is(.tl-explore-grid, .tl-guide-grid, .tl-calculator-grid) a:hover { border-color: var(--ldp-accent); }
 .psl-automation-home :is(.tl-exchange-list, .tl-coin-strip) a:hover { background: color-mix(in srgb, var(--ldp-accent) 7%, var(--ldp-card)); }
 .psl-automation-home :is(.tl-discovery, .tl-coin-strip) a:focus-visible { outline: 2px solid var(--ldp-accent); outline-offset: -3px; }
