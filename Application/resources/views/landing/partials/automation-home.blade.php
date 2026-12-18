@@ -185,9 +185,9 @@
                 <p>{{ $settings->general->site_name ?? 'Tradeless' }} supports multiple exchange connections while execution stays inside each user's own account.</p>
             </div>
             <div class="tl-exchanges" aria-label="Supported exchanges">
-                @foreach (['BN' => 'Binance', 'BY' => 'Bybit', 'BG' => 'Bitget', 'KC' => 'KuCoin', 'OX' => 'OKX'] as $initials => $exchange)
+                @foreach (['binance' => 'Binance', 'bybit' => 'Bybit', 'bitget' => 'Bitget', 'kucoin' => 'KuCoin', 'okx' => 'OKX'] as $logo => $exchange)
                     <div class="tl-exchange-tile">
-                        <span class="tl-exchange-icon" aria-hidden="true">{{ $initials }}</span>
+                        <img class="tl-exchange-logo" src="{{ asset('assets/landing/exchange-logos/'.$logo.'.png') }}" alt="" width="42" height="42">
                         <div><strong>{{ $exchange }}</strong><small>Exchange connection</small></div>
                     </div>
                 @endforeach

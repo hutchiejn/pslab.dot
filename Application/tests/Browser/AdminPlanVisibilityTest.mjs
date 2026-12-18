@@ -239,6 +239,16 @@ try {
                 assert.equal(await main.locator('.tl-step-card').count(), 4);
                 assert.equal(await main.locator('.tl-copy-row').count(), 4);
                 assert.equal(await main.locator('.tl-exchange-tile').count(), 5);
+                for (const [slug, label] of [['binance', 'Binance'], ['bybit', 'Bybit'], ['bitget', 'Bitget'], ['kucoin', 'KuCoin'], ['okx', 'OKX']]) {
+                    const tile = main.locator('.tl-exchange-tile').filter({ hasText: label });
+                    const logo = tile.locator('img.tl-exchange-logo');
+                    assert.equal(await logo.getAttribute('src'), origin + '/assets/landing/exchange-logos/' + slug + '.png');
+                    assert.equal(await logo.getAttribute('alt'), '');
+                }
+                await publicPage.waitForFunction(() => {
+                    const logos = [...document.querySelectorAll('.tl-exchange-tile img.tl-exchange-logo')];
+                    return logos.length === 5 && logos.every(img => img.complete && img.naturalWidth === 64 && img.naturalHeight === 64);
+                });
                 assert.equal(await main.locator('.tl-hero').getByRole('link', { name: 'Start Automating' }).getAttribute('href'), '#pricing');
                 assert.equal(await main.locator('.tl-hero').getByRole('link', { name: 'See How It Works' }).getAttribute('href'), '#how');
                 assert.equal(await main.getByRole('heading', { name: 'Explore cryptocurrency' }).count(), 1);
@@ -282,6 +292,10 @@ try {
                             assert.ok(second.y >= first.y + first.height && product.y >= hero.y + hero.height);
                         }
                         assert.ok(product.x >= 0 && product.x + product.width <= width + 1, 'Preview fits viewport');
+                        for (const logo of await main.locator('.tl-exchange-logo').all()) {
+                            const box = await logo.boundingBox();
+                            assert.ok(box && box.width === 42 && box.height === 42 && box.x >= 0 && box.x + box.width <= width + 1, 'Exchange logo must fit the viewport without distortion');
+                        }
                         const bounds = await main.locator('.tl-explore-grid').boundingBox();
                         assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= width + 1, 'Explore grid must fit viewport');
                         assert.ok(await publicPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Homepage must not scroll horizontally');
