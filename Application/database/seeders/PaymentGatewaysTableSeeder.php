@@ -43,7 +43,7 @@ class PaymentGatewaysTableSeeder extends Seeder
                 'fees' => 0,
                 'min' => 0.50,
                 'test_mode' => null,
-                'credentials' => '{"publishable_key":"testrani","webhook_secret":""}',
+                'credentials' => '{"publishable_key":"","webhook_secret":""}',
                 'instructions' => '<ul class="mb-0"> <li>You can get the API keys from : <a target="__blank" href="https://dashboard.stripe.com/apikeys">https://dashboard.stripe.com/apikeys</a>&nbsp;</li>
 </ul>',
                 'status' => 1,
