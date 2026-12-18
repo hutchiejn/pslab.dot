@@ -5929,6 +5929,10 @@ html[data-theme="dark"] .nav-bar[data-nav-design="026c"] .nav-account-panel .dro
     .public-site-navbar[data-shared-navigation="public"][data-nav-design="026c"] .nav-section-dropdown > .drop-down-btn {
         padding-inline: 6px;
     }
+    .public-site-navbar[data-shared-navigation="public"][data-nav-design="026c"] .nav-bar-auth:has(.link-btn) {
+        margin-left: 6px; /* Combined with the existing 4px group gap. */
+        gap: 10px;
+    }
     .public-site-navbar[data-shared-navigation="public"][data-nav-design="026c"] .nav-bar-auth .btn {
         padding-inline: 10px;
     }

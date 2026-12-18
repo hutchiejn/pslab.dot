@@ -390,7 +390,7 @@ try {
                             const divider = root.querySelector('.nav-bar-utilities').getBoundingClientRect();
                             return { groups, gaps: items.slice(1).map((item, i) => item.left - items[i].right), border: getComputedStyle(nav).borderTopWidth, dividerGap: divider.left - items.at(-1).right };
                         });
-                        assert.deepEqual(spacing.groups, ['4px', '4px', '4px', '4px']);
+                        assert.deepEqual(spacing.groups, ['4px', '4px', '4px', '10px']);
                         assert.ok(spacing.gaps.length >= 4 && spacing.gaps.every(gap => Math.abs(gap - 4) < 1), 'Equal compact link spacing: ' + JSON.stringify(spacing));
                         assert.equal(spacing.border, '0px', 'Original navbar has no framed navigation rail');
                         assert.ok(spacing.dividerGap >= 14 && spacing.dividerGap <= 15, 'Extra space between More and divider: ' + JSON.stringify(spacing));
@@ -415,6 +415,7 @@ try {
                                 themeWidth: toggle.getBoundingClientRect().width,
                                 signInWidth: signin.getBoundingClientRect().width,
                                 actionGap: signup.getBoundingClientRect().left - signin.getBoundingClientRect().right,
+                                themeGap: signin.getBoundingClientRect().left - toggle.getBoundingClientRect().right,
                                 themeToSignIn: label.left - icon.getBoundingClientRect().right,
                                 signInToSignUp: signup.getBoundingClientRect().left - label.right,
                             };
@@ -423,7 +424,8 @@ try {
                         assert.equal(authSpacing.themeWidth, 32);
                         assert.deepEqual(authSpacing.outline, ['3px', 'solid', 'rgba(152, 86, 236, 0.55)'], 'Sign In outline is visibly restored in both themes');
                         assert.ok(authSpacing.signInWidth >= 88 && authSpacing.signInWidth <= 104, 'Sign In is wider without restoring oversized spacing: ' + JSON.stringify(authSpacing));
-                        assert.ok(Math.abs(authSpacing.actionGap - 4) < 1 && authSpacing.themeToSignIn >= 0 && authSpacing.themeToSignIn <= 36 && authSpacing.signInToSignUp >= 0 && authSpacing.signInToSignUp <= 25, 'Visible gaps around the wider button remain compact: ' + JSON.stringify(authSpacing));
+                        assert.ok(Math.abs(authSpacing.actionGap - 10) < 1 && Math.abs(authSpacing.themeGap - 10) < 1, 'Equal 10px gaps between all three clickable controls: ' + JSON.stringify(authSpacing));
+                        assert.ok(authSpacing.themeToSignIn >= 0 && authSpacing.themeToSignIn <= 42 && authSpacing.signInToSignUp >= 0 && authSpacing.signInToSignUp <= 31, 'Visible label gaps remain compact with expanded control spacing: ' + JSON.stringify(authSpacing));
                         for (const trigger of [navTools, navLearn, navMore]) {
                             await trigger.click();
                             assert.equal(await trigger.getAttribute('aria-expanded'), 'true');
