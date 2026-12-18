@@ -36,7 +36,7 @@ jobs:
       - name: Prove webhook execution and replay handling
         run: bash ../.github/scripts/isolated-ci.sh trading
   browser:
-    name: Vite and admin plan form
+    name: Vite, admin plan form and homepage
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     defaults:
@@ -63,3 +63,6 @@ jobs:
       - name: Build and verify admin plan form submission and rejection
         id: admin-form
         run: bash ../.github/scripts/isolated-ci.sh form
+      - name: Verify public homepage and admin plan visibility
+        if: github.event_name == 'pull_request'
+        run: bash ../.github/scripts/isolated-ci.sh homepage

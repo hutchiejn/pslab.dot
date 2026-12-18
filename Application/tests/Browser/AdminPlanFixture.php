@@ -237,6 +237,32 @@ if ($command === 'seed') {
                 'plan' => $plan->name,
                 'control' => $control->name,
             ];
+            if (!$blogSilo && getenv('PSLAB_ADMIN_FORMS_CI') === '1') {
+                // Minimal synthetic editorial projection for the public homepage.
+                Schema::create('blog_articles', function (Blueprint $table) {
+                    $table->id();
+                    $table->string('title');
+                    $table->string('silo_path');
+                    $table->string('image')->nullable();
+                    $table->string('short_description');
+                    $table->boolean('is_published');
+                    $table->unsignedBigInteger('parent_article_id')->nullable();
+                    $table->timestamps();
+                });
+                foreach ([
+                    ['Published homepage guide one', '/cryptocurrencies/bitcoin', true, null],
+                    ['Published homepage guide two', '/tradingview-automation/how-it-works', true, null],
+                    ['Hidden homepage parent', '/cryptocurrencies/ethereum', false, null],
+                    ['Hidden homepage child', '/cryptocurrencies/ethereum/wallets', true, 3],
+                    ['Unrelated homepage article', '/unrelated/article', true, null],
+                ] as [$title, $path, $published, $parent]) {
+                    DB::table('blog_articles')->insert([
+                        'title' => $title, 'silo_path' => $path, 'is_published' => $published,
+                        'parent_article_id' => $parent, 'short_description' => 'Synthetic editorial guide.',
+                        'created_at' => now(), 'updated_at' => now(),
+                    ]);
+                }
+            }
             if ($blogSilo) {
                 Schema::table('languages', fn (Blueprint $table) => $table->unique('code'));
                 foreach ([

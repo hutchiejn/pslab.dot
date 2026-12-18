@@ -1,5 +1,17 @@
 <footer class="ldp-footer-container">
     <div class="container">
+        @if (request()->routeIs('home'))
+            <div class="tl-home-footer">
+                <strong>{{ $settings->general->site_name ?? 'Tradeless' }}</strong>
+                <p>Cryptocurrency education, exchange reviews, trading tools and automation.</p>
+                <nav aria-label="Explore footer resources">
+                    <a href="{{ route('learn.index') }}" class="ldp-footer-link">Learn</a>
+                    <a href="{{ route('crypto-exchanges.index') }}" class="ldp-footer-link">Exchanges</a>
+                    <a href="{{ route('tools') }}" class="ldp-footer-link">Tools</a>
+                    <a href="{{ route('affiliates.terms') }}" class="ldp-footer-link">Affiliate terms</a>
+                </nav>
+            </div>
+        @endif
         <div class="ldp-footer-divider"></div>
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3 ldp-footer-text">
             <div>© <span id="year"></span> {{ $settings->general->site_name ?? 'Tradeless' }}</div>

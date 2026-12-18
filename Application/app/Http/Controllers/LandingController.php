@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Bot;
+use App\Models\BlogArticle;
 use App\Models\Plan;
 use App\Models\Script;
 use App\Services\FaqContentService;
@@ -14,6 +15,7 @@ use App\Services\TradingBots\MarketplaceAvailabilityService;
 use App\Services\TradingBots\PublicBotPerformanceService;
 use App\Services\UserActivationService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class LandingController extends Controller
@@ -135,6 +137,21 @@ class LandingController extends Controller
                 ->get(['id', 'name', 'public_title', 'public_slug', 'symbol', 'bot_type'])
             : collect();
 
+        // Editorial content is optional until the learning-hub migrations are installed.
+        // Use the same visibility rule as the Learn hub, including unpublished parents.
+        $latestGuides = collect();
+        $clusters = array_keys(config('guide-clusters', []));
+        if ($clusters && Schema::hasColumns('blog_articles', ['silo_path', 'is_published', 'parent_article_id'])) {
+            $latestGuides = BlogArticle::published()
+                ->where(function ($query) use ($clusters) {
+                    foreach ($clusters as $cluster) {
+                        $query->orWhere('silo_path', 'like', '/'.$cluster.'/%');
+                    }
+                })
+                ->orderByDesc('created_at')->orderByDesc('id')
+                ->limit(2)->get(['id', 'title', 'silo_path', 'image', 'short_description']);
+        }
+
         return view('landing.index', compact(
             'strategies',
             'marketplaceBots',
@@ -143,7 +160,8 @@ class LandingController extends Controller
             'faqs',
             'homepageFaqs',
             'availableFilters',
-            'approvalTimeline'
+            'approvalTimeline',
+            'latestGuides'
         ));
     }
 

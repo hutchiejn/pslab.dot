@@ -1,71 +1,121 @@
 <div class="tl-home">
-    <header id="top" class="tl-hero">
-        <div class="container">
-            <div class="tl-hero-grid">
-                <div class="tl-hero-copy">
-                    <div class="tl-eyebrow">
-                        <span class="tl-status-dot" aria-hidden="true"></span>
-                        Automation-first trading platform
-                    </div>
-                    <h1>Turn TradingView alerts into <span class="ldp-gradient-text">automated exchange orders.</span></h1>
-                    <p>
-                        Connect your exchange, create a bot, automate webhook signals, and privately share your automation so other users can copy it using their own exchange accounts.
-                    </p>
-                    <div class="tl-actions">
-                        <a class="tl-button ldp-btn-gradient" href="{{ route('pricing') }}">Start Automating</a>
-                        @if ($marketplaceAvailable)
-                            <a class="tl-button ldp-btn-outline" href="{{ route('public-bots.index') }}">Browse Marketplace</a>
-                        @endif
-                        <a class="tl-button ldp-btn-outline" href="#how">See How It Works</a>
-                    </div>
-                    <div class="tl-proof" aria-label="Platform highlights">
-                        <span>Spot &amp; futures</span>
-                        <span>Private copy trading</span>
-                        <span>Your exchange credentials stay private</span>
-                    </div>
-                </div>
+    <nav class="tl-coin-strip" aria-label="Explore popular cryptocurrencies">
+        <div class="container tl-coin-grid">
+            @foreach (['BTC' => 'Bitcoin', 'ETH' => 'Ethereum', 'SOL' => 'Solana', 'XRP' => 'XRP'] as $ticker => $coin)
+                <a href="{{ route('learn.index', ['topic' => 'cryptocurrencies', 'q' => $coin]) }}">
+                    <span class="tl-coin-symbol">{{ $ticker }}</span>
+                    <span><strong>{{ $coin }}</strong><small>Coin guides</small></span>
+                    <span class="tl-link-arrow" aria-hidden="true">↗</span>
+                </a>
+            @endforeach
+        </div>
+    </nav>
 
-                <div class="tl-product-card">
-                    <div class="tl-window">
-                        <div class="tl-window-top">
-                            <div>
-                                <span class="tl-overline">Automation preview</span>
-                                <strong>BTC Trend Automation</strong>
-                            </div>
-                            <span class="tl-running"><span aria-hidden="true"></span>Running</span>
-                        </div>
-                        <div class="tl-flow">
-                            <div class="tl-flow-row">
-                                <div class="tl-flow-box">
-                                    <span class="tl-flow-icon"><i class="fas fa-chart-line" aria-hidden="true"></i></span>
-                                    <strong>TradingView</strong>
-                                    <small>Strategy alert<br>LONG BTCUSDT</small>
-                                </div>
-                                <span class="tl-arrow" aria-hidden="true">→</span>
-                                <div class="tl-flow-box">
-                                    <span class="tl-flow-icon"><i class="fas fa-bolt" aria-hidden="true"></i></span>
-                                    <strong>{{ $settings->general->site_name ?? 'Tradeless' }}</strong>
-                                    <small>Validate signal<br>Apply bot rules</small>
-                                </div>
-                                <span class="tl-arrow" aria-hidden="true">→</span>
-                                <div class="tl-flow-box">
-                                    <span class="tl-flow-icon"><i class="fas fa-exchange-alt" aria-hidden="true"></i></span>
-                                    <strong>Exchange</strong>
-                                    <small>Place order<br>Track position</small>
-                                </div>
-                            </div>
-                            <div class="tl-signal-grid">
-                                <div class="tl-metric"><small>Exchange</small><strong>Bybit Futures</strong></div>
-                                <div class="tl-metric"><small>Position</small><strong>LONG</strong></div>
-                                <div class="tl-metric"><small>Automation</small><strong>Webhook</strong></div>
-                                <div class="tl-metric"><small>Copying</small><strong>3 accounts</strong></div>
-                            </div>
-                        </div>
-                    </div>
+    <header id="top" class="tl-hero">
+        <div class="container tl-hero-grid">
+            <div class="tl-hero-copy">
+                <div class="tl-eyebrow">Your crypto knowledge hub</div>
+                <h1>Explore crypto.<br><span class="ldp-gradient-text">Trade smarter.</span></h1>
+                <p>Compare exchanges, understand cryptocurrency, plan your trades and turn TradingView alerts into automated exchange orders.</p>
+                <div class="tl-actions">
+                    <a class="tl-button ldp-btn-gradient" href="{{ route('crypto-exchanges.index') }}">Explore crypto exchanges <span aria-hidden="true">→</span></a>
+                    <a class="tl-button ldp-btn-outline" href="{{ route('pricing') }}">Start Automating</a>
                 </div>
+                <div class="tl-proof" aria-label="Platform highlights">
+                    <span>Crypto guides</span><span>Free calculators</span><span>Trading automation</span>
+                </div>
+            </div>
+            <div class="tl-market-illustration">
+                <div class="tl-market-label"><span><i class="fas fa-chart-line" aria-hidden="true"></i> Market perspective</span><small>Illustrative chart</small></div>
+                <svg viewBox="0 0 480 260" role="img" aria-label="Illustrative candlestick chart showing both rising and falling prices">
+                    <g class="tl-chart-grid" fill="none" stroke-dasharray="5 7"><path d="M12 40H468M12 95H468M12 150H468M12 205H468M12 250H468"/></g>
+                    <g class="tl-chart-up"><path d="M33 175v64M79 148v70M171 123v76M217 142v69M309 70v85M401 41v79M447 18v78"/><rect x="23" y="193" width="20" height="29" rx="2"/><rect x="69" y="164" width="20" height="37" rx="2"/><rect x="161" y="144" width="20" height="40" rx="2"/><rect x="207" y="161" width="20" height="30" rx="2"/><rect x="299" y="91" width="20" height="41" rx="2"/><rect x="391" y="66" width="20" height="39" rx="2"/><rect x="437" y="36" width="20" height="38" rx="2"/></g>
+                    <g class="tl-chart-down"><path d="M125 157v76M263 87v85M355 96v70"/><rect x="115" y="174" width="20" height="41" rx="2"/><rect x="253" y="108" width="20" height="41" rx="2"/><rect x="345" y="115" width="20" height="34" rx="2"/></g>
+                    <path class="tl-chart-line" d="M12 227 79 177 125 205 171 151 217 180 263 126 309 103 355 131 401 78 463 25" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+                </svg>
+                <p>Learn the market. Plan the risk. Make informed decisions.</p>
             </div>
         </div>
     </header>
+
+    <section class="tl-discovery" aria-labelledby="explore-heading">
+        <div class="container">
+            <div class="tl-discovery-head"><h2 id="explore-heading">Explore cryptocurrency</h2><a href="{{ route('learn.index') }}">All learning resources →</a></div>
+            <div class="tl-explore-grid">
+                @foreach ([
+                    ['Crypto exchanges', 'fas fa-exchange-alt', route('crypto-exchanges.index')],
+                    ['Cryptocurrencies', 'fab fa-bitcoin', route('cryptocurrencies.index')],
+                    ['Trading indicators', 'fas fa-chart-line', route('trading-indicators.index')],
+                    ['Academy', 'fas fa-graduation-cap', route('learn.index')],
+                    ['Trading automation', 'fas fa-robot', route('tradingview-automation.index')],
+                    ['Copy trading', 'fas fa-copy', route('copy-trading')],
+                    ['Calculators', 'fas fa-calculator', route('tools')],
+                    ['Risk management', 'fas fa-shield-alt', route('tools.crypto', 'position-size-calculator')],
+                ] as [$label, $icon, $url])
+                    <a href="{{ $url }}"><i class="{{ $icon }}" aria-hidden="true"></i><span>{{ $label }}</span></a>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    <section class="tl-discovery" aria-labelledby="exchange-heading">
+        <div class="container">
+            <div class="tl-discovery-head"><h2 id="exchange-heading">Compare crypto exchanges</h2><a href="{{ route('crypto-exchanges.index') }}">All exchanges →</a></div>
+            <div class="tl-exchange-list">
+                @foreach (config('crypto-exchanges', []) as $slug => $exchange)
+                    <a class="tl-exchange-row" href="{{ route('crypto-exchanges.show', $slug) }}">
+                        <span class="tl-exchange-icon"><i class="fas fa-exchange-alt" aria-hidden="true"></i></span>
+                        <span class="tl-exchange-copy"><strong>{{ $exchange['label'] }}</strong><small>{{ $exchange['summary'] }}</small></span>
+                        <span class="tl-review-button">View review <span aria-hidden="true">↗</span></span>
+                    </a>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    <section class="tl-discovery" aria-labelledby="guides-heading">
+        <div class="container">
+            <div class="tl-discovery-head"><h2 id="guides-heading">{{ $latestGuides->isNotEmpty() ? 'Latest crypto guides' : 'Start learning crypto' }}</h2><a href="{{ route('learn.index') }}">View all guides →</a></div>
+            <div class="tl-guide-grid">
+                @forelse ($latestGuides as $article)
+                    <a class="tl-guide-card" href="{{ $article->publicUrl() }}">
+                        @if ($article->editorialCoverUrl())
+                            <img src="{{ $article->editorialCoverUrl() }}" width="640" height="360" alt="" loading="lazy">
+                        @else
+                            <div class="tl-guide-placeholder"><i class="fas fa-book-open" aria-hidden="true"></i></div>
+                        @endif
+                        <span class="tl-guide-body"><strong>{{ $article->title }}</strong><small>{{ $article->short_description }}</small></span>
+                    </a>
+                @empty
+                    @foreach ([
+                        ['Cryptocurrency fundamentals', 'Discover how Bitcoin and other assets work.', 'cryptocurrencies.index', '/cryptocurrencies/bitcoin'],
+                        ['TradingView automation', 'Learn how signals become automated orders.', 'tradingview-automation.index', '/tradingview-automation/how-it-works'],
+                    ] as [$title, $summary, $destination, $cover])
+                        <a class="tl-guide-card" href="{{ route($destination) }}">
+                            <img src="{{ asset(config('editorial-covers')[$cover]) }}" width="640" height="360" alt="" loading="lazy">
+                            <span class="tl-guide-body"><strong>{{ $title }}</strong><small>{{ $summary }}</small></span>
+                        </a>
+                    @endforeach
+                @endforelse
+            </div>
+        </div>
+    </section>
+
+    <section class="tl-discovery tl-calculators" aria-labelledby="calculators-heading">
+        <div class="container">
+            <div class="tl-discovery-head"><h2 id="calculators-heading">Free crypto calculators</h2><a href="{{ route('tools') }}">All tools →</a></div>
+            <div class="tl-calculator-grid">
+                @foreach ([
+                    'crypto-profit-calculator' => 'Profit & Loss',
+                    'trading-fee-calculator' => 'Trading Fees',
+                    'dca-calculator' => 'DCA Calculator',
+                    'position-size-calculator' => 'Position Size',
+                ] as $slug => $label)
+                    <a href="{{ route('tools.crypto', $slug) }}"><i class="fas fa-calculator" aria-hidden="true"></i>{{ $label }} <span aria-hidden="true">→</span></a>
+                @endforeach
+            </div>
+        </div>
+    </section>
 
     <section id="features" class="tl-section">
         <div class="container">
@@ -73,6 +123,10 @@
                 <span class="tl-badge">Built for automation</span>
                 <h2>Everything you need to run your trading workflow automatically.</h2>
                 <p>{{ $settings->general->site_name ?? 'Tradeless' }} connects the strategy logic you already use with your exchange accounts and manages execution, monitoring, and private copying in one place.</p>
+                @if ($marketplaceAvailable)
+                    <a class="tl-button ldp-btn-outline mt-3" href="{{ route('public-bots.index') }}">Browse Marketplace</a>
+                @endif
+                <a class="tl-button ldp-btn-outline mt-3" href="#how">See How It Works</a>
             </div>
 
             <div class="tl-features">
@@ -146,7 +200,7 @@
     <section id="copy" class="tl-section">
         <div class="container tl-copy-grid">
             <div class="tl-copy-panel">
-                <span class="tl-overline">Private copy automation</span>
+                <span class="tl-overline">Private copy automation · example</span>
                 <h2>BTC Trend Automation</h2>
                 <p>Each copier runs on their own account.</p>
 
