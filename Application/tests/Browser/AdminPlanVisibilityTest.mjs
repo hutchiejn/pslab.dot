@@ -228,7 +228,19 @@ try {
             assert.equal((await go(publicPage, path)).status(), 200, path);
             if (ci && visible && path === '/') {
                 const main = publicPage.locator('#main-content');
-                await main.getByRole('heading', { level: 1, name: /Explore crypto.*Trade smarter/i }).waitFor();
+                await main.getByRole('heading', { level: 1, name: /Turn TradingView alerts into automated exchange orders/i }).waitFor();
+                const preview = main.getByRole('article', { name: 'Illustrative automation preview' });
+                await preview.waitFor();
+                assert.match(await preview.innerText(), /Automation preview · example/i);
+                assert.equal(await preview.locator('.tl-flow-box').count(), 3);
+                assert.equal(await preview.locator('.tl-metric').count(), 4);
+                assert.equal(await main.locator('.tl-feature-primary').count(), 2);
+                assert.equal(await main.locator('.tl-feature-card').count(), 6);
+                assert.equal(await main.locator('.tl-step-card').count(), 4);
+                assert.equal(await main.locator('.tl-copy-row').count(), 4);
+                assert.equal(await main.locator('.tl-exchange-tile').count(), 5);
+                assert.equal(await main.locator('.tl-hero').getByRole('link', { name: 'Start Automating' }).getAttribute('href'), '#pricing');
+                assert.equal(await main.locator('.tl-hero').getByRole('link', { name: 'See How It Works' }).getAttribute('href'), '#how');
                 assert.equal(await main.getByRole('heading', { name: 'Explore cryptocurrency' }).count(), 1);
                 assert.equal(await main.locator('.tl-explore-grid a').count(), 8);
                 assert.equal(await main.locator('.tl-exchange-row').count(), 2);
@@ -255,13 +267,28 @@ try {
                     }, theme);
                     for (const width of [1440, 390]) {
                         await publicPage.setViewportSize({ width, height: 900 });
+                        const cards = main.locator('.tl-feature-card');
+                        const first = await cards.nth(0).boundingBox();
+                        const second = await cards.nth(1).boundingBox();
+                        const third = await cards.nth(2).boundingBox();
+                        const hero = await main.locator('.tl-hero-copy').boundingBox();
+                        const product = await preview.boundingBox();
+                        assert.ok(first && second && third && hero && product);
+                        if (width === 1440) {
+                            assert.ok(second.x > first.x && Math.abs(first.y - second.y) < 2);
+                            assert.ok(first.width > third.width * 1.8 && third.y > first.y);
+                            assert.ok(product.x >= hero.x + hero.width);
+                        } else {
+                            assert.ok(second.y >= first.y + first.height && product.y >= hero.y + hero.height);
+                        }
+                        assert.ok(product.x >= 0 && product.x + product.width <= width + 1, 'Preview fits viewport');
                         const bounds = await main.locator('.tl-explore-grid').boundingBox();
                         assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= width + 1, 'Explore grid must fit viewport');
                         assert.ok(await publicPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Homepage must not scroll horizontally');
                     }
                 }
                 await publicPage.setViewportSize({ width: 1280, height: 900 });
-                console.log('PASS redesigned homepage: real links, only published guides, shared navigation, light/dark desktop/mobile layout.');
+                console.log('PASS automation homepage: illustrative pipeline, responsive bento cards, real links, published guides, shared navigation, light/dark desktop/mobile layout.');
             }
             await publicPage.getByRole('heading', { name: data.control, exact: true }).waitFor();
             const plan = publicPage.locator('.pricing-plan-title').filter({ hasText: data.plan });
