@@ -1,0 +1,2052 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <title>PinescriptLab — Pine Script Strategy Marketplace</title>
+
+  <!-- CHANGE: Added meta description + basic social tags (SEO/CTR) -->
+  <meta name="description" content="Rules-first Pine Script strategies for TradingView—testable, repeatable, and alert-ready for disciplined manual trading or webhook automation." />
+  <meta name="theme-color" content="#070712" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="PinescriptLab — Pine Script Strategy Marketplace" />
+  <meta property="og:description" content="Rules-first Pine Script strategies for TradingView—testable, repeatable, and alert-ready for disciplined execution." />
+  <!-- Canonical is best as an absolute URL. -->
+  <!-- Needs verification: <link rel="canonical" href="https://YOURDOMAIN.com/" /> -->
+
+  <!-- CHANGE: Preconnect/DNS-prefetch for faster CDN handshake -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- CHANGE: Added FAQPage + WebSite schema (no external dependencies) -->
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "name": "PinescriptLab",
+      "description": "A Pine Script strategy marketplace focused on rules-first, testable, and alert-ready strategies for TradingView.",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "Organization",
+      "name": "PinescriptLab"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does “non-repaint” mean here?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "PinescriptLab strategies are designed to use close-confirmed logic where possible, reducing signals that change after the candle closes. Always validate on your own chart and timeframe."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why are there fewer trades on Daily/4H?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Higher timeframes filter noise and reduce chop. Fewer trades can mean less overtrading and a more consistent execution workflow."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use these on any coin?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Many strategies are designed to be reusable across symbols, but behavior varies by volatility and market regime. Always test first and use risk controls."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does this guarantee profit?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. These are tools for systematic execution. Trading involves risk, and results depend on market conditions, risk management, and user behavior."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I automate with webhooks/bots?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes—use TradingView alerts and route them to your webhook/execution system. Automation does not reduce market risk."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I get access after I subscribe?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "After checkout, submit your TradingView username. An admin approves the request and grants your username access to the strategies included in your plan. Once approved, you can add the invite-only script on TradingView and set alerts."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do you need my TradingView username?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "TradingView invite-only scripts require granting access by username. We use your username to enable the strategies you subscribed to. This helps prevent unauthorized sharing."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What do I do after approval?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Open TradingView, add the approved strategy to your chart, then create alerts. You can trade manually or route alerts to your webhook automation workflow."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+
+  <style>
+    :root{
+      --bg0:#070712;
+      --bg1:#0b0b1b;
+      --card: rgba(255,255,255,.06);
+      --card2: rgba(255,255,255,.045);
+      --stroke: rgba(255,255,255,.10);
+
+      --text:#f5f7ff;
+      --muted:#aab0c5;
+      --accent:#8F37FF;
+      --accent2:#3b8cff;
+      --good:#38d39f;
+      --warn:#ffcc66;
+      --danger:#ff4d6d;
+      --shadow: 0 20px 60px rgba(0,0,0,.50);
+      --radius: 18px;
+    }
+
+    /* Prevent white flash / overscroll bounce */
+    html, body{
+      min-height: 100%;
+      background: var(--bg0);
+      overscroll-behavior-y: none;
+      color-scheme: dark;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body{
+      color: var(--text);
+      background:
+        radial-gradient(1000px 700px at 12% -10%, rgba(143,55,255,.35), transparent 60%),
+        radial-gradient(900px 700px at 90% 12%, rgba(59,140,255,.24), transparent 58%),
+        radial-gradient(900px 650px at 55% 115%, rgba(56,211,159,.14), transparent 60%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* CHANGE: Anchor offset so headings don't hide under fixed navbar */
+    header.hero, section { scroll-margin-top: 92px; }
+
+    /* CHANGE: Skip link for keyboard users */
+    .skip-link{
+      position: absolute;
+      left: -999px;
+      top: 10px;
+      padding: 10px 14px;
+      background: rgba(8,8,18,.92);
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 12px;
+      color: var(--text);
+      z-index: 2000;
+      text-decoration: none;
+      box-shadow: var(--shadow);
+    }
+    .skip-link:focus{ left: 10px; }
+
+    /* Subtle grid (removed mask-image to prevent flashes & reduce repaint cost) */
+    .bg-grid::before{
+      content:"";
+      position: fixed;
+      inset: 0;
+      pointer-events:none;
+      opacity:.14;
+      background-image:
+        linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+      background-size: 48px 48px;
+      z-index: 0;
+    }
+
+    /* Floating blobs (optimized) */
+    .blob{
+      position:absolute;
+      border-radius: 999px;
+      filter: blur(34px);
+      opacity:.50;
+      z-index: 0;
+      transform: translate3d(0,0,0);
+      will-change: transform;
+      contain: paint;
+      pointer-events: none;
+      animation: floaty 10s ease-in-out infinite;
+    }
+    .blob.b1{ width: 360px; height: 360px; left:-120px; top: 180px; background: rgba(143,55,255,.55); }
+    .blob.b2{ width: 320px; height: 320px; right:-130px; top: 120px; background: rgba(59,140,255,.45); animation-delay: -3s; }
+    .blob.b3{ width: 260px; height: 260px; left: 35%; top: 620px; background: rgba(56,211,159,.30); animation-delay: -6s; }
+
+    @keyframes floaty{
+      0%,100%{ transform: translateY(0) translateX(0) scale(1); }
+      50%{ transform: translateY(-20px) translateX(10px) scale(1.03); }
+    }
+
+    /* Performance mode during scrolling */
+    body.is-scrolling .blob{ animation-play-state: paused; }
+    body.is-scrolling .nav-glass{
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      background: rgba(8,8,20,.90);
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      .blob{ animation: none !important; }
+      *{ scroll-behavior:auto !important; }
+    }
+
+    /* Navbar */
+    .nav-glass{
+      background: rgba(10,10,25,.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      transition: background .2s ease, border-color .2s ease;
+    }
+    .nav-glass.nav-scrolled{
+      background: rgba(8,8,20,.85);
+      border-bottom-color: rgba(255,255,255,.12);
+    }
+    .nav-link{ color: var(--muted) !important; }
+    .nav-link:hover{ color: var(--text) !important; }
+    .navbar-toggler-icon{ filter: invert(1) grayscale(1); opacity:.9; }
+
+    /* Brand mark (replaces the dot “logo”) */
+    .brand-mark{
+      width:34px; height:34px;
+      border-radius: 12px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 0 0 6px rgba(143,55,255,.12);
+      flex: 0 0 auto;
+      user-select: none;
+    }
+
+    /* Buttons */
+    .btn-gradient{
+      border: 0;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 14px 40px rgba(143,55,255,.20);
+      transition: transform .12s ease, opacity .12s ease;
+    }
+    .btn-gradient:hover{ opacity:.96; transform: translateY(-1px); }
+    .btn-outline-accent{
+      border: 1px solid rgba(143,55,255,.55);
+      color: var(--text);
+      background: transparent;
+      transition: background .12s ease;
+    }
+    .btn-outline-accent:hover{
+      background: rgba(143,55,255,.12);
+      color: var(--text);
+    }
+
+    /* Cards / panels */
+    .glass{
+      background: linear-gradient(180deg, var(--card), var(--card2));
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .soft{
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius);
+    }
+    .chip{
+      display:inline-flex; align-items:center; gap:.4rem;
+      padding:.35rem .65rem;
+      border-radius: 999px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.10);
+      color: var(--muted);
+      font-size:.85rem;
+      user-select:none;
+    }
+    .chip.active{
+      background: rgba(143,55,255,.18);
+      border-color: rgba(143,55,255,.45);
+      color: var(--text);
+    }
+    .kpi{
+      padding: 14px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      height: 100%;
+    }
+    .kpi .label{ color: var(--muted); font-size:.9rem; }
+    .kpi .value{ font-size:1.05rem; font-weight:600; }
+
+    /* Hero */
+    .hero{
+      position: relative;
+      z-index: 1;
+      padding-top: 86px;
+    }
+    .hero-title{
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+    }
+    .hero-sub{
+      color: var(--muted);
+      font-size: 1.12rem;
+      line-height: 1.6;
+    }
+    .badge-line{
+      display:flex; flex-wrap:wrap; gap:.5rem;
+      color: var(--muted);
+    }
+
+    /* Strategy cards */
+    .strategy-card{
+      height: 100%;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+    }
+    .strategy-card:hover{
+      transform: translateY(-4px);
+      border-color: rgba(255,255,255,.16);
+    }
+    .tag{
+      font-size: .78rem;
+      color: var(--muted);
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      padding: .25rem .55rem;
+      border-radius: 999px;
+    }
+
+    /* Section spacing */
+    section{ position: relative; z-index: 1; }
+    .section-title{
+      font-weight: 750;
+      letter-spacing: -0.01em;
+    }
+    .section-sub{ color: var(--muted); }
+
+    /* Pricing toggle */
+    .toggle-wrap{
+      display:flex; align-items:center; gap:.6rem;
+      padding:.5rem .6rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+      user-select:none;
+    }
+    .toggle-pill{
+      padding:.35rem .7rem;
+      border-radius: 999px;
+      cursor:pointer;
+      color: var(--muted);
+    }
+    .toggle-pill.active{
+      color: var(--text);
+      background: rgba(143,55,255,.18);
+      border: 1px solid rgba(143,55,255,.40);
+    }
+
+    /* Accordion (dark) */
+    .accordion-item{
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 14px !important;
+      overflow: hidden;
+    }
+    .accordion-button{
+      background: transparent !important;
+      color: var(--text) !important;
+      box-shadow: none !important;
+    }
+    .accordion-button.collapsed{ color: var(--text) !important; }
+    .accordion-body{ color: var(--muted); }
+
+    /* Footer */
+    footer{ color: var(--muted); }
+    .tiny{ font-size:.9rem; color: var(--muted); }
+    .divider{ border-top: 1px solid rgba(255,255,255,.10); }
+
+    /* Toast */
+    .toast{
+      background: rgba(8,8,18,.92);
+      border: 1px solid rgba(255,255,255,.12);
+      color: var(--text);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    /* Utility */
+    .mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+
+    /* Inputs on dark background */
+    .form-control::placeholder{ color: rgba(170,176,197,.75); }
+    .form-control:focus{
+      box-shadow: 0 0 0 .25rem rgba(143,55,255,.18);
+      border-color: rgba(143,55,255,.45) !important;
+    }
+
+    /* Analyzer */
+    .analyzer-wrap{ position: relative; overflow: hidden; }
+    .analyzer-wrap::before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background:
+        radial-gradient(520px 280px at 15% 25%, rgba(143,55,255,.22), transparent 60%),
+        radial-gradient(520px 280px at 85% 75%, rgba(59,140,255,.18), transparent 60%);
+      pointer-events:none;
+      z-index:0;
+    }
+    .analyzer-inner{ position: relative; z-index: 1; }
+
+    .an-input{ background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.10); color: var(--text); }
+    .an-input:focus{ background: rgba(255,255,255,.05); }
+
+    .an-kpi{
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 16px;
+      padding: 14px;
+      height: 100%;
+    }
+    .an-kpi .label{ color: var(--muted); font-size: .88rem; }
+    .an-kpi .value{ font-size: 1.15rem; font-weight: 700; letter-spacing: -.01em; }
+    .an-kpi .sub{ color: var(--muted); font-size: .85rem; margin-top: 4px; }
+
+    .an-meter{
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.10);
+      overflow: hidden;
+    }
+    .an-meter > span{
+      display:block;
+      height:100%;
+      width: 0%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      transition: width .5s ease;
+    }
+
+    .an-skeleton{
+      position: relative;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      overflow: hidden;
+    }
+    .an-skeleton::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      transform: translateX(-100%);
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.10), transparent);
+      animation: shimmer 1.0s linear infinite;
+    }
+    @keyframes shimmer{ 100%{ transform: translateX(100%); } }
+
+    .an-help{ color: var(--muted); font-size:.9rem; }
+
+    .an-pill{
+      display:inline-flex;
+      align-items:center;
+      gap:.45rem;
+      padding:.35rem .65rem;
+      border-radius:999px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.10);
+      color: var(--muted);
+      font-size:.85rem;
+      user-select:none;
+    }
+
+    /* CHANGE: Mobile sticky CTA bar spacing */
+    @media (max-width: 767.98px){
+      body{ padding-bottom: 78px; } /* keeps content visible above sticky bar */
+      .mobile-cta{
+        padding-bottom: calc(12px + env(safe-area-inset-bottom));
+      }
+    }
+    .mobile-cta{
+      z-index: 1075;
+      background: rgba(8,8,18,.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(255,255,255,.10);
+    }
+  </style>
+</head>
+
+<body class="bg-grid">
+  <!-- CHANGE: Skip link for accessibility -->
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- background blobs -->
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+
+  <!-- NAV -->
+  <!-- CHANGE: Added navbar-dark to ensure Bootstrap toggler icon variables work -->
+  <nav class="navbar navbar-expand-lg fixed-top nav-glass navbar-dark" id="topNav">
+    <div class="container py-2">
+      <a class="navbar-brand text-white fw-semibold d-flex align-items-center gap-2" href="#top">
+        <span class="brand-mark" aria-hidden="true">PL</span>
+        PinescriptLab
+      </a>
+
+      <!-- CHANGE: Restored toggler icon so mobile menu is discoverable -->
+      <button class="navbar-toggler text-white border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navLinks" aria-controls="navLinks" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon" aria-hidden="true"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navLinks">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+          <li class="nav-item"><a class="nav-link" href="#strategies">Strategies</a></li>
+          <li class="nav-item"><a class="nav-link" href="#why">Why it works</a></li>
+          <li class="nav-item"><a class="nav-link" href="#how">How it works</a></li>
+          <li class="nav-item"><a class="nav-link" href="#analyzer">Analyzer</a></li>
+          <li class="nav-item"><a class="nav-link" href="#pricing">Pricing</a></li>
+          <li class="nav-item"><a class="nav-link" href="#faq">FAQ</a></li>
+          <li class="nav-item ms-lg-2">
+            <a class="btn btn-gradient px-3" href="#strategies">Browse Strategies</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- CHANGE: Added <main> landmark for accessibility/SEO structure -->
+  <main id="main">
+    <!-- HERO -->
+    <header id="top" class="hero">
+      <div class="container py-5">
+        <div class="row g-4 align-items-center">
+          <div class="col-lg-7">
+            <div class="badge-line mb-3">
+              <span class="chip">✅ Close-confirmed signals</span>
+              <span class="chip">✅ Strategy Tester ready</span>
+              <span class="chip">✅ Automation-friendly alerts</span>
+            </div>
+
+            <h1 class="display-5 hero-title">
+              A Pine Script marketplace built for<br class="d-none d-md-block">
+              <span style="background:linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent;">
+                disciplined execution
+              </span>
+              — not hindsight hype.
+            </h1>
+
+            <p class="hero-sub mt-3">
+              PinescriptLab helps TradingView users stop strategy-hopping by providing
+              <b>rules-first</b> strategies that are designed to be <b>testable</b>, <b>repeatable</b>,
+              and <b>alert-ready</b> for manual trading or webhook automation.
+            </p>
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+              <a class="btn btn-gradient btn-lg px-4" href="#strategies">Browse Strategies</a>
+              <a class="btn btn-outline-accent btn-lg px-4" href="#why">Why you need it</a>
+              <!-- CHANGE: Added lightweight micro-link for process-driven users -->
+              <a class="btn btn-outline-accent btn-lg px-4" href="#pricing">See Pricing</a>
+            </div>
+
+            <div class="row g-2 mt-4">
+              <div class="col-md-4">
+                <div class="kpi">
+                  <div class="label">Built for</div>
+                  <div class="value">Consistency</div>
+                  <div class="tiny mt-1">Same checklist, every trade.</div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="kpi">
+                  <div class="label">Designed for</div>
+                  <div class="value">Less Chop</div>
+                  <div class="tiny mt-1">Fewer, cleaner conditions.</div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="kpi">
+                  <div class="label">Ready for</div>
+                  <div class="value">Automation</div>
+                  <div class="tiny mt-1">Alerts → webhook workflow.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-5">
+            <div class="glass p-4 p-md-4">
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="fw-semibold">What you get</div>
+                <span class="tag mono">TradingView-ready</span>
+              </div>
+              <div class="divider my-3"></div>
+
+              <div class="d-flex flex-column gap-3">
+                <div class="d-flex gap-3">
+                  <div class="chip" style="border-color:rgba(56,211,159,.35); color:#d9fff3;">✓</div>
+                  <div>
+                    <div class="fw-semibold">Close-confirmed signal design</div>
+                    <div class="tiny">Reduce “looks perfect on history” behavior.</div>
+                  </div>
+                </div>
+                <div class="d-flex gap-3">
+                  <div class="chip" style="border-color:rgba(255,204,102,.35); color:#fff4d6;">✓</div>
+                  <div>
+                    <div class="fw-semibold">Transparent strategy behavior</div>
+                    <div class="tiny">Backtest with Strategy Tester and understand frequency.</div>
+                  </div>
+                </div>
+                <div class="d-flex gap-3">
+                  <div class="chip" style="border-color:rgba(143,55,255,.40); color:#f0e6ff;">✓</div>
+                  <div>
+                    <div class="fw-semibold">Alert templates for execution</div>
+                    <div class="tiny">Manual execution or webhook automation workflows.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="divider my-3"></div>
+              <p class="tiny mb-0">
+                Disclaimer: Educational only, not financial advice. Trading involves risk; no strategy guarantees profits.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- quick proof strip -->
+        <div class="soft p-3 p-md-4 mt-4">
+          <div class="d-flex flex-wrap gap-2 justify-content-center justify-content-md-start">
+            <span class="chip">✅ Rules-first logic</span>
+            <span class="chip">✅ No “magic AI signals”</span>
+            <span class="chip">✅ Built for 4H/Daily workflows</span>
+            <span class="chip">✅ Clear trade summaries</span>
+            <span class="chip">✅ Cancel anytime</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- STRATEGIES -->
+    <section id="strategies" class="py-5">
+      <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+          <div>
+            <h2 class="section-title h2 mb-1">Explore strategies</h2>
+            <p class="section-sub mb-0">Filter by style and workflow. Click a strategy to see details.</p>
+            <!-- CHANGE: Results count to reduce “blank grid” confusion -->
+            <div class="tiny mt-2" id="resultsCount" aria-live="polite"></div>
+          </div>
+
+          <div class="d-flex gap-2 align-items-center flex-wrap">
+            <!-- CHANGE: Added an explicit (visually hidden) label for accessibility -->
+            <label for="searchInput" class="visually-hidden">Search strategies</label>
+            <input id="searchInput" class="form-control form-control-lg" style="max-width:320px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.10); color:var(--text);"
+                   placeholder="Search (e.g., Trend, BTC, Daily)" aria-label="Search strategies">
+            <button class="btn btn-outline-accent btn-lg" id="clearFiltersBtn" type="button">Clear</button>
+          </div>
+        </div>
+
+        <!-- Filter chips -->
+        <div class="d-flex flex-wrap gap-2 mb-4" id="chipRow" aria-label="Strategy filters">
+          <span class="chip active" data-filter="all">All</span>
+          <span class="chip" data-filter="trend">Trend</span>
+          <span class="chip" data-filter="momentum">Momentum</span>
+          <span class="chip" data-filter="higherTF">4H/Daily</span>
+          <span class="chip" data-filter="automation">Automation</span>
+          <span class="chip" data-filter="conservative">Conservative</span>
+        </div>
+
+        <!-- Cards -->
+        <div class="row g-3" id="strategyGrid"></div>
+
+        <!-- Fewer trades explanation -->
+        <div class="glass p-4 mt-4">
+          <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+            <div>
+              <h3 class="h5 fw-semibold mb-1">Why fewer trades can be a feature</h3>
+              <p class="section-sub mb-0">
+                Trend systems on 4H/Daily are built to filter noise. Fewer entries usually means
+                less chop, less overtrading, and a cleaner automation workflow.
+              </p>
+            </div>
+            <a class="btn btn-gradient px-4" href="#pricing">See Plans</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHY -->
+    <section id="why" class="py-5">
+      <div class="container">
+        <div class="row g-3">
+          <div class="col-lg-6">
+            <div class="glass p-4 h-100">
+              <h2 class="section-title h3 mb-2">Why traders actually need this</h2>
+              <p class="section-sub">
+                Most traders don’t lose because they lack indicators. They lose because execution breaks:
+                inconsistent entries, emotional exits, and endless strategy-hopping.
+              </p>
+
+              <div class="row g-2 mt-3">
+                <div class="col-md-6">
+                  <div class="kpi">
+                    <div class="label">Problem</div>
+                    <div class="value">Repainting & hindsight</div>
+                    <div class="tiny mt-1">Signals that “move later” destroy trust.</div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="kpi">
+                    <div class="label">Problem</div>
+                    <div class="value">Too many settings</div>
+                    <div class="tiny mt-1">Over-optimization fits the past, fails live.</div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="kpi">
+                    <div class="label">Problem</div>
+                    <div class="value">No execution system</div>
+                    <div class="tiny mt-1">Manual trading becomes emotional trading.</div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="kpi">
+                    <div class="label">Problem</div>
+                    <div class="value">Unclear rules</div>
+                    <div class="tiny mt-1">If you can’t explain it, you can’t repeat it.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="divider my-4"></div>
+              <div class="d-flex flex-wrap gap-2">
+                <span class="chip">Less noise</span>
+                <span class="chip">More discipline</span>
+                <span class="chip">Better repeatability</span>
+                <span class="chip">Automation-friendly</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="glass p-4 h-100">
+              <h2 class="section-title h3 mb-2">What PinescriptLab does differently</h2>
+              <p class="section-sub">
+                We replace “trust me bro” marketing with <b>proof-of-process</b>:
+                strategies designed around close-confirmation, clear behavior, and execution workflows.
+              </p>
+
+              <div class="soft p-3 mt-3">
+                <div class="fw-semibold mb-1">Before → After</div>
+                <div class="row g-2">
+                  <div class="col-md-6">
+                    <div class="p-3 soft h-100">
+                      <div class="fw-semibold" style="color:var(--danger)">Before</div>
+                      <ul class="tiny mb-0 mt-2">
+                        <li>Chasing random signals</li>
+                        <li>Changing indicators weekly</li>
+                        <li>Overtrading chop</li>
+                        <li>No consistent checklist</li>
+                      </ul>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="p-3 soft h-100">
+                      <div class="fw-semibold" style="color:var(--good)">After</div>
+                      <ul class="tiny mb-0 mt-2">
+                        <li>Rules-based entries & exits</li>
+                        <li>Fewer, cleaner conditions</li>
+                        <li>Alerts for consistency</li>
+                        <li>Repeatable workflow</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="divider my-4"></div>
+              <div class="d-flex flex-column gap-3">
+                <div class="d-flex gap-3">
+                  <span class="chip" style="border-color:rgba(56,211,159,.35); color:#d9fff3;">✓</span>
+                  <div>
+                    <div class="fw-semibold">Designed for higher timeframes</div>
+                    <div class="tiny">Less noise, fewer false triggers, better process.</div>
+                  </div>
+                </div>
+                <div class="d-flex gap-3">
+                  <span class="chip" style="border-color:rgba(255,204,102,.35); color:#fff4d6;">✓</span>
+                  <div>
+                    <div class="fw-semibold">Built for Strategy Tester transparency</div>
+                    <div class="tiny">See behavior and frequency instead of guessing.</div>
+                  </div>
+                </div>
+                <div class="d-flex gap-3">
+                  <span class="chip" style="border-color:rgba(143,55,255,.40); color:#f0e6ff;">✓</span>
+                  <div>
+                    <div class="fw-semibold">Automation-ready alert events</div>
+                    <div class="tiny">Consistency scales better than “intuition”.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-4">
+                <a class="btn btn-gradient btn-lg px-4" href="#how">See how it works</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW -->
+    <section id="how" class="py-5">
+      <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+          <div>
+            <h2 class="section-title h2 mb-1">Setup in minutes</h2>
+            <p class="section-sub mb-0">Subscribe → submit TradingView username → approval → add script + alerts.</p>
+          </div>
+        </div>
+
+        
+        <div class="row g-3">
+          <div class="col-md-6 col-lg-3">
+            <div class="glass p-4 h-100">
+              <div class="chip mb-3">Step 1</div>
+              <h3 class="h5 fw-semibold">Subscribe to a plan</h3>
+              <p class="tiny mb-0">Choose a plan based on how many strategies you want access to.</p>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-lg-3">
+            <div class="glass p-4 h-100">
+              <div class="chip mb-3">Step 2</div>
+              <h3 class="h5 fw-semibold">Enter your TradingView username</h3>
+              <p class="tiny mb-0">We use it to grant access to invite‑only scripts included in your plan.</p>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-lg-3">
+            <div class="glass p-4 h-100">
+              <div class="chip mb-3">Step 3</div>
+              <h3 class="h5 fw-semibold">Admin approval → access granted</h3>
+              <p class="tiny mb-0">Your request is reviewed, then your plan’s strategies are enabled for your username.</p>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-lg-3">
+            <div class="glass p-4 h-100">
+              <div class="chip mb-3">Step 4</div>
+              <h3 class="h5 fw-semibold">Add on TradingView + set alerts</h3>
+              <p class="tiny mb-0">Add the strategy to your chart, then create alerts for manual trading or webhook automation.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- NEW: TradingView username + approval flow (landing preview) -->
+        <div class="glass p-4 mt-4">
+          <div class="row g-3 align-items-center">
+            <div class="col-lg-7">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="chip active">Access flow</span>
+                <span class="tag mono">Invite‑only scripts</span>
+              </div>
+              <div class="fw-semibold mb-1">Activate TradingView access (after checkout)</div>
+              <div class="tiny">
+                After you subscribe, submit your <b>TradingView username</b>. Once approved, you’ll be able to open and add the strategies included in your plan.
+                Then you can set alerts and route them to your webhook automation workflow.
+              </div>
+            </div>
+
+            <div class="col-lg-5">
+              <div class="soft p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div class="tiny">Status</div>
+                  <span class="chip" id="tvStatusChip">Not submitted</span>
+                </div>
+                <div class="divider my-3"></div>
+
+                <label class="form-label tiny mb-1" for="tvUsername">TradingView username</label>
+                <div class="input-group">
+                  <input id="tvUsername" class="form-control an-input" placeholder="e.g., your_tradingview_name" autocomplete="off" />
+                  <button class="btn btn-gradient" id="tvReqBtn" type="button">Submit</button>
+                </div>
+
+                <div class="tiny mt-2" style="color:var(--muted);">
+                  We’ll approve access to the strategies under your subscribed plan. (This is a landing preview—final submission happens after checkout.)
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+<div class="soft p-4 mt-4">
+          <div class="row g-3 align-items-center">
+            <div class="col-lg-8">
+              <div class="fw-semibold mb-1">Automation note (important)</div>
+              <div class="tiny">
+                Automation doesn’t remove risk—<b>it removes inconsistency</b>. Always use proper sizing, stops, and testing.
+              </div>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+              <button class="btn btn-outline-accent" id="copyAlertBtn" type="button">
+                Copy sample alert payload
+              </button>
+            </div>
+          </div>
+
+          <pre class="mt-3 mb-0 p-3 soft mono" id="alertPayload" style="white-space:pre-wrap; word-break:break-word;">{
+  "platform": "PinescriptLab",
+  "strategy": "BTC Trend Sniper",
+  "event": "ENTRY_LONG",
+  "symbol": "{{ticker}}",
+  "timeframe": "{{interval}}",
+  "price": "{{close}}",
+  "timestamp": "{{time}}"
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ANALYZER -->
+    <section id="analyzer" class="py-5">
+      <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="chip">New</span>
+              <span class="chip">Strategy Analyzer</span>
+            </div>
+            <h2 class="section-title h2 mb-1">Analyze a strategy with your settings</h2>
+            <p class="section-sub mb-0">
+              Pick a strategy, set your <b>order size</b> and <b>leverage</b>, then preview key TradingView-style metrics.
+              <!-- CHANGE: Clarify sample metrics to prevent misunderstanding -->
+              <span class="tiny d-block mt-2">Note: Metrics shown are stored examples for preview. Always validate in TradingView Strategy Tester.</span>
+            </p>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <span class="an-pill">✅ Fast preview</span>
+            <span class="an-pill">✅ Clean KPI cards</span>
+            <span class="an-pill">✅ Exportable summary</span>
+          </div>
+        </div>
+
+        <div class="glass p-4 p-md-5 analyzer-wrap">
+          <div class="analyzer-inner">
+            <div class="row g-4">
+
+              <!-- Left: Inputs -->
+              <div class="col-lg-5">
+                <div class="soft p-4">
+                  <div class="d-flex justify-content-between align-items-start gap-2">
+                    <div>
+                      <div class="fw-semibold">Inputs</div>
+                      <div class="tiny">These values update the estimate instantly.</div>
+                    </div>
+                    <span class="tag mono">Preview</span>
+                  </div>
+                  <div class="divider my-3"></div>
+
+                  <div class="mb-3">
+                    <label class="form-label tiny mb-1" for="anStrategy">Select strategy</label>
+                    <select class="form-select form-select-lg an-input" id="anStrategy" aria-label="Select strategy"></select>
+                    <div class="an-help mt-2">Tip: choose a strategy that matches your timeframe style (4H/Daily for trend).</div>
+                  </div>
+
+                  <div class="row g-2 mb-3">
+                    <div class="col-12">
+                      <label class="form-label tiny mb-1" for="anOrder">Order size (USDT)</label>
+                      <div class="input-group input-group-lg">
+                        <span class="input-group-text" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);color:var(--muted);">USDT</span>
+                        <!-- CHANGE: inputmode for better mobile keyboard -->
+                        <input type="number" min="10" step="10" value="1000" class="form-control an-input" id="anOrder" inputmode="numeric" />
+                        <button class="btn btn-outline-accent" type="button" id="anMinus" aria-label="Decrease order size">−</button>
+                        <button class="btn btn-outline-accent" type="button" id="anPlus" aria-label="Increase order size">+</button>
+                      </div>
+                      <div class="an-help mt-2">We treat order size as <b>margin</b>. Estimated position size = margin × leverage.</div>
+                    </div>
+                  </div>
+
+                  <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <label class="form-label tiny mb-1" for="anLev">Leverage</label>
+                      <span class="chip" id="anLevBadge">10×</span>
+                    </div>
+                    <input type="range" class="form-range" min="1" max="50" step="1" value="10" id="anLev" />
+                    <div class="d-flex justify-content-between tiny" style="color:var(--muted)">
+                      <span>1×</span><span>10×</span><span>25×</span><span>50×</span>
+                    </div>
+                  </div>
+
+                  <div class="soft p-3">
+                    <div class="d-flex justify-content-between">
+                      <div class="tiny">Estimated position size</div>
+                      <div class="fw-semibold mono" id="anPosSize">—</div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-2">
+                      <div class="tiny">Estimated liquidation sensitivity</div>
+                      <div class="tiny" style="color:var(--muted)">Higher leverage = tighter margin for error</div>
+                    </div>
+                  </div>
+
+                  <div class="d-grid gap-2 mt-3">
+                    <button class="btn btn-gradient btn-lg" id="anAnalyzeBtn" type="button">
+                      <span class="spinner-border spinner-border-sm me-2 d-none" id="anSpin" aria-hidden="true"></span>
+                      Analyze
+                    </button>
+                    <button class="btn btn-outline-accent" id="anCopyBtn" type="button">Copy summary</button>
+                  </div>
+
+                  <p class="tiny mt-3 mb-0">
+                    Disclaimer: Estimates are educational previews based on stored strategy metrics. Always validate in TradingView Strategy Tester.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Right: Results -->
+              <div class="col-lg-7">
+                <div class="soft p-4">
+                  <div class="d-flex justify-content-between align-items-start gap-2">
+                    <div>
+                      <div class="fw-semibold">TradingView-style KPI snapshot</div>
+                      <div class="tiny">A clean dashboard-style summary for quick comparison.</div>
+                    </div>
+                    <!-- CHANGE: aria-live so status changes are announced -->
+                    <span class="tag" id="anStatus" aria-live="polite">Waiting…</span>
+                  </div>
+                  <div class="divider my-3"></div>
+
+                  <div class="row g-2" id="anKpiGrid">
+                    <!-- KPI cards injected by JS -->
+                  </div>
+
+                  <div class="divider my-3"></div>
+
+                  <div class="row g-3 align-items-center">
+                    <div class="col-md-6">
+                      <div class="tiny mb-2">Win rate</div>
+                      <div class="an-meter"><span id="anWinMeter"></span></div>
+                      <div class="tiny mt-2" style="color:var(--muted)">Higher isn’t always better—profit factor and drawdown matter too.</div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="tiny mb-2">Max drawdown (risk pressure)</div>
+                      <div class="an-meter"><span id="anDdMeter"></span></div>
+                      <div class="tiny mt-2" style="color:var(--muted)">Use this to gauge how aggressive the strategy feels.</div>
+                    </div>
+                  </div>
+
+                  <div class="soft p-3 mt-4">
+                    <div class="fw-semibold mb-1">Interpretation (quick)</div>
+                    <ul class="tiny mb-0">
+                      <li><b>Profit factor</b> &gt; 1.3 is generally healthier than “high win rate” alone.</li>
+                      <li><b>Max drawdown</b> helps you choose position sizing that you can emotionally tolerate.</li>
+                      <li><b>Trade count</b> tells you if this fits your lifestyle (Daily = fewer trades).</li>
+                    </ul>
+                  </div>
+
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRICING -->
+    <section id="pricing" class="py-5">
+      <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+          <div>
+            <h2 class="section-title h2 mb-1">Simple pricing</h2>
+            <p class="section-sub mb-0">Pick a plan based on how many strategies you want to run.</p>
+            <!-- CHANGE: Reduce uncertainty about next steps (no backend assumptions) -->
+            <p class="tiny mt-2 mb-0">Next: choose a plan → checkout → enter your TradingView username → admin approval → add strategies to TradingView. (Checkout wiring: <span class="mono">Needs verification</span>)</p>
+          </div>
+
+          <div class="toggle-wrap">
+            <span class="tiny">Billing</span>
+            <span class="toggle-pill active" id="billMonthly">Monthly</span>
+            <span class="toggle-pill" id="billYearly">Yearly <span class="chip ms-1" id="saveBadge" style="padding:.2rem .5rem;">Save</span></span>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="glass p-4 h-100">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <div class="fw-semibold">Starter</div>
+                  <div class="tiny">For focused testing</div>
+                </div>
+                <span class="tag">1 strategy</span>
+              </div>
+              <div class="display-6 fw-semibold my-3">
+                <span class="price" data-month="9" data-year="79">$9</span><span class="tiny">/mo</span>
+              </div>
+              <ul class="tiny">
+                <li>Access to 1 strategy</li>
+                <li>Submit TradingView username for approval</li>
+                <li>Updates included</li>
+              </ul>
+              <button class="btn btn-outline-accent w-100" data-plan="Starter" type="button">Choose Starter</button>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="glass p-4 h-100" style="border-color:rgba(143,55,255,.35); box-shadow:0 22px 70px rgba(143,55,255,.18);">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <div class="fw-semibold">Pro</div>
+                  <div class="tiny">Best for most traders</div>
+                </div>
+                <span class="tag">All strategies</span>
+              </div>
+              <div class="display-6 fw-semibold my-3">
+                <span class="price" data-month="19" data-year="159">$19</span><span class="tiny">/mo</span>
+              </div>
+              <ul class="tiny">
+                <li>Access to all strategies</li>
+                <li>Submit TradingView username for approval</li>
+                <li>Alert templates (manual or webhook)</li>
+              </ul>
+              <button class="btn btn-gradient w-100" data-plan="Pro" type="button">Choose Pro</button>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="glass p-4 h-100">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <div class="fw-semibold">Premium</div>
+                  <div class="tiny">For power users</div>
+                </div>
+                <span class="tag">Early access</span>
+              </div>
+              <div class="display-6 fw-semibold my-3">
+                <span class="price" data-month="39" data-year="299">$39</span><span class="tiny">/mo</span>
+              </div>
+              <ul class="tiny">
+                <li>All strategies + early access</li>
+                <li>Submit TradingView username for approval</li>
+                <li>Priority support</li>
+              </ul>
+              <button class="btn btn-outline-accent w-100" data-plan="Premium" type="button">Choose Premium</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="tiny mt-3 mb-0">
+          Note: If you offer a guarantee, display it here only if it’s real and enforceable (e.g., 30-day refund policy).
+        </p>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="py-5">
+      <div class="container">
+        <h2 class="section-title h2 mb-2">FAQ</h2>
+        <p class="section-sub mb-4">Honest answers that reduce doubt.</p>
+
+        <div class="accordion" id="faqAcc">
+          <div class="accordion-item mb-2">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                What does “non-repaint” mean here?
+              </button>
+            </h2>
+            <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+              <div class="accordion-body">
+                PinescriptLab strategies are designed to use close-confirmed logic where possible,
+                reducing signals that change after the candle closes. Always validate on your own chart and timeframe.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item mb-2">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                Why are there fewer trades on Daily/4H?
+              </button>
+            </h2>
+            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+              <div class="accordion-body">
+                That’s intentional. Higher timeframes filter noise and reduce chop. Fewer trades can mean less overtrading
+                and a more consistent execution workflow.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item mb-2">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                Can I use these on any coin?
+              </button>
+            </h2>
+            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+              <div class="accordion-body">
+                Many strategies are designed to be reusable across symbols, but behavior varies by volatility and market regime.
+                Always test first and use risk controls.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item mb-2">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                Does this guarantee profit?
+              </button>
+            </h2>
+            <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+              <div class="accordion-body">
+                No. These are tools for systematic execution. Trading involves risk, and results depend on market conditions,
+                risk management, and user behavior.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5">
+                Can I automate with webhooks/bots?
+              </button>
+            </h2>
+            <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+              <div class="accordion-body">
+                Yes—use TradingView alerts and route them to your webhook/execution system. Automation does not reduce market risk.
+              </div>
+            </div>
+          </div>
+        </div>
+
+          <div class="accordion-item mb-2">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq6">
+                How do I get access after I subscribe?
+              </button>
+            </h2>
+            <div id="faq6" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+              <div class="accordion-body">
+                After checkout, you’ll enter your <b>TradingView username</b>. An admin approves your request and enables the strategies included in your plan.
+                Once approved, you can add the invite‑only script in TradingView and start setting alerts.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item mb-2">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq7">
+                Why do you need my TradingView username?
+              </button>
+            </h2>
+            <div id="faq7" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+              <div class="accordion-body">
+                TradingView protects invite‑only scripts by username. We use your username to grant access to the strategies you subscribed to and to reduce unauthorized sharing.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item mb-2">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq8">
+                What should I do after approval?
+              </button>
+            </h2>
+            <div id="faq8" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+              <div class="accordion-body">
+                Open TradingView → add the approved strategy to your chart → then create alerts.
+                You can trade manually, or route the alert message to your webhook automation workflow.
+              </div>
+            </div>
+          </div>
+
+
+        <!-- Final CTA -->
+        <div class="glass p-4 p-md-5 mt-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+          <div>
+            <h3 class="h4 fw-semibold mb-1">Build a system you can repeat.</h3>
+            <p class="section-sub mb-0">Stop guessing. Start executing rules—consistently.</p>
+          </div>
+          <a class="btn btn-gradient btn-lg px-4" href="#strategies">Browse Strategies</a>
+        </div>
+
+        <p class="tiny mt-3 mb-0">
+          Disclaimer: Educational only, not financial advice. Trading involves risk. Past performance is not indicative of future results.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="py-4">
+    <div class="container">
+      <div class="divider mb-3"></div>
+      <div class="d-flex flex-column flex-md-row justify-content-between gap-2">
+        <div>© <span id="year"></span> PinescriptLab</div>
+        <div class="tiny">Non-repaint claims should be validated per script logic and TradingView behavior.</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Strategy Details Modal -->
+  <div class="modal fade" id="strategyModal" tabindex="-1" aria-labelledby="strategyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content glass" style="box-shadow: var(--shadow);">
+        <div class="modal-header" style="border-bottom:1px solid rgba(255,255,255,.10);">
+          <div>
+            <h5 class="modal-title fw-semibold" id="strategyModalLabel">Strategy</h5>
+            <div class="tiny" id="strategyModalSub"></div>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-7">
+              <div class="soft p-3">
+                <div class="fw-semibold mb-2">Why you’d use this</div>
+                <p class="tiny mb-0" id="strategyWhy"></p>
+              </div>
+              <div class="soft p-3 mt-3">
+                <div class="fw-semibold mb-2">What it’s best for</div>
+                <div class="d-flex flex-wrap gap-2" id="strategyTags"></div>
+              </div>
+            </div>
+
+            <div class="col-md-5">
+              <div class="soft p-3">
+                <div class="fw-semibold mb-2">Quick specs</div>
+                <div class="d-flex flex-column gap-2 tiny">
+                  <div><span class="chip">Timeframe</span> <span id="strategyTF"></span></div>
+                  <div><span class="chip">Frequency</span> <span id="strategyFreq"></span></div>
+                  <div><span class="chip">Automation</span> <span id="strategyAuto"></span></div>
+                  <div><span class="chip">Works on</span> <span id="strategyWorks"></span></div>
+                </div>
+              </div>
+
+              <div class="soft p-3 mt-3">
+                <div class="fw-semibold mb-2">Risk note</div>
+                <div class="tiny">
+                  Use position sizing and stops. Strategies can underperform in sideways/choppy markets.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer" style="border-top:1px solid rgba(255,255,255,.10);">
+          <button type="button" class="btn btn-outline-accent" data-bs-dismiss="modal">Close</button>
+          <a class="btn btn-gradient" href="#pricing">Choose a plan</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1080;">
+    <div id="appToast" class="toast" role="status" aria-live="polite" aria-atomic="true">
+      <div class="toast-body d-flex justify-content-between align-items-center gap-3">
+        <div id="toastMsg">Copied.</div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHANGE: Mobile sticky CTA bar for higher conversion on small screens -->
+  <div class="d-md-none fixed-bottom mobile-cta">
+    <div class="container py-2">
+      <div class="d-flex gap-2">
+        <a class="btn btn-outline-accent w-50" href="#strategies">Browse</a>
+        <a class="btn btn-gradient w-50" href="#pricing">Pricing</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // ---------------------------
+    // Data (edit freely)
+    // ---------------------------
+    const strategies = [
+      {
+        name: "BTC Trend Sniper",
+        subtitle: "Trend / Momentum • Built for 4H/Daily",
+        why: "Designed to avoid chop and focus on cleaner trend legs. Best for traders who prefer fewer, higher-quality setups over constant signals.",
+        timeframe: "4H / Daily",
+        frequency: "Low–Medium",
+        automation: "Yes (alerts/webhooks)",
+        worksOn: "Any symbol (behavior varies)",
+        tags: ["trend","momentum","higherTF","automation","conservative"]
+      },
+      {
+        name: "ETH Trend Sniper",
+        subtitle: "Trend • Close-confirmed workflow",
+        why: "A rules-based approach for trend continuation conditions, meant to reduce noise and improve repeatability across sessions.",
+        timeframe: "4H / Daily",
+        frequency: "Low–Medium",
+        automation: "Yes (alerts/webhooks)",
+        worksOn: "Any symbol (behavior varies)",
+        tags: ["trend","higherTF","automation","conservative"]
+      },
+      {
+        name: "RAM Trend (Core)",
+        subtitle: "Framework • Base engine for variants",
+        why: "The reusable core framework behind multiple strategy variants. Built to standardize behavior across markets with sensible defaults.",
+        timeframe: "Flexible",
+        frequency: "Varies",
+        automation: "Yes (depends on variant)",
+        worksOn: "Multi-market",
+        tags: ["framework","trend","automation"]
+      },
+      {
+        name: "Breakout Guard",
+        subtitle: "Trend • Confirmation-first entries",
+        why: "For traders who want fewer false breakouts. Uses confirmation logic and aims to enter when conditions align rather than early guessing.",
+        timeframe: "1H / 4H",
+        frequency: "Medium",
+        automation: "Yes (alerts/webhooks)",
+        worksOn: "Any symbol (behavior varies)",
+        tags: ["trend","momentum","automation"]
+      },
+      {
+        name: "Momentum Sweep",
+        subtitle: "Momentum • Pullback continuation",
+        why: "Designed for momentum continuation setups with clearer invalidation thinking—helps reduce impulsive chasing.",
+        timeframe: "1H / 4H",
+        frequency: "Medium",
+        automation: "Yes (alerts/webhooks)",
+        worksOn: "Any symbol (behavior varies)",
+        tags: ["momentum","automation","conservative"]
+      },
+      {
+        name: "Sideways Filter Pack",
+        subtitle: "Utility • Avoid low-quality regimes",
+        why: "A companion utility to help identify choppy conditions where trend systems often struggle. Built to reduce overtrading.",
+        timeframe: "All",
+        frequency: "N/A",
+        automation: "Optional (alerts)",
+        worksOn: "Any symbol",
+        tags: ["framework","conservative"]
+      }
+    ];
+
+    // ---------------------------
+    // UI Helpers
+    // ---------------------------
+    const strategyGrid = document.getElementById("strategyGrid");
+    const chipRow = document.getElementById("chipRow");
+    const searchInput = document.getElementById("searchInput");
+    const clearFiltersBtn = document.getElementById("clearFiltersBtn");
+    const resultsCount = document.getElementById("resultsCount"); // CHANGE: results count element
+
+    let activeFilter = "all";
+    let query = "";
+
+    function escapeHtml(str){
+      return String(str)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    function matchesFilter(item){
+      const q = query.trim().toLowerCase();
+      const inQuery = !q || (
+        item.name.toLowerCase().includes(q) ||
+        item.subtitle.toLowerCase().includes(q) ||
+        item.tags.some(t => t.toLowerCase().includes(q))
+      );
+      const inChip = activeFilter === "all" || item.tags.includes(activeFilter);
+      return inQuery && inChip;
+    }
+
+    function renderStrategies(){
+      const list = strategies.filter(matchesFilter);
+
+      // CHANGE: Update results count
+      if(resultsCount){
+        const n = list.length;
+        resultsCount.textContent = `${n} strateg${n === 1 ? 'y' : 'ies'} shown`;
+      }
+
+      // CHANGE: Empty state instead of blank grid
+      if(list.length === 0){
+        strategyGrid.innerHTML = `
+          <div class="col-12">
+            <div class="glass p-4">
+              <h3 class="h5 fw-semibold mb-1">No strategies match your filters</h3>
+              <p class="section-sub mb-3">Try removing a filter, shortening your search, or resetting to “All”.</p>
+              <button class="btn btn-gradient" type="button" id="resetInlineBtn">Reset filters</button>
+            </div>
+          </div>
+        `;
+        const resetBtn = document.getElementById("resetInlineBtn");
+        if(resetBtn){
+          resetBtn.addEventListener("click", () => clearFiltersBtn.click());
+        }
+        return;
+      }
+
+      strategyGrid.innerHTML = list.map((s, idx) => `
+        <div class="col-md-6 col-lg-4">
+          <div class="glass p-4 strategy-card">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div>
+                <div class="fw-semibold">${escapeHtml(s.name)}</div>
+                <div class="tiny">${escapeHtml(s.subtitle)}</div>
+              </div>
+              <span class="tag">${s.tags.includes("automation") ? "Automation" : "Workflow"}</span>
+            </div>
+
+            <div class="divider my-3"></div>
+
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              ${s.tags.slice(0,4).map(t => `<span class="tag">${escapeHtml(tagLabel(t))}</span>`).join("")}
+            </div>
+
+            <div class="tiny mb-3" style="min-height:52px;">${escapeHtml(shorten(s.why, 115))}</div>
+
+            <div class="d-flex gap-2">
+              <button class="btn btn-gradient w-100" data-open="${idx}" type="button" aria-label="View details for ${escapeHtml(s.name)}">View details</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      // Hook buttons
+      document.querySelectorAll("[data-open]").forEach(btn => {
+        btn.addEventListener("click", () => openStrategyModal(Number(btn.getAttribute("data-open"))));
+      });
+    }
+
+    function tagLabel(t){
+      const map = {
+        trend: "Trend",
+        momentum: "Momentum",
+        higherTF: "4H/Daily",
+        automation: "Automation",
+        conservative: "Conservative",
+        framework: "Framework"
+      };
+      return map[t] || t;
+    }
+
+    function shorten(text, max){
+      if(!text) return "";
+      return text.length <= max ? text : text.slice(0, max - 1) + "…";
+    }
+
+    // ---------------------------
+    // Filter Chips
+    // ---------------------------
+    chipRow.addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if(!chip) return;
+      const f = chip.getAttribute("data-filter");
+      if(!f) return;
+
+      activeFilter = f;
+
+      chipRow.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      chip.classList.add("active");
+
+      renderStrategies();
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      query = e.target.value || "";
+      renderStrategies();
+    });
+
+    clearFiltersBtn.addEventListener("click", () => {
+      query = "";
+      searchInput.value = "";
+      activeFilter = "all";
+      chipRow.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      chipRow.querySelector('[data-filter="all"]').classList.add("active");
+      renderStrategies();
+      toast("Cleared filters.");
+    });
+
+    // ---------------------------
+    // Modal
+    // ---------------------------
+    const modalEl = document.getElementById("strategyModal");
+    const bsModal = new bootstrap.Modal(modalEl);
+
+    function openStrategyModal(index){
+      const filtered = strategies.filter(matchesFilter);
+      const s = filtered[index];
+      if(!s) return;
+
+      document.getElementById("strategyModalLabel").textContent = s.name;
+      document.getElementById("strategyModalSub").textContent = s.subtitle;
+      document.getElementById("strategyWhy").textContent = s.why;
+      document.getElementById("strategyTF").textContent = s.timeframe;
+      document.getElementById("strategyFreq").textContent = s.frequency;
+      document.getElementById("strategyAuto").textContent = s.automation;
+      document.getElementById("strategyWorks").textContent = s.worksOn;
+
+      const tagsWrap = document.getElementById("strategyTags");
+      tagsWrap.innerHTML = s.tags.map(t => `<span class="chip">${escapeHtml(tagLabel(t))}</span>`).join(" ");
+
+      bsModal.show();
+    }
+
+    // ---------------------------
+    // Pricing toggle
+    // ---------------------------
+    const billMonthly = document.getElementById("billMonthly");
+    const billYearly = document.getElementById("billYearly");
+    const saveBadge = document.getElementById("saveBadge");
+
+    let billingMode = "month"; // CHANGE: track billing mode for clearer plan toasts
+
+    function computeMaxSavingsPct(){
+      // Based strictly on existing data-month/data-year (no external claims)
+      const prices = Array.from(document.querySelectorAll(".price"));
+      let maxPct = 0;
+      prices.forEach(p => {
+        const m = Number(p.dataset.month || 0);
+        const y = Number(p.dataset.year || 0);
+        if(m > 0 && y > 0){
+          const annualMonthly = m * 12;
+          const pct = (1 - (y / annualMonthly)) * 100;
+          if(isFinite(pct)) maxPct = Math.max(maxPct, pct);
+        }
+      });
+      return Math.max(0, Math.round(maxPct));
+    }
+
+    function setBilling(mode){
+      const prices = document.querySelectorAll(".price");
+      prices.forEach(p => {
+        const val = mode === "year" ? p.dataset.year : p.dataset.month;
+        p.textContent = `$${val}`;
+        p.parentElement.querySelector(".tiny").textContent = mode === "year" ? "/yr" : "/mo";
+      });
+
+      billMonthly.classList.toggle("active", mode === "month");
+      billYearly.classList.toggle("active", mode === "year");
+
+      billingMode = mode === "year" ? "year" : "month";
+
+      // CHANGE: show computed savings in the UI (derived from existing prices)
+      const savePct = computeMaxSavingsPct();
+      if(saveBadge){
+        saveBadge.textContent = savePct ? `Save up to ${savePct}%` : "Save";
+      }
+
+      toast(mode === "year" ? "Yearly billing selected." : "Monthly billing selected.");
+    }
+
+    billMonthly.addEventListener("click", () => setBilling("month"));
+    billYearly.addEventListener("click", () => setBilling("year"));
+
+    // ---------------------------
+    // Copy alert payload
+    // ---------------------------
+    const copyAlertBtn = document.getElementById("copyAlertBtn");
+    copyAlertBtn.addEventListener("click", async () => {
+      const text = document.getElementById("alertPayload").textContent.trim();
+      try{
+        await navigator.clipboard.writeText(text);
+        toast("Sample payload copied.");
+      }catch{
+        toast("Copy failed. Select and copy manually.");
+      }
+    });
+
+    // ---------------------------
+    // Plan buttons
+    // ---------------------------
+    document.querySelectorAll("[data-plan]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const plan = btn.getAttribute("data-plan");
+        const label = billingMode === "year" ? "Yearly" : "Monthly";
+        toast(`Selected: ${plan} (${label}). Next: checkout → submit TradingView username → admin approval → access granted.`);
+      });
+    });
+
+    // ---------------------------
+    // Navbar scroll + smooth performance mode
+    // ---------------------------
+    const topNav = document.getElementById("topNav");
+    let scrollTimer;
+    let ticking = false;
+
+    function onScroll(){
+      // Add scroll class (paused animations) immediately
+      document.body.classList.add("is-scrolling");
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => {
+        document.body.classList.remove("is-scrolling");
+      }, 120);
+
+      // Throttle visual updates
+      if(!ticking){
+        window.requestAnimationFrame(() => {
+          topNav.classList.toggle("nav-scrolled", window.scrollY > 8);
+          ticking = false;
+        });
+        ticking = true;
+      }
+    }
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    // CHANGE: Close mobile nav after clicking a link (reduces friction)
+    const navLinksEl = document.getElementById("navLinks");
+    if(navLinksEl){
+      const closeIfOpen = () => {
+        if(navLinksEl.classList.contains("show")){
+          const inst = bootstrap.Collapse.getOrCreateInstance(navLinksEl, { toggle: false });
+          inst.hide();
+        }
+      };
+      navLinksEl.querySelectorAll("a.nav-link, a.btn").forEach(a => {
+        a.addEventListener("click", closeIfOpen);
+      });
+    }
+
+    // ---------------------------
+    // Toast helper
+    // ---------------------------
+    const toastEl = document.getElementById("appToast");
+    const bsToast = new bootstrap.Toast(toastEl, { delay: 2200 });
+
+    function toast(message){
+      document.getElementById("toastMsg").textContent = message;
+      bsToast.show();
+
+
+    }
+
+
+    // ---------------------------
+    // TradingView access request (landing preview)
+    // NOTE: This is a front-end preview. Wire this to your backend after checkout.
+    // ---------------------------
+    const tvUsernameEl = document.getElementById("tvUsername");
+    const tvReqBtn = document.getElementById("tvReqBtn");
+    const tvStatusChip = document.getElementById("tvStatusChip");
+
+    function setTvStatus(state, username){
+      if(!tvStatusChip) return;
+
+      // Reset styles
+      tvStatusChip.style.borderColor = "rgba(255,255,255,.10)";
+      tvStatusChip.style.background = "rgba(255,255,255,.05)";
+      tvStatusChip.style.color = "var(--muted)";
+
+      if(state === "pending"){
+        tvStatusChip.textContent = username ? `Pending: ${username}` : "Pending approval";
+        tvStatusChip.style.borderColor = "rgba(255,204,102,.35)";
+        tvStatusChip.style.background = "rgba(255,204,102,.10)";
+        tvStatusChip.style.color = "#fff4d6";
+      }else if(state === "approved"){
+        tvStatusChip.textContent = username ? `Approved: ${username}` : "Approved";
+        tvStatusChip.style.borderColor = "rgba(56,211,159,.35)";
+        tvStatusChip.style.background = "rgba(56,211,159,.10)";
+        tvStatusChip.style.color = "#d9fff3";
+      }else{
+        tvStatusChip.textContent = "Not submitted";
+      }
+    }
+
+    // Load prior preview state (optional)
+    try{
+      const saved = JSON.parse(localStorage.getItem("pl_tv_access_preview") || "null");
+      if(saved && saved.username && saved.state){
+        if(tvUsernameEl) tvUsernameEl.value = saved.username;
+        setTvStatus(saved.state, saved.username);
+      }else{
+        setTvStatus("none");
+      }
+    }catch{
+      setTvStatus("none");
+    }
+
+    if(tvReqBtn){
+      tvReqBtn.addEventListener("click", () => {
+        const u = (tvUsernameEl?.value || "").trim();
+
+        if(!u){
+          toast("Please enter your TradingView username.");
+          tvUsernameEl?.focus();
+          return;
+        }
+
+        // Basic username format check (TradingView usernames commonly use letters, numbers, underscores)
+        if(!/^[A-Za-z0-9_]{3,30}$/.test(u)){
+          toast("Username format looks invalid. Use letters, numbers, or underscore.");
+          tvUsernameEl?.focus();
+          return;
+        }
+
+        // Save as pending (preview)
+        const payload = { username: u, state: "pending", ts: Date.now() };
+        try{ localStorage.setItem("pl_tv_access_preview", JSON.stringify(payload)); }catch{}
+
+        setTvStatus("pending", u);
+        toast("Request submitted. Status: Pending approval.");
+      });
+    }
+
+
+    // ---------------------------
+    // Analyzer (front-end preview)
+    // Replace metricsByStrategy with your backend/API values later.
+    // ---------------------------
+    const metricsByStrategy = {
+      "BTC Trend Sniper": { netProfitPct: 165.2, maxDdPct: 22.8, winRate: 44.1, profitFactor: 1.62, trades: 66, avgTradePct: 1.05 },
+      "ETH Trend Sniper": { netProfitPct: 142.7, maxDdPct: 24.6, winRate: 42.3, profitFactor: 1.55, trades: 74, avgTradePct: 0.89 },
+      "RAM Trend (Core)": { netProfitPct: 118.4, maxDdPct: 28.9, winRate: 41.0, profitFactor: 1.41, trades: 120, avgTradePct: 0.62 },
+      "Breakout Guard":  { netProfitPct: 96.3,  maxDdPct: 18.4, winRate: 47.6, profitFactor: 1.48, trades: 155, avgTradePct: 0.41 },
+      "Momentum Sweep":  { netProfitPct: 110.8, maxDdPct: 20.1, winRate: 45.2, profitFactor: 1.51, trades: 132, avgTradePct: 0.48 },
+      "Sideways Filter Pack": { netProfitPct: 0, maxDdPct: 0, winRate: 0, profitFactor: 0, trades: 0, avgTradePct: 0 }
+    };
+
+    const an = {
+      sel: document.getElementById('anStrategy'),
+      order: document.getElementById('anOrder'),
+      lev: document.getElementById('anLev'),
+      levBadge: document.getElementById('anLevBadge'),
+      pos: document.getElementById('anPosSize'),
+      btn: document.getElementById('anAnalyzeBtn'),
+      spin: document.getElementById('anSpin'),
+      status: document.getElementById('anStatus'),
+      grid: document.getElementById('anKpiGrid'),
+      winMeter: document.getElementById('anWinMeter'),
+      ddMeter: document.getElementById('anDdMeter'),
+      minus: document.getElementById('anMinus'),
+      plus: document.getElementById('anPlus'),
+      copy: document.getElementById('anCopyBtn'),
+    };
+
+    function fmtMoney(x){
+      return new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 }).format(x);
+    }
+    function fmtPct(x){
+      if(!isFinite(x)) return '—';
+      return `${x.toFixed(1)}%`;
+    }
+    function clamp(n, a, b){
+      return Math.min(b, Math.max(a, n));
+    }
+
+    function getSelectedMetrics(){
+      const name = an.sel.value;
+      return metricsByStrategy[name] || null;
+    }
+
+    function currentInputs(){
+      const margin = Number(an.order.value || 0);
+      const lev = Number(an.lev.value || 1);
+      const position = margin * lev;
+      return { margin, lev, position };
+    }
+
+    function updatePosPreview(){
+      const { position, lev } = currentInputs();
+      an.levBadge.textContent = `${lev}×`;
+      an.pos.textContent = position > 0 ? `${fmtMoney(position)} USDT` : '—';
+    }
+
+    function kpiCard(label, value, sub, tone){
+      const toneColor = tone === 'good' ? 'var(--good)' : tone === 'warn' ? 'var(--warn)' : tone === 'bad' ? 'var(--danger)' : 'var(--text)';
+      return `
+        <div class="col-md-6">
+          <div class="an-kpi">
+            <div class="label">${label}</div>
+            <div class="value" style="color:${toneColor}">${value}</div>
+            <div class="sub">${sub}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setMeters(winRate, maxDdPct){
+      // Win rate: 0-100
+      an.winMeter.style.width = `${clamp(winRate, 0, 100)}%`;
+      // DD meter: interpret 0-60% range (cap)
+      const ddScaled = clamp(maxDdPct, 0, 60) / 60 * 100;
+      an.ddMeter.style.width = `${ddScaled}%`;
+    }
+
+    function setSkeleton(on){
+      if(on){
+        an.grid.innerHTML = `
+          <div class="col-md-6"><div class="an-kpi an-skeleton" style="height:96px;"></div></div>
+          <div class="col-md-6"><div class="an-kpi an-skeleton" style="height:96px;"></div></div>
+          <div class="col-md-6"><div class="an-kpi an-skeleton" style="height:96px;"></div></div>
+          <div class="col-md-6"><div class="an-kpi an-skeleton" style="height:96px;"></div></div>
+        `;
+        setMeters(0, 0);
+      }
+    }
+
+    function analyze(){
+      const m = getSelectedMetrics();
+      const { margin, lev, position } = currentInputs();
+
+      if(!m){
+        an.status.textContent = 'Select a strategy';
+        return;
+      }
+      if(!margin || margin <= 0){
+        an.status.textContent = 'Enter order size';
+        return;
+      }
+
+      // Simple “TradingView-like” estimate
+      // Assumption: order size = margin, position size = margin * leverage
+      const estNetProfitUSDT = position * (m.netProfitPct / 100);
+      const estMaxDDUSDT = position * (m.maxDdPct / 100);
+
+      const pfTone = m.profitFactor >= 1.4 ? 'good' : m.profitFactor >= 1.15 ? 'warn' : 'bad';
+      const ddTone = m.maxDdPct <= 18 ? 'good' : m.maxDdPct <= 30 ? 'warn' : 'bad';
+      const npTone = m.netProfitPct >= 0 ? 'good' : 'bad';
+
+      an.grid.innerHTML =
+        kpiCard('Net Profit', `${fmtPct(m.netProfitPct)} · ${fmtMoney(estNetProfitUSDT)} USDT`, `Based on position size (${fmtMoney(position)}).`, npTone) +
+        kpiCard('Max Drawdown', `${fmtPct(m.maxDdPct)} · ${fmtMoney(estMaxDDUSDT)} USDT`, 'Peak-to-valley drawdown estimate.', ddTone) +
+        kpiCard('Profit Factor', m.profitFactor ? m.profitFactor.toFixed(2) : '—', 'Gross profit ÷ gross loss.', pfTone) +
+        kpiCard('Win Rate', m.winRate ? fmtPct(m.winRate) : '—', 'Percent profitable trades.', 'neutral') +
+        kpiCard('Total Trades', m.trades ? String(m.trades) : '—', 'Historical sample count.', 'neutral') +
+        kpiCard('Avg Trade', m.avgTradePct ? fmtPct(m.avgTradePct) : '—', 'Average % per trade (sample).', 'neutral');
+
+      setMeters(m.winRate || 0, m.maxDdPct || 0);
+
+      an.status.textContent = 'Updated';
+
+      // Optional toast if available
+      if(typeof toast === 'function') toast('Analyzer updated.');
+    }
+
+    function analyzeWithLoading(){
+      an.spin.classList.remove('d-none');
+      an.btn.disabled = true;
+      an.status.textContent = 'Analyzing…';
+      setSkeleton(true);
+
+      // tiny delay for “snappy” UX
+      setTimeout(() => {
+        analyze();
+        an.spin.classList.add('d-none');
+        an.btn.disabled = false;
+      }, 260);
+    }
+
+    function copySummary(){
+      const m = getSelectedMetrics();
+      const { margin, lev, position } = currentInputs();
+      if(!m) return;
+
+      const estNetProfitUSDT = position * (m.netProfitPct / 100);
+      const estMaxDDUSDT = position * (m.maxDdPct / 100);
+
+      const text = [
+        `PinescriptLab — Strategy Analyzer`,
+        `Strategy: ${an.sel.value}`,
+        `Margin (order size): ${fmtMoney(margin)} USDT`,
+        `Leverage: ${lev}x`,
+        `Est. position size: ${fmtMoney(position)} USDT`,
+        `Net Profit: ${m.netProfitPct.toFixed(1)}% (≈ ${fmtMoney(estNetProfitUSDT)} USDT)`,
+        `Max Drawdown: ${m.maxDdPct.toFixed(1)}% (≈ ${fmtMoney(estMaxDDUSDT)} USDT)`,
+        `Win Rate: ${m.winRate.toFixed(1)}%`,
+        `Profit Factor: ${m.profitFactor.toFixed(2)}`,
+        `Trades: ${m.trades}`,
+        `Disclaimer: Educational only. Validate in TradingView Strategy Tester.`
+      ].join('\n');
+
+      navigator.clipboard.writeText(text).then(
+        () => typeof toast === 'function' ? toast('Summary copied.') : null,
+        () => typeof toast === 'function' ? toast('Copy failed. Copy manually.') : null
+      );
+    }
+
+    function populateAnalyzerSelect(){
+      if(!an.sel) return;
+      an.sel.innerHTML = strategies.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)} — ${escapeHtml(s.subtitle)}</option>`).join('');
+    }
+
+    function nudgeOrder(delta){
+      const step = 100;
+      const v = Number(an.order.value || 0);
+      const next = Math.max(10, v + delta * step);
+      an.order.value = String(next);
+      updatePosPreview();
+    }
+
+    // Hook analyzer events (guard if section not present)
+    if(an.sel && an.order && an.lev){
+      populateAnalyzerSelect();
+      updatePosPreview();
+      analyze();
+
+      an.order.addEventListener('input', () => { updatePosPreview(); });
+      an.lev.addEventListener('input', () => { updatePosPreview(); });
+
+      an.btn.addEventListener('click', analyzeWithLoading);
+      an.copy.addEventListener('click', copySummary);
+      an.minus.addEventListener('click', () => nudgeOrder(-1));
+      an.plus.addEventListener('click', () => nudgeOrder(1));
+
+      // Auto-refresh when user changes inputs (optional)
+      const quick = () => { an.status.textContent = 'Edited'; };
+      an.sel.addEventListener('change', quick);
+      an.order.addEventListener('change', quick);
+      an.lev.addEventListener('change', quick);
+    }
+
+    // ---------------------------
+    // Init
+    // ---------------------------
+    document.getElementById("year").textContent = new Date().getFullYear();
+    renderStrategies();
+
+    // CHANGE: Initialize savings badge once on load
+    (function initSavingsBadge(){
+      const savePct = computeMaxSavingsPct();
+      if(saveBadge){
+        saveBadge.textContent = savePct ? `Save up to ${savePct}%` : "Save";
+      }
+    })();
+  </script>
+</body>
+</html>

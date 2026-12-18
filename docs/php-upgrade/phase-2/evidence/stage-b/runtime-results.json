@@ -1,0 +1,48 @@
+{
+  "commit": "fdb9beed6e78c0254c71739712946a492eda4ba4",
+  "archive_sha256": "38808a798485e1c0938dfcce7e942131415fc6c7834f83a5a85a4c4edb5539d6",
+  "php_executable_sha256": "13fde45cef92f708ec70e31fc33366b83382f6cc02ec4dc308e1198702b43209",
+  "php_cgi_executable_sha256": "5d1320d124f0914309511d214a0c8bf92fea36dd0c80c4af1e708803c740aaff",
+  "unchanged_dependency_and_baseline_runtime_hashes": {
+    "Application/composer.json": "bdd68ac6915c2e9c6fbdf4515dd538b3c009139165436ff6d7c4760497eefd40",
+    "Application/composer.lock": "db55512c30902c70717ba003ba56d52396d5607c3e6a79407960f43d95aff3ef",
+    "Application/vendor/composer/installed.json": "932eaa54ffc31eda29f71551be70f6ece29658177a9be85e4ad6a8f2f8301179",
+    "composer.json": "3b3bd639e4119bcafa8605392642a2b67af65a647ecbc8c62ce275cd587f4fb7",
+    "composer.lock": "976810b52bdb4ef2c9e1a44cb920bf156a4d17d5022a92e3161d92e03e9f41c1",
+    "vendor/composer/installed.json": "a7a0610e91dd3883b1eafc4aa1cae1c50695d718ea82ebb095aceaa247211cfc",
+    "C:/ProgramData/envkit/services/php/8.3.30/php.exe": "cb9df1b2cd7095b41bcc782b63acaa99ab1f343d716518713a27dcc3f868c6a0",
+    "C:/ProgramData/envkit/services/php/8.3.30/php-cgi.exe": "a4d8d2510a9a1679db81aa00486eec4a0f2138d7e1c4725983f66a3ef5bfae60",
+    "C:/ProgramData/envkit/services/php/8.3.30/php.ini": "903006dd7a8fa32cc88f92d256db87b42a9624d51bacfc9f8197898930417280"
+  },
+  "php_before": "8.3.30",
+  "php_after": "8.3.37",
+  "laravel": "10.50.5",
+  "packages": 167,
+  "advisories": 5,
+  "critical_advisories": 0,
+  "actual_platform_requirements": {
+    "locked": 25,
+    "installed": 25
+  },
+  "lint": {
+    "files": 1198,
+    "syntax_errors": 0,
+    "unchanged_diagnostics": 29
+  },
+  "local_runtime_probe": [
+    "8.3.37 cgi-fcgi over verified TLSv1.3",
+    "8.3.30 cgi-fcgi over verified TLSv1.3",
+    "8.3.30 Laravel 10.50.5",
+    "8.3.37 cgi-fcgi over verified TLSv1.3"
+  ],
+  "same_accounting_test_counts": {
+    "8.3.30": [
+      11,
+      19
+    ],
+    "8.3.37": [
+      11,
+      19
+    ]
+  }
+}

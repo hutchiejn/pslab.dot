@@ -1,0 +1,44 @@
+PHPUnit Started (PHPUnit 10.5.64 using PHP 8.3.30 (cli) on WINNT)
+Test Runner Configured
+Bootstrap Finished (C:\pslab-test\Application\tests/Isolation/phpunit-bootstrap.php)
+Test Suite Loaded (1 test)
+Event Facade Sealed
+Test Runner Started
+Test Suite Sorted
+Test Runner Execution Started (1 test)
+Test Suite Started (Tests\Isolation\MariaBoundaryProbeTest, 1 test)
+Test Preparation Started (Tests\Isolation\MariaBoundaryProbeTest::test_private_mariadb_profile_supports_required_database_semantics)
+Test Triggered Suppressed PHP Warning (Tests\Isolation\MariaBoundaryProbeTest::test_private_mariadb_profile_supports_required_database_semantics) in C:\pslab-test\Application\vendor\vlucas\phpdotenv\src\Store\File\Reader.php:73
+file_get_contents(C:\pslab-test\Application\.env): Failed to open stream: No such file or directory
+Before Test Method Called (Tests\Isolation\MariaBoundaryProbeTest::setUp)
+Before Test Method Finished:
+- Tests\Isolation\MariaBoundaryProbeTest::setUp
+Test Prepared (Tests\Isolation\MariaBoundaryProbeTest::test_private_mariadb_profile_supports_required_database_semantics)
+Assertion Succeeded (Constraint: is identical to Array &0 [
+    0 => 'mysql',
+], Value: Array &0 [
+    0 => 'mysql',
+])
+Assertion Succeeded (Constraint: is identical to 'pslab-test-2fc3f8d81e7a', Value: 'pslab-test-2fc3f8d81e7a')
+Assertion Succeeded (Constraint: starts with "11.8.2-MariaDB", Value: '11.8.2-MariaDB')
+Assertion Succeeded (Constraint: is identical to '123456789.12345678', Value: '123456789.12345678')
+Assertion Succeeded (Constraint: is identical to 'synthetic', Value: 'synthetic')
+Assertion Succeeded (Constraint: is identical to 1452, Value: 1452)
+Assertion Succeeded (Constraint: is identical to 1205, Value: 1205)
+Assertion Succeeded (Constraint: is identical to '123456789.12345678', Value: '123456789.12345678')
+Assertion Succeeded (Constraint: contains 1142, Value: Array &0 [
+    0 => 1044,
+    1 => 1142,
+])
+Test Passed (Tests\Isolation\MariaBoundaryProbeTest::test_private_mariadb_profile_supports_required_database_semantics)
+After Test Method Called (Tests\Isolation\MariaBoundaryProbeTest::tearDown)
+After Test Method Finished:
+- Tests\Isolation\MariaBoundaryProbeTest::tearDown
+Test Finished (Tests\Isolation\MariaBoundaryProbeTest::test_private_mariadb_profile_supports_required_database_semantics)
+After Last Test Method Called (Tests\Isolation\MariaBoundaryProbeTest::tearDownAfterClass)
+After Last Test Method Finished:
+- Tests\Isolation\MariaBoundaryProbeTest::tearDownAfterClass
+Test Suite Finished (Tests\Isolation\MariaBoundaryProbeTest, 1 test)
+Test Runner Execution Finished
+Test Runner Finished
+PHPUnit Finished (Shell Exit Code: 0)

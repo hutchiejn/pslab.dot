@@ -1,0 +1,527 @@
+import assert from 'node:assert/strict';
+import { execFile, spawn } from 'node:child_process';
+import { createHash, randomBytes } from 'node:crypto';
+import { once } from 'node:events';
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:net';
+import { tmpdir } from 'node:os';
+import { basename, dirname, join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+
+const root = 'C:\\pslab-test';
+const local = process.argv.includes('--local');
+const marketplace = process.argv.includes('--marketplace');
+const publicBot = process.argv.includes('--public-bot');
+const history = process.argv.includes('--tradingview-history');
+const access = process.argv.includes('--marketplace-access');
+const billing = process.argv.includes('--stripe-billing');
+const crud = process.argv.includes('--plan-crud');
+const coupons = process.argv.includes('--coupon-crud');
+const blogSilo = process.argv.includes('--blog-silo');
+const selectedChecks = [marketplace, publicBot, history, access, billing, crud, coupons, blogSilo].filter(Boolean).length;
+assert.ok(local || selectedChecks === 0, 'Run the optional browser checks with --local.');
+assert.ok(selectedChecks <= 1, 'Select one browser check at a time.');
+const application = await realpath(fileURLToPath(new URL('../../', import.meta.url)));
+if (!local) {
+    const runId = process.env.PSLAB_ISOLATED_RUN;
+    assert.equal(application, join(root, 'Application'));
+    assert.match(runId ?? '', /^[a-f0-9]{32}$/);
+    assert.equal(await readFile(join(root, 'run-id'), 'utf8'), runId);
+}
+const php = local
+    ? await realpath(process.env.PSLAB_QA_PHP ?? 'C:\\ProgramData\\envkit\\services\\php\\8.5.13\\php.exe')
+    : join(root, 'php', 'php.exe');
+const router = fileURLToPath(new URL('AdminPlanFixture.php', import.meta.url));
+const phpArgs = local
+    ? ['-n', '-d', 'variables_order=EGPCS', '-d', 'display_errors=stderr', '-d', 'allow_url_fopen=0',
+        '-d', 'disable_functions=curl_exec,curl_multi_exec,stream_socket_client,fsockopen,pfsockopen,mail,exec,shell_exec,system,passthru,popen,proc_open',
+        '-d', 'extension_dir=' + join(dirname(php), 'ext'),
+        ...['fileinfo', 'gd', 'intl', 'mbstring', 'openssl', 'pdo_sqlite', 'sqlite3', 'zip'].flatMap(name => ['-d', 'extension=' + name])]
+    : ['-c', join(root, 'php', 'test.ini')];
+const token = randomBytes(16).toString('hex');
+let address = '127.0.0.1:17337';
+if (!local) {
+    const listener = createServer();
+    await new Promise((ready, fail) => listener.once('error', fail).listen(0, '127.0.0.1', ready));
+    address = '127.0.0.1:' + listener.address().port;
+    await new Promise(done => listener.close(done));
+}
+const origin = 'http://' + address;
+const temporary = await realpath(local ? tmpdir() : join(root, 'tmp'));
+const scratch = await mkdtemp(join(temporary, 'admin-forms-'));
+const env = {
+    ...(local ? {
+        SystemRoot: process.env.SystemRoot,
+        TEMP: temporary,
+        TMP: temporary,
+        APP_KEY: 'base64:' + randomBytes(32).toString('base64'),
+        APP_DEBUG: 'false',
+        DB_CONNECTION: 'sqlite',
+        CACHE_DRIVER: 'array',
+        MAIL_MAILER: 'array',
+        LOG_CHANNEL: 'stderr',
+        APP_CONFIG_CACHE: join(scratch, 'config.php'),
+        APP_PACKAGES_CACHE: join(scratch, 'packages.php'),
+        APP_SERVICES_CACHE: join(scratch, 'services.php'),
+        APP_ROUTES_CACHE: join(scratch, 'routes.php'),
+        APP_EVENTS_CACHE: join(scratch, 'events.php'),
+        PSLAB_ADMIN_FORMS_LOCAL: '1',
+        PSLAB_ADMIN_FORMS_MARKETPLACE: marketplace ? '1' : '0',
+        PSLAB_ADMIN_FORMS_PUBLIC_BOT: publicBot ? '1' : '0',
+        PSLAB_ADMIN_FORMS_HISTORY: history ? '1' : '0',
+        PSLAB_ADMIN_FORMS_ACCESS: access ? '1' : '0',
+        PSLAB_ADMIN_FORMS_BLOG_SILO: blogSilo ? '1' : '0',
+        PSLAB_ADMIN_FORMS_BILLING: billing ? '1' : coupons ? 'coupons' : '',
+    } : process.env),
+    PSLAB_ADMIN_FORMS_DIR: scratch,
+    PSLAB_ADMIN_FORMS_ORIGIN: origin,
+    PSLAB_ADMIN_FORMS_TOKEN: token,
+};
+const headers = local ? {} : { 'X-PSLAB-Admin-Forms': token };
+let server;
+let logs = '';
+let browser;
+const options = { cwd: application, env, timeout: 30000, maxBuffer: 16 * 1024 * 1024, windowsHide: true };
+
+function fixture(command, input) {
+    return new Promise((resolve, reject) => {
+        const child = execFile(php, [...phpArgs, router, command], options, (error, stdout, stderr) => {
+            if (stderr) {
+                const lines = stderr.split(/\r?\n/).filter(line => line.trim());
+                const summary = lines.find(line => /\.ERROR:|Warning:|Fatal error:/.test(line)) ?? lines[0];
+                logs = (logs + '\n' + command + (input?.path ? ' ' + input.path : '') + ': ' + summary?.slice(0, 1800)).slice(-10000);
+            }
+            if (error) {
+                reject(error);
+                return;
+            }
+            try { resolve(JSON.parse(stdout)); } catch (parseError) { reject(parseError); }
+        });
+        child.stdin.on('error', reject);
+        child.stdin.end(input === undefined ? undefined : JSON.stringify(input));
+    });
+}
+
+try {
+    if (local) {
+        await writeFile(join(scratch, 'run-token'), token, { flag: 'wx' });
+        await Promise.all(['framework/views', 'framework/sessions', 'app/public', 'logs'].map(path =>
+            mkdir(join(scratch, 'storage', path), { recursive: true })));
+        if (marketplace) {
+            await writeFile(join(scratch, '.env'), 'APP_TIMEZONE=UTC\n', { flag: 'wx' });
+            await mkdir(join(scratch, 'assets', 'extra', 'css'), { recursive: true });
+        }
+    }
+    const data = await fixture('seed');
+    const originalSubscriptions = await fixture('subscription');
+    assert.equal(originalSubscriptions.length, access ? 2 : billing || coupons ? 0 : 1);
+    if (coupons) {
+        await writeFile(join(scratch, 'stripe-state.json'), JSON.stringify({ now: Math.floor(Date.now() / 1000) }));
+    }
+    if (!local) {
+        server = spawn(php, [...phpArgs, '-S', address, router], { ...options, stdio: ['ignore', 'ignore', 'pipe'] });
+        server.stderr.on('data', chunk => { logs = (logs + chunk).slice(-16000); });
+        for (let count = 0; count < 40; count++) {
+            const response = await fetch(origin + data.login, { headers, redirect: 'manual', signal: AbortSignal.timeout(1500) }).catch(() => null);
+            if (response) {
+                assert.equal(response.status, 200, 'The isolated login page must load.');
+                break;
+            }
+            assert.ok(count < 39 && server.exitCode === null, 'The disposable PHP server did not start.');
+            await delay(200);
+        }
+    }
+
+    browser = await chromium.launch(local ? { channel: 'chrome', args: ['--no-proxy-server'] }
+        : { executablePath: join(root, 'browser', 'headless_shell.exe') });
+    const admin = await browser.newContext({ extraHTTPHeaders: headers, serviceWorkers: 'block' });
+    const guest = await browser.newContext({ extraHTTPHeaders: headers, serviceWorkers: 'block' });
+    const memberContext = access ? await browser.newContext({ serviceWorkers: 'block' }) : null;
+    for (const context of [admin, guest, ...(memberContext ? [memberContext] : [])]) {
+        if (!local) await context.route(url => url.origin !== origin, route => route.abort());
+        context.setDefaultTimeout(20000);
+        context.setDefaultNavigationTimeout(35000);
+    }
+    const editor = await admin.newPage();
+    const publicPage = await guest.newPage();
+    const memberPage = await memberContext?.newPage();
+    if (local) {
+        // CDP intercepts every redirect hop, including Laravel's session redirects.
+        const assets = new Map();
+        for (const page of [editor, publicPage, ...(memberPage ? [memberPage] : [])]) {
+            const cdp = await page.context().newCDPSession(page);
+            cdp.on('Fetch.requestPaused', async ({ requestId, request }) => {
+                try {
+                    const url = new URL(request.url);
+                    if (url.origin !== origin) {
+                        await cdp.send('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' });
+                        return;
+                    }
+                    const path = url.pathname + url.search;
+                    const input = {
+                        path,
+                        method: request.method,
+                        headers: Object.fromEntries(Object.entries(request.headers).map(([name, value]) => [name.toLowerCase(), value])),
+                        body: request.postData ?? null,
+                    };
+                    const contentType = input.headers['content-type'];
+                    if (contentType?.startsWith('multipart/form-data;')) {
+                        let body = input.body;
+                        if (history && path === data.history.update) {
+                            const entries = request.postDataEntries;
+                            assert.ok(entries?.length && entries.every(entry => typeof entry.bytes === 'string'), 'Chrome must provide the raw workbook upload bytes.');
+                            body = Buffer.concat(entries.map(entry => Buffer.from(entry.bytes, 'base64')));
+                        }
+                        const form = await new Response(body, { headers: { 'content-type': contentType } }).formData();
+                        const fields = new URLSearchParams();
+                        for (const [name, value] of form) {
+                            if (typeof value === 'string') fields.append(name, value);
+                            else if (value.name !== '') {
+                                assert.ok(history && path === data.history.update && name === 'tradingview_history' && !input.workbook, 'Unexpected browser test file field.');
+                                input.workbook = { name: value.name, bytes: Buffer.from(await value.arrayBuffer()).toString('base64') };
+                            }
+                        }
+                        input.body = fields.toString();
+                        input.headers['content-type'] = 'application/x-www-form-urlencoded';
+                        delete input.headers['content-length'];
+                    }
+                    const asset = request.method === 'GET' && /^\/(?:assets|images)\//.test(path);
+                    if (asset && !assets.has(path)) assets.set(path, fixture('request', input));
+                    const { status, headers, body } = await (asset ? assets.get(path) : fixture('request', input));
+                    const responseHeaders = Object.entries(headers).flatMap(([name, values]) =>
+                        [values].flat().map(value => ({ name, value })));
+                    await cdp.send('Fetch.fulfillRequest', { requestId, responseCode: status, responseHeaders, body });
+                } catch (error) {
+                    logs = (logs + '\n' + request.method + ' ' + request.url + ': ' + error.message).slice(-16000);
+                    await cdp.send('Fetch.failRequest', { requestId, errorReason: 'Failed' }).catch(() => {});
+                }
+            });
+            await cdp.send('Fetch.enable');
+        }
+    }
+    const go = (page, path) => page.goto(origin + path, { waitUntil: 'domcontentloaded' });
+    if (billing) {
+        const { verifyStripeBilling } = await import('./StripeBillingTest.mjs');
+        await verifyStripeBilling({ page: editor, data, go, fixture, origin, scratch, token });
+    } else {
+    const { edit, update } = history ? data.history : publicBot || access ? data.publicBot : marketplace ? data.marketplace : data;
+    const entry = blogSilo ? data.blog.create : coupons ? data.coupons.create : crud ? data.create : edit;
+    assert.equal((await go(editor, entry)).status(), 200);
+    assert.equal(new URL(editor.url()).pathname, data.login, 'The form must require an admin sign-in.');
+    await editor.locator('input[name="email"]').fill(data.email);
+    await editor.locator('input[name="password"]').fill(token);
+    const [login] = await Promise.all([
+        editor.waitForResponse(response => response.url() === origin + data.login && response.request().method() === 'POST'),
+        editor.getByRole('button', { name: 'Login', exact: true }).click(),
+    ]);
+    assert.equal(login.status(), 302);
+    assert.equal((await go(editor, entry)).status(), 200);
+    assert.equal(new URL(editor.url()).pathname, entry, 'The signed-in admin must reach the form.');
+
+    async function checkPublic(visible) {
+        for (const path of data.publicPages) {
+            assert.equal((await go(publicPage, path)).status(), 200, path);
+            await publicPage.getByRole('heading', { name: data.control, exact: true }).waitFor();
+            const plan = publicPage.locator('.pricing-plan-title').filter({ hasText: data.plan });
+            if (visible) {
+                await plan.waitFor();
+            } else {
+                assert.equal(await plan.count(), 0, 'The hidden plan should be absent from ' + path);
+            }
+        }
+    }
+
+    async function checkMarketplace(enabled) {
+        const { home, index, detail, title } = data.marketplace;
+        assert.equal((await go(publicPage, home)).status(), 200);
+        const nav = publicPage.getByRole('navigation', { name: 'Primary navigation' });
+        await nav.waitFor();
+        const more = nav.locator('.drop-down-btn');
+        await nav.getByRole('link', { name: 'Affiliate', exact: true }).focus();
+        await publicPage.keyboard.press('Tab');
+        assert.equal(await more.evaluate(trigger => trigger === document.activeElement), true, 'Tab must reach More');
+        await publicPage.keyboard.press('Enter');
+        assert.equal(await more.getAttribute('aria-expanded'), 'true');
+        const about = nav.getByRole('link', { name: 'About Us', exact: true });
+        await about.waitFor();
+        await publicPage.keyboard.press('Tab');
+        assert.equal(await about.evaluate(link => link === document.activeElement), true);
+        await publicPage.keyboard.press('Escape');
+        assert.equal(await more.getAttribute('aria-expanded'), 'false');
+        assert.equal(await more.evaluate(trigger => trigger === document.activeElement), true, 'Escape returns focus to More');
+        await publicPage.keyboard.press('ArrowDown');
+        await publicPage.waitForFunction(() => document.activeElement.textContent.trim() === 'About Us');
+        await publicPage.keyboard.press('ArrowDown');
+        await publicPage.waitForFunction(() => document.activeElement.textContent.trim() === 'Terms');
+        await publicPage.keyboard.press('ArrowUp');
+        await publicPage.waitForFunction(() => document.activeElement.textContent.trim() === 'About Us');
+        await publicPage.keyboard.press('Escape');
+        assert.equal(await more.getAttribute('aria-expanded'), 'false');
+        const link = nav.getByRole('link', { name: 'Marketplace', exact: true });
+        const browse = publicPage.getByRole('link', { name: 'Browse Marketplace', exact: true });
+        if (enabled) {
+            await link.waitFor();
+            await browse.waitFor();
+            assert.equal(new URL(await link.getAttribute('href'), origin).pathname, index);
+            assert.equal(new URL(await browse.getAttribute('href'), origin).pathname, index);
+        } else {
+            assert.equal(await link.count(), 0, 'The Marketplace link should be removed from navigation.');
+            assert.equal(await browse.count(), 0, 'The homepage Marketplace button should be removed.');
+        }
+        for (const path of [index, detail]) {
+            assert.equal((await go(publicPage, path)).status(), enabled ? 200 : 404, path);
+            if (enabled) await publicPage.getByRole('heading', { name: title, exact: true }).waitFor();
+        }
+    }
+
+    async function submit(action, path, redirectTo, page = editor) {
+        const [response] = await Promise.all([
+            page.waitForResponse(response => response.url() === origin + path && response.request().method() === 'POST'),
+            action(),
+        ]);
+        assert.equal(response.status(), 302, path);
+        assert.equal(new URL((await response.headerValue('location')) ?? '', origin).pathname, redirectTo);
+        await page.waitForURL(origin + redirectTo, { waitUntil: 'domcontentloaded' });
+        return response;
+    }
+
+    if (blogSilo) {
+        const { verifyBlogSilo } = await import('./BlogSiloPublishingTest.mjs');
+        await verifyBlogSilo({ editor, publicPage, data: data.blog, go, submit, fixture, origin });
+    } else if (coupons) {
+        const { verifyCouponCrud } = await import('./AdminCouponCrudTest.mjs');
+        await verifyCouponCrud({ page: editor, buyer: publicPage, data, go, submit, origin, token });
+        assert.deepEqual(await fixture('subscription'), originalSubscriptions);
+    } else if (crud) {
+        const { verifyAdminPlanCrud } = await import('./AdminPlanCrudTest.mjs');
+        await verifyAdminPlanCrud({ page: editor, data, go, submit, origin });
+        assert.deepEqual(await fixture('subscription'), originalSubscriptions);
+    } else if (access) {
+        const { index, detail, title, home } = data.marketplace;
+        const { adminIndex } = data.publicBot;
+        const { login, logout, metrics, planId, eligible, other } = data.access;
+        const metricLabel = '.marketplace-overview-performance .bot-metric-label';
+        const cumulativePnl = page => page.locator(metricLabel).filter({ hasText: 'Cumulative P&L' });
+        const selected = editor.locator('#publicAccessSelectedPlans');
+        const everyone = editor.locator('#publicAccessAllPlans');
+        const plan = editor.locator('input[name="public_access_plan_ids[]"][value="' + planId + '"]');
+        const save = editor.getByRole('button', { name: 'Save', exact: true });
+
+        async function checkListing(page, visible) {
+            assert.equal((await page.goto(origin + index, { waitUntil: 'commit' })).status(), 200);
+            await page.getByRole('heading', { name: 'Trading Bots Marketplace', exact: true }).waitFor();
+            const card = page.getByRole('heading', { name: title, exact: true });
+            if (visible) await card.waitFor();
+            else assert.equal(await card.count(), 0);
+            assert.equal((await page.goto(origin + detail, { waitUntil: 'commit' })).status(), visible ? 200 : 404);
+            if (visible) await page.getByRole('heading', { level: 1, name: title, exact: true }).waitFor();
+        }
+
+        async function signIn(account) {
+            const returnUrl = encodeURIComponent(origin + index);
+            assert.equal((await go(memberPage, login + '?return_to=' + returnUrl)).status(), 200);
+            await memberPage.locator('input[name="email"]').fill(account.email);
+            await memberPage.locator('input[name="password"]').fill(token);
+            await submit(() => memberPage.getByRole('button', { name: 'Sign In', exact: true }).click(), login, index, memberPage);
+            assert.equal(await memberPage.locator('.user-menu .user-name').innerText(), account.name);
+        }
+
+        async function signOut() {
+            const logoutForm = memberPage.locator('#logout-form');
+            assert.equal(new URL(await logoutForm.getAttribute('action'), origin).pathname, logout);
+            await submit(() => logoutForm.evaluate(form => form.requestSubmit()), logout, home, memberPage);
+            assert.equal(await memberPage.locator('.user-menu').count(), 0);
+        }
+
+        await checkListing(publicPage, true);
+        await cumulativePnl(publicPage).waitFor();
+        assert.equal((await go(editor, adminIndex)).status(), 200);
+        const metricsSwitch = editor.getByRole('row').filter({ hasText: title }).getByRole('switch');
+        assert.equal(await metricsSwitch.isChecked(), false);
+        await submit(() => metricsSwitch.click(), metrics, adminIndex);
+        assert.equal(await metricsSwitch.isChecked(), true);
+        await checkListing(publicPage, true);
+        await publicPage.locator('#marketplace-overview-pane').getByRole('heading', { name: 'Sign in to view performance', exact: true }).waitFor();
+        assert.equal(await publicPage.locator(metricLabel).count(), 0);
+
+        assert.equal((await go(editor, edit)).status(), 200);
+        assert.equal(await everyone.isChecked(), true);
+        await selected.check();
+        await plan.check();
+        await submit(() => save.click(), update, adminIndex);
+        await editor.getByText('Bot listed publicly.', { exact: true }).waitFor();
+        assert.equal((await go(editor, edit)).status(), 200);
+        assert.equal(await selected.isChecked(), true);
+        assert.equal(await plan.isChecked(), true);
+        await checkListing(publicPage, false);
+
+        await signIn(eligible);
+        await checkListing(memberPage, true);
+        await cumulativePnl(memberPage).waitFor();
+        await signOut();
+        await checkListing(memberPage, false);
+
+        await signIn(other);
+        await checkListing(memberPage, false);
+        assert.deepEqual(await fixture('subscription'), originalSubscriptions);
+        console.log('PASS Marketplace sign-in-only metrics and selected-plan access for guests, eligible subscribers, and subscribers on another plan.');
+    } else if (history) {
+        const fileInput = editor.locator('input[name="tradingview_history"]');
+        const uploadButton = editor.locator('form').filter({ has: fileInput }).locator('button[type="submit"]');
+        const noHistory = editor.getByText('No TradingView historical trades imported yet.', { exact: true });
+        const baseline = await fixture('history');
+        const mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+        assert.deepEqual(baseline.imported, []);
+        assert.equal(baseline.positions.length, 1);
+
+        async function checkPerformance(trades, pnl) {
+            assert.equal((await publicPage.goto(origin + data.history.detail, { waitUntil: 'commit' })).status(), 200);
+            const metricGrid = publicPage.locator('.marketplace-overview-performance .bot-metric-grid');
+            for (const [label, value] of [['Cumulative P&L', pnl], ['Trades', trades]]) {
+                const metric = metricGrid.locator('.bot-metric').filter({
+                    has: publicPage.getByText(label, { exact: true }),
+                });
+                assert.equal((await metric.locator('.bot-metric-value').textContent())?.trim(), value);
+            }
+        }
+
+        async function upload(name, button) {
+            const buffer = await readFile(join(scratch, name));
+            await fileInput.setInputFiles({ name, mimeType, buffer });
+            assert.equal((await uploadButton.textContent()).trim(), button);
+            assert.equal(await uploadButton.evaluate(element => new URL(element.form.action).pathname), update);
+            assert.deepEqual(await uploadButton.evaluate(element => [...element.form.querySelectorAll(':invalid')].map(input => input.name)), []);
+            await submit(() => uploadButton.click(), update, edit);
+            return createHash('sha256').update(buffer).digest('hex');
+        }
+
+        async function checkImport(name, hash, tradeNumber, importedPnl, publicPnl) {
+            await editor.getByText('Imported 1 TradingView historical trade(s).', { exact: true }).waitFor();
+            await editor.locator('#tradingViewCalculatedMetrics').getByText('1 Imported Trades', { exact: true }).waitFor();
+            const { imported, positions } = await fixture('history');
+            assert.deepEqual(positions, baseline.positions);
+            assert.equal(imported.length, 1);
+            assert.equal(Number(imported[0].source_trade_number), tradeNumber);
+            assert.equal(Number(imported[0].net_pnl_usdt), importedPnl);
+            assert.equal(imported[0].source_file_name, name);
+            assert.equal(imported[0].source_file_hash, hash);
+            await checkPerformance('2 (2W / 0L)', publicPnl);
+        }
+
+        await noHistory.waitFor();
+        await checkPerformance('1 (1W / 0L)', '+5.00 USDT');
+        const initialHash = await upload('initial.xlsx', 'Import TradingView History');
+        await checkImport('initial.xlsx', initialHash, 1, 10.05, '+15.05 USDT');
+        const replacementHash = await upload('replacement.xlsx', 'Replace TradingView History');
+        await checkImport('replacement.xlsx', replacementHash, 7, 20, '+25.00 USDT');
+        const replacement = await fixture('history');
+
+        await upload('wrong-symbol.xlsx', 'Replace TradingView History');
+        await editor.locator('.card-body').filter({ has: fileInput })
+            .getByText('TradingView workbook symbol BINANCE:ETHUSDT.P does not match bot symbol BTCUSDT.', { exact: true }).waitFor();
+        assert.deepEqual(await fixture('history'), replacement);
+        await checkPerformance('2 (2W / 0L)', '+25.00 USDT');
+
+        editor.once('dialog', dialog => dialog.accept());
+        await submit(() => editor.locator('button[type="submit"]').filter({ hasText: 'Clear Imported History' }).click(), data.history.clear, edit);
+        await noHistory.waitFor();
+        assert.deepEqual(await fixture('history'), baseline);
+        await checkPerformance('1 (1W / 0L)', '+5.00 USDT');
+        console.log('PASS Admin TradingView XLSX import, overlap cutoff, replacement, wrong-symbol rejection, and clearing with real positions preserved.');
+    } else if (publicBot) {
+        const { adminIndex, unlist } = data.publicBot;
+        const { index, detail, title } = data.marketplace;
+        const publicTitle = editor.locator('input[name="public_title"]');
+        const publish = editor.getByRole('checkbox', { name: 'List this parent bot publicly' });
+        const save = editor.getByRole('button', { name: 'Save', exact: true });
+        const revisedTitle = 'Updated Browser Marketplace Fixture';
+        const revisedSummary = 'This listing description was saved through the admin form.';
+
+        async function checkListing(expectedTitle, visible) {
+            assert.equal((await go(publicPage, index)).status(), 200);
+            const card = publicPage.getByRole('heading', { name: expectedTitle, exact: true });
+            if (visible) await card.waitFor();
+            else assert.equal(await card.count(), 0);
+            assert.equal((await go(publicPage, detail)).status(), visible ? 200 : 404);
+            if (visible) await publicPage.getByRole('heading', { level: 1, name: expectedTitle, exact: true }).waitFor();
+        }
+
+        assert.equal(await publish.isChecked(), false);
+        await checkListing(title, false);
+        await publish.check();
+        await publicTitle.fill('');
+        await submit(() => save.click(), update, edit);
+        await editor.getByText('A public title is required when listing a bot.', { exact: true }).waitFor();
+        await checkListing(title, false);
+
+        await publicTitle.fill(title);
+        await submit(() => save.click(), update, adminIndex);
+        await editor.getByText('Bot listed publicly.', { exact: true }).waitFor();
+        await checkListing(title, true);
+
+        assert.equal((await go(editor, edit)).status(), 200);
+        assert.equal(await publish.isChecked(), true);
+        await publicTitle.fill(revisedTitle);
+        await editor.locator('textarea[name="public_short_description"]').fill(revisedSummary);
+        await submit(() => save.click(), update, adminIndex);
+        await editor.getByText('Bot listed publicly.', { exact: true }).waitFor();
+        await checkListing(revisedTitle, true);
+        assert.equal(await publicPage.locator('meta[name="description"]').getAttribute('content'), revisedSummary);
+
+        const botRow = editor.getByRole('row').filter({ hasText: revisedTitle });
+        await submit(() => botRow.getByRole('button', { name: 'Unlist', exact: true }).click(), unlist, adminIndex);
+        await editor.getByText('Bot unlisted from marketplace.', { exact: true }).waitFor();
+        await checkListing(revisedTitle, false);
+        assert.equal((await go(editor, edit)).status(), 200);
+        assert.equal(await publish.isChecked(), false);
+        assert.equal(await publicTitle.inputValue(), revisedTitle);
+        console.log('PASS Admin Public Bot form rejected a missing title and saved publishing, listing edits, and unlisting on the guest Marketplace.');
+    } else {
+        const verifyPublic = marketplace ? checkMarketplace : checkPublic;
+        const checkbox = editor.locator(marketplace ? 'input[name="actions[marketplace_status]"]' : '#is_visible');
+        const siteName = editor.locator('input[name="general[site_name]"]');
+        const fixtureBrand = 'Browser Settings Fixture';
+        assert.equal(await checkbox.isChecked(), true);
+        await verifyPublic(true);
+        if (marketplace) await siteName.fill(fixtureBrand);
+        for (const visible of [false, true]) {
+            await editor.locator('.toggle').filter({ has: checkbox }).click();
+            assert.equal(await checkbox.isChecked(), visible);
+            await submit(() => editor.getByRole('button', { name: 'Save', exact: true }).click(), update, edit);
+            await editor.getByText('Updated Successfully', { exact: true }).waitFor();
+            assert.equal((await go(editor, edit)).status(), 200);
+            assert.equal(await checkbox.isChecked(), visible, 'The visibility setting must persist after a fresh request.');
+            if (marketplace) assert.equal(await siteName.inputValue(), fixtureBrand);
+            await verifyPublic(visible);
+            assert.deepEqual(await fixture('subscription'), originalSubscriptions);
+        }
+        if (marketplace) {
+            assert.equal((await go(publicPage, data.marketplace.home)).status(), 200);
+            assert.match(await publicPage.locator('footer.ldp-footer-container').innerText(), /Browser Settings Fixture/);
+            assert.ok((await readFile(join(scratch, '.env'), 'utf8')).includes('APP_URL=' + origin));
+            assert.match(await readFile(join(scratch, 'assets', 'extra', 'css', 'colors.css'), 'utf8'), /--primaryColor:/);
+            console.log('PASS Admin settings form saved site branding and Marketplace visibility. Guest branding and navigation updated, and listing and detail returned 404 then 200.');
+        } else {
+            console.log('PASS Admin plan visibility saved, hid and restored the plan on the homepage and pricing page, and preserved its subscription.');
+        }
+    }
+    }
+} catch (error) {
+    console.error(logs);
+    throw error;
+} finally {
+    try {
+        await browser?.close();
+    } finally {
+        if (server && server.exitCode === null && server.signalCode === null) {
+            const exited = once(server, 'exit');
+            server.kill();
+            await exited;
+        }
+        assert.equal(dirname(await realpath(scratch)), temporary);
+        assert.ok(basename(scratch).startsWith('admin-forms-'));
+        await rm(scratch, { recursive: true, maxRetries: 5, retryDelay: 250 });
+    }
+}

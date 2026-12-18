@@ -1,0 +1,127 @@
+- generic [ref=f3e1]:
+  - link "Skip to main content" [ref=f3e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - generic [ref=f3e5]:
+    - link [ref=f3e6] [cursor=pointer]:
+      - /url: http://pscriptlab.test
+      - img "Tradeless" [ref=f3e7]
+    - generic [ref=f3e9]:
+      - text: 
+      - navigation "Primary navigation" [ref=f3e10]:
+        - link "Copy Trading" [ref=f3e11] [cursor=pointer]:
+          - /url: http://pscriptlab.test/copy-trading
+        - link "Pricing" [ref=f3e13] [cursor=pointer]:
+          - /url: /pricing
+        - link "Tools" [ref=f3e15] [cursor=pointer]:
+          - /url: /tools
+        - generic [ref=f3e18] [cursor=pointer]:
+          - generic [ref=f3e19]: More
+          - generic [ref=f3e20]: 
+      - generic "Display and language preferences" [ref=f3e21]:
+        - generic [ref=f3e23] [cursor=pointer]:
+          - img "English" [ref=f3e25]
+          - generic [ref=f3e26]: English
+          - generic [ref=f3e27]: 
+        - button "Switch to Dark Mode" [ref=f3e29] [cursor=pointer]:
+          - generic [ref=f3e31]: 
+          - text: 
+      - generic [ref=f3e32]:
+        - link [ref=f3e33] [cursor=pointer]:
+          - /url: http://pscriptlab.test/login
+          - button "Sign In" [ref=f3e34]
+        - link [ref=f3e35] [cursor=pointer]:
+          - /url: http://pscriptlab.test/register
+          - button "Sign Up" [ref=f3e36]
+  - main [ref=f3e37]:
+    - article [ref=f3e38]:
+      - generic [ref=f3e39]:
+        - generic [ref=f3e40]:
+          - heading "Frequently Asked Questions" [level=1] [ref=f3e41]
+          - paragraph [ref=f3e42]: Browse the same FAQ content featured on our homepage, covering trading automation, exchange connections, TradingView alerts, and private copy trading.
+        - paragraph [ref=f3e44]: These answers explain how Tradeless connects your signals to your exchange, how copying works, and how your exchange credentials stay private.
+        - generic [ref=f3e45]:
+          - heading "1 Common Questions" [level=2] [ref=f3e46] [cursor=pointer]:
+            - generic [ref=f3e47]: "1"
+            - text: Common Questions
+          - generic [ref=f3e48]:
+            - heading [level=3] [ref=f3e50]:
+              - button "Does Tradeless hold my trading funds?" [ref=f3e51] [cursor=pointer]
+            - heading [level=3] [ref=f3e55]:
+              - button "Can I use TradingView alerts?" [ref=f3e56] [cursor=pointer]
+            - generic [ref=f3e57]:
+              - heading [level=3] [ref=f3e58]:
+                - button "How does private copy trading work?" [expanded] [active] [ref=f3e59] [cursor=pointer]
+              - generic "How does private copy trading work?" [ref=f3e107]: You share access to an automation. The invited user connects their own supported exchange account and runs a child copy using their own capital settings.
+            - heading [level=3] [ref=f3e61]:
+              - button "Can a copier see my exchange API credentials?" [ref=f3e62] [cursor=pointer]
+            - heading [level=3] [ref=f3e64]:
+              - button "Can I use more than one exchange?" [ref=f3e65] [cursor=pointer]
+        - link " Return to Home" [ref=f3e67] [cursor=pointer]:
+          - /url: http://pscriptlab.test
+          - generic [ref=f3e68]: 
+          - text: Return to Home
+  - contentinfo [ref=f3e69]:
+    - generic [ref=f3e72]:
+      - generic [ref=f3e73]: © 2026 Tradeless
+      - generic [ref=f3e74]:
+        - link "About Us" [ref=f3e75] [cursor=pointer]:
+          - /url: http://pscriptlab.test/about
+        - generic [ref=f3e76]: "|"
+        - link "Terms of Service" [ref=f3e77] [cursor=pointer]:
+          - /url: http://pscriptlab.test/terms
+        - generic [ref=f3e78]: "|"
+        - link "Privacy Policy" [ref=f3e79] [cursor=pointer]:
+          - /url: http://pscriptlab.test/privacy
+        - generic [ref=f3e80]: "|"
+        - link "Refund Policy" [ref=f3e81] [cursor=pointer]:
+          - /url: http://pscriptlab.test/refund
+        - generic [ref=f3e82]: "|"
+        - link "Disclaimer" [ref=f3e83] [cursor=pointer]:
+          - /url: http://pscriptlab.test/disclaimer
+  - generic [ref=f3e84]:
+    - generic [ref=f3e86]:
+      - generic [ref=f3e87] [cursor=pointer]
+      - generic [ref=f3e88]:
+        - generic [ref=f3e89] [cursor=pointer]:
+          - generic: 
+          - generic [ref=f3e109]: "419"
+        - text: 
+        - generic [ref=f3e90] [cursor=pointer]: 
+        - generic [ref=f3e110] [cursor=pointer]:
+          - generic: 
+          - generic [ref=f3e111]: "1"
+        - text: 
+        - generic [ref=f3e93] [cursor=pointer]:
+          - generic: 
+          - generic [ref=f3e94]: "1"
+        - generic [ref=f3e95] [cursor=pointer]:
+          - generic: 
+          - generic [ref=f3e96]: "1"
+        - text:  
+      - generic [ref=f3e97]:
+        - generic [ref=f3e98] [cursor=pointer]
+        - generic [ref=f3e99] [cursor=pointer]
+        - generic [ref=f3e100] [cursor=pointer]: 
+        - generic [ref=f3e101] [cursor=pointer]
+        - generic [ref=f3e102] [cursor=pointer]:
+          - generic: 
+          - generic [ref=f3e112]: "4"
+        - combobox [ref=f3e113] [cursor=pointer]:
+          - option "#1 faqs (11:34:19)"
+          - option "#2 sales-notifications (ajax) (11:34:21)"
+          - option "#3 displayed (ajax) (11:34:30)"
+          - option "#4 displayed (ajax) (11:34:42)" [selected]
+        - generic [ref=f3e103] [cursor=pointer]:
+          - generic: 
+          - generic: 394ms
+        - generic [ref=f3e104]:
+          - generic: 
+          - generic: 4MB
+        - generic [ref=f3e105]:
+          - generic: 
+          - generic: 10.x
+        - generic [ref=f3e106] [cursor=pointer]:
+          - generic: 
+          - generic: "POST api/sales-notifications/{salesNotificationCustomer}/displayed"
+    - text:                            
+  - text: 

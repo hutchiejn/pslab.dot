@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /user/
+Disallow: /images/download/
+Sitemap: https://tradeless.app/sitemap.xml

@@ -1,0 +1,47 @@
+- generic [active] [ref=f1e1]:
+  - generic [ref=f1e4]:
+    - link "pinescript_lab home" [ref=f1e5] [cursor=pointer]:
+      - /url: http://127.0.0.1:8126
+      - img "pinescript_lab" [ref=f1e6]
+    - generic [ref=f1e7]:
+      - generic [ref=f1e9] [cursor=pointer]:
+        - img "Lindsay Hill" [ref=f1e10]
+        - text: 
+      - generic [ref=f1e11] [cursor=pointer]
+  - generic [ref=f1e16]:
+    - main [ref=f1e17]:
+      - generic [ref=f1e18]:
+        - generic [ref=f1e20]:
+          - heading "Checkout complete" [level=4] [ref=f1e21]
+          - navigation "breadcrumb" [ref=f1e22]:
+            - list [ref=f1e23]:
+              - listitem [ref=f1e24]:
+                - link "Dashboard" [ref=f1e25] [cursor=pointer]:
+                  - /url: http://127.0.0.1:8126/user/dashboard
+              - listitem [ref=f1e26]:
+                - text: /
+                - link "Settings" [ref=f1e27] [cursor=pointer]:
+                  - /url: http://127.0.0.1:8126/user/settings
+              - listitem [ref=f1e28]:
+                - text: /
+                - link "Subscription" [ref=f1e29] [cursor=pointer]:
+                  - /url: http://127.0.0.1:8126/user/settings/subscription
+              - listitem [ref=f1e30]: / Checkout Complete
+        - generic [ref=f1e34]:
+          - generic [aria-hidden] [ref=f1e35]: 
+          - heading "Thank you for your purchase" [level=1] [ref=f1e36]
+          - paragraph [ref=f1e37]: Your checkout is complete. You can review your subscription or continue to your dashboard.
+          - generic [ref=f1e38]:
+            - term [ref=f1e39]: Plan
+            - definition [ref=f1e40]: voluptatem et
+            - term [ref=f1e41]: Amount paid
+            - definition [ref=f1e42]: $29.00
+            - term [ref=f1e43]: Reference
+            - definition [ref=f1e44]: "#1"
+          - generic [ref=f1e45]:
+            - link "Go to dashboard" [ref=f1e46] [cursor=pointer]:
+              - /url: http://127.0.0.1:8126/user/dashboard
+            - link "View subscription" [ref=f1e47] [cursor=pointer]:
+              - /url: http://127.0.0.1:8126/user/settings/subscription
+    - contentinfo [ref=f1e48]:
+      - paragraph [ref=f1e51]: © 2026 pinescript_lab - All rights reserved.

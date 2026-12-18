@@ -1,0 +1,12 @@
+# PSLAB_PHASE1_RELEASE_SECRET_HYGIENE_V1
+Application/.env
+Application/.env.*
+!Application/.env.example
+*.sql
+*.pem
+*.key
+*.log
+*.bak
+temp_hash.txt
+backup/
+output/

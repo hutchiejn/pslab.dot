@@ -1,0 +1,16 @@
+Loading composer repositories with package information
+Updating dependencies
+Your requirements could not be resolved to an installable set of packages.
+
+  Problem 1
+    - Root composer.json requires jenssegers/date ^4.0 -> satisfiable by jenssegers/date[v4.0.0-beta, v4.0.0].
+    - Root composer.json requires laravel/framework 13.44.1 -> satisfiable by laravel/framework[v13.44.1].
+    - jenssegers/date[v4.0.0-beta, ..., v4.0.0] require nesbot/carbon ^2.16 -> satisfiable by nesbot/carbon[2.16.0, ..., 2.x-dev].
+    - laravel/framework v13.44.1 requires nesbot/carbon ^3.8.4 -> satisfiable by nesbot/carbon[3.8.4, ..., 3.x-dev].
+    - Conclusion: don't install nesbot/carbon 2.73.0 (conflict analysis result)
+    - Conclusion: don't install nesbot/carbon 3.10.3 (conflict analysis result)
+    - Conclusion: don't install nesbot/carbon 3.14.2 (conflict analysis result)
+    - Conclusion: don't install nesbot/carbon 3.15.1 (conflict analysis result)
+    - You can only install one version of a package, so only one of these can be installed: nesbot/carbon[2.0.0-beta.1, ..., 2.x-dev, 3.0.0-beta.1, ..., 3.x-dev].
+
+Use the option --with-all-dependencies (-W) to allow upgrades, downgrades and removals for packages currently locked to specific versions.

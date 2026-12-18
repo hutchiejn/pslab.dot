@@ -1,0 +1,154 @@
+- generic [active] [ref=e1]:
+  - link "Skip to main content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - generic [ref=e5]:
+    - link [ref=e6] [cursor=pointer]:
+      - /url: http://pscriptlab.test
+      - img "Tradeless" [ref=e7]
+    - generic [ref=e9]:
+      - text: 
+      - navigation "Primary navigation" [ref=e10]:
+        - link "Copy Trading" [ref=e11] [cursor=pointer]:
+          - /url: http://pscriptlab.test/copy-trading
+        - link "Pricing" [ref=e13] [cursor=pointer]:
+          - /url: /pricing
+        - link "Tools" [ref=e15] [cursor=pointer]:
+          - /url: /tools
+        - generic [ref=e18] [cursor=pointer]:
+          - generic [ref=e19]: More
+          - generic [ref=e20]: 
+      - generic "Display and language preferences" [ref=e21]:
+        - generic [ref=e23] [cursor=pointer]:
+          - img "English" [ref=e25]
+          - generic [ref=e26]: English
+          - generic [ref=e27]: 
+        - button "Switch to Dark Mode" [ref=e29] [cursor=pointer]:
+          - generic [ref=e31]: 
+          - text: 
+      - generic [ref=e32]:
+        - link [ref=e33] [cursor=pointer]:
+          - /url: http://pscriptlab.test/login
+          - button "Sign In" [ref=e34]
+        - link [ref=e35] [cursor=pointer]:
+          - /url: http://pscriptlab.test/register
+          - button "Sign Up" [ref=e36]
+  - main [ref=e37]:
+    - generic [ref=e41]:
+      - generic [ref=e42]:
+        - heading "About Tradeless" [level=1] [ref=e43]
+        - paragraph [ref=e44]: We connect your TradingView alerts to your exchange accounts so you can automate execution, monitor your bots, and privately share automations. You choose the signals, position sizes, and risk rules. Each user trades through their own exchange credentials and capital.
+        - link "Trading Resources " [ref=e46] [cursor=pointer]:
+          - /url: http://pscriptlab.test/blog
+          - text: Trading Resources
+          - generic [ref=e47]: 
+      - img "Tradeless" [ref=e51]
+    - generic [ref=e53]:
+      - heading "Our Core Values" [level=2] [ref=e55]
+      - generic [ref=e56]:
+        - tablist [ref=e57]:
+          - tab "Transparency" [selected] [ref=e58] [cursor=pointer]
+          - tab "Innovation" [ref=e59] [cursor=pointer]
+          - tab "Integrity" [ref=e60] [cursor=pointer]
+          - tab "Community" [ref=e61] [cursor=pointer]
+        - generic [ref=e62]:
+          - tabpanel "Transparency" [ref=e63]:
+            - generic [ref=e64]:
+              - generic [ref=e65]: 
+              - heading "Radical Transparency" [level=3] [ref=e67]
+              - paragraph [ref=e68]: Clear rules and visible activity help you understand what your automation is doing. Review webhook events, execution history, positions, and performance alongside the bot settings you control.
+          - text:   
+    - generic [ref=e70]:
+      - heading "What Sets Us Apart" [level=2] [ref=e72]
+      - generic [ref=e73]:
+        - generic [ref=e75]:
+          - generic [ref=e76]: 
+          - heading "24/7 Market Coverage" [level=3] [ref=e79]
+          - paragraph [ref=e80]: Run configured bots across supported symbols and spot or futures markets, subject to your plan and exchange capabilities.
+        - generic [ref=e82]:
+          - generic [ref=e83]: 
+          - heading "Professional Grade" [level=3] [ref=e86]
+          - paragraph [ref=e87]: Configure position sizing, leverage, stop loss, take profit, and scheduled actions, then review executions and bot activity in one place.
+        - generic [ref=e89]:
+          - generic [ref=e90]: 
+          - heading "Growing Community" [level=3] [ref=e93]
+          - paragraph [ref=e94]: Share a bot privately with other Tradeless users. Each copier connects their own exchange account and chooses their own investment settings.
+        - generic [ref=e96]:
+          - generic [ref=e97]: 
+          - heading "Global Support" [level=3] [ref=e100]
+          - paragraph [ref=e101]: Wherever you trade, our platform is built to be accessible and useful for traders working across different time zones and schedules.
+        - generic [ref=e103]:
+          - generic [ref=e104]: 
+          - heading "Seamless Integration" [level=3] [ref=e107]
+          - paragraph [ref=e108]: Connect TradingView strategy or indicator alerts to your bot's secure webhook, then let the bot apply its execution and risk rules.
+        - generic [ref=e110]:
+          - generic [ref=e111]: 
+          - heading "Trading Education" [level=3] [ref=e114]
+          - paragraph [ref=e115]: We believe better tools work best when paired with better understanding. Our platform supports traders who want to improve not just their setup, but also their decision-making process.
+    - generic [ref=e118]:
+      - heading "Ready to elevate your trading?" [level=2] [ref=e119]
+      - paragraph [ref=e120]: Choose a plan, connect your exchange, and configure a bot to run your TradingView alerts with the execution controls you choose.
+      - link "See Pricing" [ref=e122] [cursor=pointer]:
+        - /url: http://pscriptlab.test/pricing
+  - contentinfo [ref=e123]:
+    - generic [ref=e126]:
+      - generic [ref=e127]: © 2026 Tradeless
+      - generic [ref=e128]:
+        - link "About Us" [ref=e129] [cursor=pointer]:
+          - /url: http://pscriptlab.test/about
+        - generic [ref=e130]: "|"
+        - link "Terms of Service" [ref=e131] [cursor=pointer]:
+          - /url: http://pscriptlab.test/terms
+        - generic [ref=e132]: "|"
+        - link "Privacy Policy" [ref=e133] [cursor=pointer]:
+          - /url: http://pscriptlab.test/privacy
+        - generic [ref=e134]: "|"
+        - link "Refund Policy" [ref=e135] [cursor=pointer]:
+          - /url: http://pscriptlab.test/refund
+        - generic [ref=e136]: "|"
+        - link "Disclaimer" [ref=e137] [cursor=pointer]:
+          - /url: http://pscriptlab.test/disclaimer
+  - generic [ref=e138]:
+    - generic [ref=e140]:
+      - generic [ref=e141] [cursor=pointer]
+      - generic [ref=e142]:
+        - generic [ref=e143] [cursor=pointer]:
+          - text: 
+          - generic: Request
+        - text: 
+        - generic [ref=e144] [cursor=pointer]:
+          - text: 
+          - generic: Timeline
+        - text: 
+        - generic [ref=e145] [cursor=pointer]:
+          - text: 
+          - generic: Views
+          - generic [ref=e146]: "10"
+        - generic [ref=e147] [cursor=pointer]:
+          - text: 
+          - generic: Queries
+          - generic [ref=e148]: "8"
+        - generic [ref=e149] [cursor=pointer]:
+          - text: 
+          - generic: Models
+          - generic [ref=e150]: "35"
+        - text:  
+      - generic [ref=e151]:
+        - generic [ref=e152] [cursor=pointer]
+        - generic [ref=e153] [cursor=pointer]
+        - generic [ref=e154] [cursor=pointer]: 
+        - generic [ref=e155] [cursor=pointer]
+        - generic [ref=e156] [cursor=pointer]: 
+        - generic [ref=e157] [cursor=pointer]:
+          - generic: 
+          - generic: 2.45s
+        - generic [ref=e158]:
+          - generic: 
+          - generic: 5MB
+        - generic [ref=e159]:
+          - generic: 
+          - generic: 10.x
+        - generic [ref=e160] [cursor=pointer]:
+          - generic: 
+          - generic: GET about
+    - text:                                                                                          
+  - text: 

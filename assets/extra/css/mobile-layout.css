@@ -1,0 +1,529 @@
+/* ============================================================
+   PineScriptLab - Ticket 002: Mobile View Regression Fix
+   Scope: authenticated /user pages + public/auth pages.
+   Admin has a separate stylesheet/layout and is intentionally untouched.
+   ============================================================ */
+
+/* Base containment: flex/grid children must be allowed to shrink. */
+@media (max-width: 991.98px) {
+    body:not(.vironeer-admin) main,
+    body:not(.vironeer-admin) section,
+    body:not(.vironeer-admin) .section,
+    body:not(.vironeer-admin) .section-inner,
+    body:not(.vironeer-admin) .container,
+    body:not(.vironeer-admin) .container-fluid,
+    body:not(.vironeer-admin) .container-sm,
+    body:not(.vironeer-admin) .container-md,
+    body:not(.vironeer-admin) .container-lg,
+    body:not(.vironeer-admin) .container-xl,
+    body:not(.vironeer-admin) .container-xxl,
+    body:not(.vironeer-admin) .row > *,
+    body:not(.vironeer-admin) [class*="col-"] {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    body:not(.vironeer-admin) img,
+    body:not(.vironeer-admin) video,
+    body:not(.vironeer-admin) canvas,
+    body:not(.vironeer-admin) svg,
+    body:not(.vironeer-admin) iframe {
+        max-width: 100%;
+    }
+
+    body:not(.vironeer-admin) pre {
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    body:not(.vironeer-admin) .table-responsive {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-inline: contain;
+    }
+
+    body:not(.vironeer-admin) .card,
+    body:not(.vironeer-admin) .card-v,
+    body:not(.vironeer-admin) .ldp-glass,
+    body:not(.vironeer-admin) .blog-post,
+    body:not(.vironeer-admin) .blog-sidebar,
+    body:not(.vironeer-admin) .blog-sidebar .card-v {
+        min-width: 0;
+        max-width: 100%;
+    }
+}
+
+/* ------------------------------------------------------------
+   Authenticated dashboard shell
+   ------------------------------------------------------------ */
+@media (max-width: 767.98px) {
+    body.dash .dash-shell,
+    body.dash .dash-content,
+    body.dash .dash-content-body {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    body.dash .dash-content {
+        padding: 24px 0;
+    }
+
+    body.dash .dash-content > .container-xxl {
+        width: 100%;
+        max-width: 100%;
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    body.dash .dash-page-header {
+        width: 100%;
+        max-width: 100%;
+        margin-left: 0;
+        margin-right: 0;
+        row-gap: 12px;
+        flex-wrap: wrap !important;
+        align-items: flex-start !important;
+    }
+
+    body.dash .dash-page-header > .col {
+        flex: 1 1 100%;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    body.dash .dash-page-header .d-flex {
+        max-width: 100%;
+        flex-wrap: wrap;
+    }
+
+    body.dash .breadcrumb {
+        max-width: 100%;
+        flex-wrap: wrap;
+        row-gap: 4px;
+        overflow-wrap: anywhere;
+    }
+
+    body.dash .breadcrumb-item,
+    body.dash .breadcrumb-item a {
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    body.dash .alert {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    body.dash .alert form {
+        max-width: 100%;
+    }
+}
+
+/* ------------------------------------------------------------
+   Trading bots + exchange accounts
+   ------------------------------------------------------------ */
+@media (max-width: 767.98px) {
+    body.dash .bot-ui,
+    body.dash .bot-ui > *,
+    body.dash .bot-ui .bot-panel,
+    body.dash .bot-ui .bot-panel-body,
+    body.dash .bot-ui .bot-tabs-shell,
+    body.dash .bot-ui .bot-tab-content,
+    body.dash .bot-ui .tab-pane {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    body.dash .bot-ui .bot-hero {
+        padding: 16px;
+        gap: 14px;
+    }
+
+    body.dash .bot-ui .bot-card-actions {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        width: 100%;
+        gap: 8px;
+    }
+
+    body.dash .bot-ui .bot-card-actions > a,
+    body.dash .bot-ui .bot-card-actions > button,
+    body.dash .bot-ui .bot-card-actions > form,
+    body.dash .bot-ui .bot-card-actions > form > button {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    body.dash .bot-ui .bot-panel-header {
+        padding: 16px;
+        gap: 12px;
+    }
+
+    body.dash .bot-ui .bot-market-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        gap: 8px;
+    }
+
+    body.dash .bot-ui .bot-market-tabs > * {
+        min-width: 0;
+        width: 100%;
+    }
+
+    body.dash .bot-ui .bot-filter-bar {
+        width: 100%;
+        max-width: 100%;
+        justify-content: stretch;
+    }
+
+    body.dash .bot-ui .bot-filter-bar > .dropdown {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    body.dash .bot-ui .bot-filter-btn {
+        width: 100%;
+        max-width: 100%;
+        justify-content: center;
+    }
+
+    body.dash .bot-ui .bot-filter-menu,
+    body.dash .bot-ui .bot-filter-menu-compact {
+        width: min(100%, calc(100vw - 48px));
+        min-width: 0;
+        max-width: calc(100vw - 24px);
+    }
+
+    body.dash .bot-ui .bot-table {
+        max-width: 100%;
+    }
+
+    body.dash .bot-ui .bot-table th,
+    body.dash .bot-ui .bot-table td {
+        overflow-wrap: anywhere;
+        word-break: normal;
+    }
+
+    /* Existing list tables already stack on mobile. Make each value
+       shrink cleanly instead of pushing the viewport horizontally. */
+    body.dash .bot-ui .bot-list-table tbody td > * {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    body.dash .bot-ui .bot-list-table tbody td .d-flex {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    body.dash .bot-ui .bot-row-primary,
+    body.dash .bot-ui .bot-row-title,
+    body.dash .bot-ui .bot-row-meta,
+    body.dash .bot-ui .bot-row-value {
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    body.dash .bot-ui .bot-row-actions {
+        max-width: 100%;
+        justify-content: flex-start !important;
+    }
+
+    body.dash .bot-ui .bot-copy-row,
+    body.dash .bot-ui .bot-code-box,
+    body.dash .bot-ui .bot-copy-field {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    body.dash .bot-ui .bot-code-box,
+    body.dash .bot-ui code {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    body.dash .bot-ui .bot-chart-shell,
+    body.dash .bot-ui .bot-chart-pane-shell,
+    body.dash .bot-ui .bot-chart-pane-body {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    body.dash .bot-ui canvas {
+        max-width: 100% !important;
+    }
+
+    body.dash .bot-ui .dropdown-menu {
+        max-width: calc(100vw - 24px);
+    }
+}
+
+@media (max-width: 575.98px) {
+    body.dash .bot-ui .bot-market-tabs {
+        grid-template-columns: 1fr;
+    }
+
+    /* Very narrow phones: avoid squeezing label/value pairs into
+       a tiny two-column row. */
+    body.dash .bot-ui .bot-list-table tbody td {
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    body.dash .bot-ui .bot-list-table tbody td::before {
+        flex: 0 0 auto;
+        width: auto;
+    }
+
+    body.dash .bot-ui .bot-row-actions {
+        width: 100%;
+    }
+}
+
+/* ------------------------------------------------------------
+   Activation/dashboard center
+   ------------------------------------------------------------ */
+@media (max-width: 767.98px) {
+    body.dash .acx-dashboard,
+    body.dash .acx-dashboard *,
+    body.dash .approval-timeline,
+    body.dash .approval-timeline * {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    body.dash .acx-dashboard .acx-hero-title,
+    body.dash .acx-dashboard .acx-hero-text,
+    body.dash .acx-dashboard .acx-stat-value,
+    body.dash .acx-dashboard .acx-stat-copy,
+    body.dash .acx-dashboard .acx-script-name,
+    body.dash .acx-dashboard .acx-script-copy,
+    body.dash .acx-dashboard .acx-username-name,
+    body.dash .acx-dashboard .acx-username-summary {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    body.dash .acx-dashboard .acx-primary-cta,
+    body.dash .acx-dashboard .acx-secondary-cta,
+    body.dash .acx-dashboard .acx-action-btn,
+    body.dash .acx-dashboard .acx-script-cta {
+        max-width: 100%;
+    }
+}
+
+/* ------------------------------------------------------------
+   Public pages
+   ------------------------------------------------------------ */
+@media (max-width: 767.98px) {
+    body:not(.dash) .ldp-section,
+    body:not(.dash) .ldp-section-inner,
+    body:not(.dash) .ldp-glass,
+    body:not(.dash) .ldp-soft,
+    body:not(.dash) .blog-post,
+    body:not(.dash) .blog-sidebar,
+    body:not(.dash) .pricing,
+    body:not(.dash) .pricing-wrapper,
+    body:not(.dash) .tools-wrapper,
+    body:not(.dash) .strategy-performance-tool {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    body:not(.dash) .ldp-section-title,
+    body:not(.dash) .ldp-section-sub,
+    body:not(.dash) .blog-post,
+    body:not(.dash) .blog-sidebar,
+    body:not(.dash) .card-v {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    body:not(.dash) .table-responsive {
+        border-radius: inherit;
+    }
+
+    body:not(.dash) .spt-tabs-nav,
+    body:not(.dash) .bot-market-tabs {
+        max-width: 100%;
+        overscroll-behavior-inline: contain;
+    }
+
+    body:not(.dash) .dropdown-menu {
+        max-width: calc(100vw - 24px);
+    }
+}
+
+/* ------------------------------------------------------------
+   Auth pages
+   ------------------------------------------------------------ */
+@media (max-width: 575.98px) {
+    body.auth-entry-page .sign,
+    body.auth-entry-page .sign > *,
+    body.auth-entry-page .sign .container,
+    body.auth-entry-page .sign .row,
+    body.auth-entry-page .sign .col {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    body.auth-entry-page .sign-nav .container {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+}
+
+
+/* Ticket 002 hotfix: mobile navbar geometry */
+/*
+ * 1) Preserve profile avatars as a true square before border-radius is
+ *    applied. A fixed width/height alone is not enough inside a cramped
+ *    flex navbar because the image can still flex-shrink horizontally.
+ *
+ * 2) On phone widths, render the TradingView status dropdown as a
+ *    viewport-contained floating panel instead of anchoring a 300px
+ *    absolute menu to the status icon. This prevents left/right clipping
+ *    on 320px and similar screens.
+ */
+@media (max-width: 1199.98px) {
+    body:not(.vironeer-admin) .nav-bar .user-menu,
+    body:not(.vironeer-admin) .nav-bar .user-menu .drop-down-btn {
+        flex-shrink: 0;
+        min-width: 0;
+    }
+
+    body:not(.vironeer-admin) .nav-bar .user-menu .user-img {
+        width: 35px !important;
+        height: 35px !important;
+        min-width: 35px !important;
+        min-height: 35px !important;
+        max-width: 35px !important;
+        max-height: 35px !important;
+        flex: 0 0 35px !important;
+        aspect-ratio: 1 / 1;
+        object-fit: cover;
+        border-radius: 50% !important;
+    }
+}
+
+@media (max-width: 575.98px) {
+    body:not(.vironeer-admin) .nav-bar .user-menu .user-img {
+        width: 30px !important;
+        height: 30px !important;
+        min-width: 30px !important;
+        min-height: 30px !important;
+        max-width: 30px !important;
+        max-height: 30px !important;
+        flex: 0 0 30px !important;
+    }
+
+    body:not(.vironeer-admin) .nav-bar .tradingview-access-dropdown {
+        flex-shrink: 0;
+    }
+
+    body:not(.vironeer-admin) .nav-bar .tradingview-access-dropdown .drop-down-menu {
+        position: fixed !important;
+        top: 88px !important;
+        left: 12px !important;
+        right: 12px !important;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: calc(100vw - 24px) !important;
+        max-height: calc(100vh - 104px);
+        max-height: calc(100dvh - 104px);
+        margin: 0 !important;
+        box-sizing: border-box;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        transform-origin: top right;
+        z-index: 1060;
+    }
+
+    body:not(.vironeer-admin) .nav-bar .tradingview-access-dropdown .access-status-detail-section {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding: 14px;
+        box-sizing: border-box;
+    }
+
+    body:not(.vironeer-admin) .nav-bar .tradingview-access-dropdown .access-status-header,
+    body:not(.vironeer-admin) .nav-bar .tradingview-access-dropdown .access-status-summary,
+    body:not(.vironeer-admin) .nav-bar .tradingview-access-dropdown .access-status-summary p {
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    body:not(.vironeer-admin) .nav-bar .tradingview-access-dropdown .access-status-view-details {
+        display: flex;
+        width: 100%;
+        max-width: 100%;
+        align-items: center;
+        justify-content: center;
+        white-space: normal;
+    }
+}
+
+@media (max-width: 359.98px) {
+    body:not(.vironeer-admin) .nav-bar .tradingview-access-dropdown .drop-down-menu {
+        left: 8px !important;
+        right: 8px !important;
+        max-width: calc(100vw - 16px) !important;
+    }
+
+    body:not(.vironeer-admin) .nav-bar .tradingview-access-dropdown .access-status-detail-section {
+        padding: 12px;
+    }
+}
+/* End Ticket 002 mobile navbar hotfix */
+
+
+/* Ticket 002 hotfix: /user theme toggle lives in burger menu */
+@media (max-width: 1199.98px) {
+    /* Never consume top-bar width with a theme control on authenticated pages. */
+    body.dash .nav-bar .nav-bar-actions > .theme-toggle {
+        display: none !important;
+    }
+
+    body.dash .nav-bar .nav-bar-menu .nav-bar-utilities,
+    body.dash .nav-bar .nav-bar-menu .nav-bar-theme {
+        width: 100%;
+        min-width: 0;
+    }
+
+    body.dash .nav-bar .nav-bar-menu .nav-bar-theme .theme-toggle {
+        display: flex !important;
+        width: 100%;
+        min-width: 0;
+        min-height: 48px;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 10px;
+        margin: 0;
+        padding: 0 14px;
+        border-radius: 10px;
+        text-align: left;
+    }
+
+    body.dash .nav-bar .nav-bar-menu .nav-bar-theme .theme-toggle__label {
+        display: inline !important;
+    }
+}
+/* End Ticket 002 /user mobile theme-toggle placement */

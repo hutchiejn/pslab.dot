@@ -1,0 +1,1084 @@
+<?php
+
+namespace App\Services\TradingBots;
+
+use App\Models\Bot;
+use App\Models\BotPosition;
+use App\Models\BotHistory;
+use App\Services\Exchanges\ExchangeManager;
+use App\Services\Exchanges\ExchangeOrderRulesService;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
+
+class BotSlTpService
+{
+    private BotConfigurationHistoryService $configurationHistory;
+    private ExchangeOrderRulesService $orderRules;
+
+    public function __construct(
+        private ExchangeManager $exchangeManager,
+        private $executionService = null,
+        ?BotConfigurationHistoryService $configurationHistory = null,
+        ?ExchangeOrderRulesService $orderRules = null,
+    ) {
+        $this->configurationHistory = $configurationHistory ?? app(BotConfigurationHistoryService::class);
+        $this->orderRules = $orderRules ?? app(ExchangeOrderRulesService::class);
+    }
+
+    public function updateConfiguration(Bot $bot, array $data): bool
+    {
+        $this->validateConfiguration($bot, $data);
+        // PHASE8_DISABLE_NATIVE_PROTECTION_CLEANUP_V3
+        // A disabled configuration must not be persisted while PSLAB-owned
+        // tracked native protection remains active at the exchange.
+        //
+        // Cleanup runs before persistence. On cancellation failure the
+        // current enabled state remains authoritative.
+        if (!(bool) ($data['sl_tp_active'] ?? false)) {
+            $cleanup = $this->retryTrackedProtectionCleanup($bot);
+
+            if (($cleanup['ok'] ?? false) !== true) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'sl_tp_active' => (string) (
+                        $cleanup['message']
+                        ?? 'Unable to cancel tracked native SL/TP protection. SL/TP was not disabled.'
+                    ),
+                ]);
+            }
+        }
+        $before = $this->configurationHistory->captureSlTp($bot);
+        $bot->update($data);
+
+        return $this->configurationHistory->recordSlTpChanges($bot, $before) !== null;
+    }
+
+    /**
+     * SL/TP directional safety: one rule set for live triggering and close-reason resolution.
+     */
+    public function validateConfiguration(
+        Bot $bot,
+        array $data
+    ): void {
+        if (!(bool) ($data['sl_tp_active'] ?? false)) {
+            return;
+        }
+
+        $errors = [];
+        $configuredTargets = 0;
+
+        foreach ([
+            'stop_loss' => 'Stop Loss',
+            'take_profit' => 'Take Profit',
+        ] as $prefix => $label) {
+            $type = trim(
+                (string) ($data[$prefix . '_type'] ?? '')
+            );
+
+            $value = (float) (
+                $data[$prefix . '_value'] ?? 0
+            );
+
+            if ($type === '') {
+                continue;
+            }
+
+            $configuredTargets++;
+
+            if ($value <= 0) {
+                $errors[$prefix . '_value'] =
+                    $label . ' value must be greater than zero.';
+            }
+        }
+
+        if ($configuredTargets === 0) {
+            $errors['sl_tp_active'] =
+                'Configure at least one Stop Loss or Take Profit target before enabling SL/TP.';
+        }
+
+        $position = $bot->activePosition;
+
+        if ($position) {
+            $entryPrice = (float) $position->price_entry;
+            $isLong = $this->isLongPosition($position);
+
+            if ($entryPrice > 0) {
+                $stopType = trim(
+                    (string) ($data['stop_loss_type'] ?? '')
+                );
+
+                $stopValue = (float) (
+                    $data['stop_loss_value'] ?? 0
+                );
+
+                if (
+                    $stopType === 'target_price'
+                    && $stopValue > 0
+                    && !$this->isTargetPriceDirectionallyValid(
+                        $stopValue,
+                        $entryPrice,
+                        $isLong,
+                        true
+                    )
+                ) {
+                    $errors['stop_loss_value'] = $isLong
+                        ? 'For a Long position, Stop Loss target price must be below the entry price.'
+                        : 'For a Short position, Stop Loss target price must be above the entry price.';
+                }
+
+                $takeProfitType = trim(
+                    (string) ($data['take_profit_type'] ?? '')
+                );
+
+                $takeProfitValue = (float) (
+                    $data['take_profit_value'] ?? 0
+                );
+
+                if (
+                    $takeProfitType === 'target_price'
+                    && $takeProfitValue > 0
+                    && !$this->isTargetPriceDirectionallyValid(
+                        $takeProfitValue,
+                        $entryPrice,
+                        $isLong,
+                        false
+                    )
+                ) {
+                    $errors['take_profit_value'] = $isLong
+                        ? 'For a Long position, Take Profit target price must be above the entry price.'
+                        : 'For a Short position, Take Profit target price must be below the entry price.';
+                }
+            }
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages(
+                $errors
+            );
+        }
+    }
+    /**
+     * SL/TP evaluation semantics: true means this evaluation triggered a close.
+     */
+    public function evaluateSlTp(Bot $bot): bool
+    {
+        $position = $bot->activePosition;
+
+        if (!$position) {
+            return false;
+        }
+
+        $slTpBot = $bot->is_child_bot ? $bot->parentBot : $bot;
+
+        if (!$slTpBot || !$this->hasEffectiveConfiguration($slTpBot, $position)) {
+            return false;
+        }
+
+        if ($this->closeIfFixedUsdtTargetReached($bot, $slTpBot, $position)) {
+            return true;
+        }
+
+        $this->placeSlTpOrders($slTpBot, $position, $bot);
+
+        // Maintaining exchange-native protection is not itself an SL/TP trigger.
+        return false;
+    }
+
+    public function evaluateSlTpWithPrice(Bot $bot, float $currentPrice): bool
+    {
+        $position = $bot->activePosition;
+
+        if (!$position) {
+            return false;
+        }
+
+        $slTpBot = $bot->is_child_bot ? $bot->parentBot : $bot;
+
+        if (!$slTpBot || !$this->hasEffectiveConfiguration($slTpBot, $position)) {
+            return false;
+        }
+
+        if ($this->closeIfPriceMeetsTarget($bot, $slTpBot, $position, $currentPrice)) {
+            return true;
+        }
+
+        $this->placeSlTpOrders($slTpBot, $position, $bot);
+
+        // Maintaining exchange-native protection is not itself an SL/TP trigger.
+        return false;
+    }
+
+    protected function closeIfFixedUsdtTargetReached(Bot $bot, Bot $slTpConfig, BotPosition $position): bool
+    {
+        $pnl = (float) $position->pnl;
+
+        return $this->checkAndCloseIfTargetReached($bot, $slTpConfig, $position, $pnl);
+    }
+
+    protected function closeIfPriceMeetsTarget(Bot $bot, Bot $slTpConfig, BotPosition $position, float $currentPrice): bool
+    {
+        $entryPrice = (float) $position->price_entry;
+        $contracts = (float) $position->contracts;
+
+        if ($entryPrice <= 0 || $contracts <= 0) {
+            return false;
+        }
+
+        $isLong = $this->isLongPosition(
+            $position
+        );
+
+        $pnl = $isLong
+            ? ($currentPrice - $entryPrice) * $contracts
+            : ($entryPrice - $currentPrice) * $contracts;
+
+        return $this->checkAndCloseIfTargetReached(
+            $bot,
+            $slTpConfig,
+            $position,
+            $pnl,
+            $currentPrice
+        );
+    }
+
+    protected function checkAndCloseIfTargetReached(Bot $bot, Bot $slTpConfig, BotPosition $position, float $pnl, ?float $currentPrice = null): bool
+    {
+        $effective = $this->resolveEffectiveConfiguration($slTpConfig, $position);
+
+        if (!$effective) {
+            return false;
+        }
+
+        if (($effective['take_profit_type'] ?? null) === 'fixed_usdt'
+            && (float) ($effective['take_profit_value'] ?? 0) > 0
+            && $pnl >= (float) $effective['take_profit_value']
+        ) {
+            $this->executeClose($bot, $position, 'take_profit');
+            return true;
+        }
+
+        if (($effective['stop_loss_type'] ?? null) === 'fixed_usdt'
+            && (float) ($effective['stop_loss_value'] ?? 0) > 0
+            && $pnl <= -1 * (float) $effective['stop_loss_value']
+        ) {
+            $this->executeClose($bot, $position, 'stop_loss');
+            return true;
+        }
+
+        if ($currentPrice !== null) {
+            $closeReason = $this->resolvePriceCloseReason(
+                $slTpConfig,
+                $position,
+                $currentPrice
+            );
+
+            if ($closeReason !== null) {
+                $this->executeClose(
+                    $bot,
+                    $position,
+                    $closeReason
+                );
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    protected function executeClose(Bot $bot, BotPosition $position, string $closeReason): void
+    {
+        $this->orderExecutionService()->execute($bot, (object) [
+            'action' => 'close',
+            'side' => null,
+            'position_type' => $position->type,
+            'source' => BotPosition::CLOSE_SOURCE_BOT_SIGNAL,
+            'close_reason' => $closeReason,
+        ]);
+    }
+
+    public function resolveCloseReasonForPrice(Bot $bot, BotPosition $position, float $exitPrice): ?string
+    {
+        $slTpBot = $bot->is_child_bot ? $bot->parentBot : $bot;
+
+        if (!$slTpBot || !$this->hasEffectiveConfiguration($slTpBot, $position) || $exitPrice <= 0) {
+            return null;
+        }
+
+        return $this->resolvePriceCloseReason(
+            $slTpBot,
+            $position,
+            $exitPrice
+        );
+    }
+
+    protected function resolvePriceCloseReason(
+        Bot $slTpConfig,
+        BotPosition $position,
+        float $currentPrice
+    ): ?string {
+        if ($currentPrice <= 0) {
+            return null;
+        }
+
+        $isLong = $this->isLongPosition(
+            $position
+        );
+
+        $slPrice = $this->calculateSlTriggerPrice(
+            $slTpConfig,
+            $position
+        );
+
+        $tpPrice = $this->calculateTpTriggerPrice(
+            $slTpConfig,
+            $position
+        );
+
+        $slHit = $slPrice !== null
+            && (
+                $isLong
+                    ? $currentPrice <= $slPrice
+                    : $currentPrice >= $slPrice
+            );
+
+        $tpHit = $tpPrice !== null
+            && (
+                $isLong
+                    ? $currentPrice >= $tpPrice
+                    : $currentPrice <= $tpPrice
+            );
+
+        if ($slHit && $tpHit) {
+            return abs($currentPrice - $slPrice)
+                <= abs($currentPrice - $tpPrice)
+                    ? 'stop_loss'
+                    : 'take_profit';
+        }
+
+        if ($slHit) {
+            return 'stop_loss';
+        }
+
+        if ($tpHit) {
+            return 'take_profit';
+        }
+
+        return null;
+    }
+
+    protected function isLongPosition(
+        BotPosition $position
+    ): bool {
+        $side = strtolower(
+            trim((string) $position->side)
+        );
+
+        if (in_array(
+            $side,
+            ['sell', 'short'],
+            true
+        )) {
+            return false;
+        }
+
+        if (in_array(
+            $side,
+            ['buy', 'long'],
+            true
+        )) {
+            return true;
+        }
+
+        return strtolower(
+            trim((string) $position->type)
+        ) !== 'short';
+    }
+
+    protected function isTargetPriceDirectionallyValid(
+        float $targetPrice,
+        float $entryPrice,
+        bool $isLong,
+        bool $isStopLoss
+    ): bool {
+        if (
+            $targetPrice <= 0
+            || $entryPrice <= 0
+        ) {
+            return false;
+        }
+
+        if ($isStopLoss) {
+            return $isLong
+                ? $targetPrice < $entryPrice
+                : $targetPrice > $entryPrice;
+        }
+
+        return $isLong
+            ? $targetPrice > $entryPrice
+            : $targetPrice < $entryPrice;
+    }
+    /**
+     * Target Price is an absolute price for the current position only.
+     * Once that Target Price actually closes a position, disarm the shared
+     * SL/TP configuration so it cannot leak into the next position.
+     *
+     * Child bots intentionally consume the parent configuration because
+     * runtime SL/TP evaluation already treats the parent as the config owner.
+     */
+    public function disarmOneTimeTargetPrice(
+        Bot $bot,
+        ?string $closeReason,
+        ?BotPosition $position = null
+    ): bool {
+        if ($position?->sl_tp_config !== null) {
+            return false;
+        }
+
+        $slTpConfig = $bot->is_child_bot
+            ? $bot->parentBot
+            : $bot;
+
+        if (!$slTpConfig || !$slTpConfig->sl_tp_active) {
+            return false;
+        }
+
+        $configuredType = match ($closeReason) {
+            'stop_loss' => $slTpConfig->stop_loss_type,
+            'take_profit' => $slTpConfig->take_profit_type,
+            default => null,
+        };
+
+        if ($configuredType !== 'target_price') {
+            return false;
+        }
+
+        $slTpConfig->forceFill([
+            'sl_tp_active' => false,
+        ])->save();
+
+        return true;
+    }
+
+    public function hasEffectiveConfiguration(Bot $fallbackBot, BotPosition $position): bool
+    {
+        return $this->resolveEffectiveConfiguration($fallbackBot, $position) !== null;
+    }
+
+    public function resolveEffectiveConfiguration(Bot $fallbackBot, BotPosition $position): ?array
+    {
+        if ($position->sl_tp_config !== null) {
+            $positionConfig = is_array($position->sl_tp_config) ? $position->sl_tp_config : [];
+
+            return [
+                'source' => (string) ($positionConfig['source'] ?? 'scheduled_action'),
+                'stop_loss_type' => data_get($positionConfig, 'stop_loss.type'),
+                'stop_loss_value' => data_get($positionConfig, 'stop_loss.value'),
+                'take_profit_type' => data_get($positionConfig, 'take_profit.type'),
+                'take_profit_value' => data_get($positionConfig, 'take_profit.value'),
+            ];
+        }
+
+        if (!$fallbackBot->sl_tp_active) {
+            return null;
+        }
+
+        return [
+            'source' => 'bot',
+            'stop_loss_type' => $fallbackBot->stop_loss_type,
+            'stop_loss_value' => $fallbackBot->stop_loss_value,
+            'take_profit_type' => $fallbackBot->take_profit_type,
+            'take_profit_value' => $fallbackBot->take_profit_value,
+        ];
+    }
+
+    protected function orderExecutionService(): BotOrderExecutionService
+    {
+        return $this->executionService ?? app(BotOrderExecutionService::class);
+    }
+
+    public function placeSlTpOrders(Bot $slTpConfig, BotPosition $position, ?Bot $targetBot = null): void
+    {
+        $executeBot = $targetBot ?? $slTpConfig;
+
+        if (!$executeBot->exchangeApiKey) {
+            return;
+        }
+
+        $adapter = $this->adapterForBot($executeBot);
+
+        $effective = $this->resolveEffectiveConfiguration($slTpConfig, $position);
+        if (!$effective || !$adapter->supportsNativeProtectionOrders()) {
+            return;
+        }
+
+        try {
+            $protection = $this->nativeProtectionOrderParams($adapter, $executeBot, $slTpConfig, $position);
+            if (($protection['ok'] ?? false) !== true) {
+                Log::warning(
+                    'Failed to prepare native SL/TP for bot #' . $executeBot->id . ': '
+                    . (string) ($protection['message'] ?? 'Unknown native protection formatting error.')
+                );
+
+                return;
+            }
+
+            $nativeSync = $this->syncTrackedNativeProtection(
+                $adapter,
+                $executeBot,
+                $position,
+                false,
+                $protection
+            );
+
+            if ($nativeSync !== null) {
+                if (($nativeSync['ok'] ?? false) !== true) {
+                    Log::warning(
+                        'Failed to synchronize tracked native SL/TP for bot #' . $executeBot->id . ': '
+                        . (string) ($nativeSync['message'] ?? 'Unknown native protection error.')
+                    );
+                }
+
+                return;
+            }
+
+            if ($protection['stop_loss'] !== null) {
+                $adapter->placeStopLossOrder(
+                    $executeBot->exchangeApiKey,
+                    $protection['stop_loss']
+                );
+            }
+
+            if ($protection['take_profit'] !== null) {
+                $adapter->placeTakeProfitOrder(
+                    $executeBot->exchangeApiKey,
+                    $protection['take_profit']
+                );
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Failed to place SL/TP orders for bot #' . $executeBot->id . ': ' . $e->getMessage());
+        }
+    }
+
+    public function cancelSlTpOrders(Bot $bot, ?BotPosition $position = null): array
+    {
+        if (!$bot->exchangeApiKey) {
+            return [
+                'ok' => false,
+                'status' => 'failed',
+                'message' => 'Connected exchange API key is missing.',
+            ];
+        }
+
+        $adapter = $this->adapterForBot($bot);
+
+        if (!$adapter->supportsNativeProtectionOrders()) {
+            return [
+                'ok' => true,
+                'status' => 'application_only',
+                'message' => 'This exchange uses PineScriptLab-managed SL/TP protection.',
+            ];
+        }
+
+        try {
+            if (method_exists($adapter, 'cancelProtectionOrders')) {
+                $position ??= BotPosition::query()
+                    ->where('bot_id', $bot->id)
+                    ->whereNull('price_exit')
+                    ->whereNull('close_source')
+                    ->latest('id')
+                    ->first();
+
+                if (!$position) {
+                    return [
+                        'ok' => true,
+                        'status' => 'fulfilled',
+                        'message' => 'No tracked native SL/TP protection requires cancellation.',
+                    ];
+                }
+
+                $protection = $this->nativeProtectionState($position);
+                if ($protection === []) {
+                    // Untracked legacy exchange orders cannot be cancelled safely
+                    // without risking unrelated/manual orders on the same symbol.
+                    return [
+                        'ok' => true,
+                        'status' => 'fulfilled',
+                        'message' => 'No tracked native SL/TP protection requires cancellation.',
+                    ];
+                }
+
+                $response = $adapter->cancelProtectionOrders(
+                    $bot->exchangeApiKey,
+                    $protection
+                );
+
+                if (($response['ok'] ?? false) === true) {
+                    $this->persistNativeProtectionState($position, []);
+                } else {
+                    Log::warning(
+                        'Failed to cancel tracked native SL/TP orders for bot #' . $bot->id . ': '
+                        . (string) ($response['message'] ?? 'Unknown native protection cancellation error.')
+                    );
+                }
+
+                return $response;
+            }
+
+            // PHASE8_TRACKED_CANCEL_NO_SYMBOL_FALLBACK_V3
+            // A tracked native position must only be cancelled through
+            // PineScriptLab-owned protection identifiers. Never fall back
+            // to symbol-wide cancellation for tracked protection.
+            if ($position && $this->nativeProtectionState($position) !== []) {
+                return [
+                    'ok' => false,
+                    'status' => 'failed',
+                    'message' => 'Tracked native SL/TP protection cannot be cancelled safely because the exchange adapter does not provide targeted protection cancellation.',
+                ];
+            }
+            if (method_exists($adapter, 'cancelOpenOrders')) {
+                return $adapter->cancelOpenOrders($bot->exchangeApiKey, $bot->symbol);
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Failed to cancel SL/TP orders for bot #' . $bot->id . ': ' . $e->getMessage());
+
+            return [
+                'ok' => false,
+                'status' => 'failed',
+                'message' => $e->getMessage(),
+            ];
+        }
+
+        return [
+            'ok' => false,
+            'status' => 'failed',
+            'message' => 'The exchange does not provide a native SL/TP cancellation operation.',
+        ];
+    }
+
+    public function retryTrackedProtectionCleanup(Bot $bot): array
+    {
+        $position = BotPosition::query()
+            ->where('bot_id', $bot->id)
+            ->whereNotNull('native_protection')
+            ->latest('id')
+            ->first();
+
+        if ($position) {
+            return $this->cancelSlTpOrders($bot, $position);
+        }
+
+        return [
+            'ok' => true,
+            'status' => 'fulfilled',
+            'message' => 'No tracked native SL/TP protection requires cleanup.',
+        ];
+    }
+
+    public function reconcileAfterPositionScale(Bot $slTpConfig, BotPosition $position, ?Bot $targetBot = null): array
+    {
+        $executeBot = $targetBot ?? $slTpConfig;
+
+        if (!$executeBot->exchangeApiKey) {
+            return ['status' => 'degraded', 'message' => 'Connected exchange API key is missing.'];
+        }
+
+        $effective = $this->resolveEffectiveConfiguration($slTpConfig, $position);
+        if (!$effective) {
+            return ['status' => 'ok', 'message' => 'No SL/TP configuration requires reconciliation.'];
+        }
+
+        try {
+            $adapter = $this->adapterForBot($executeBot);
+
+            if (!$adapter->supportsNativeProtectionOrders()) {
+                return [
+                    'status' => 'application_only',
+                    'message' => 'Native SL/TP replacement is unavailable; PineScriptLab price evaluation remains active.',
+                ];
+            }
+
+            $protection = $this->nativeProtectionOrderParams($adapter, $executeBot, $slTpConfig, $position);
+            if (($protection['ok'] ?? false) !== true) {
+                return [
+                    'status' => 'degraded',
+                    'message' => (string) ($protection['message'] ?? 'Unable to prepare native SL/TP protection.'),
+                ];
+            }
+
+            $nativeSync = $this->syncTrackedNativeProtection(
+                $adapter,
+                $executeBot,
+                $position,
+                true,
+                $protection
+            );
+
+            if ($nativeSync !== null) {
+                if (($nativeSync['status'] ?? null) === 'not_supported') {
+                    return [
+                        'status' => 'application_only',
+                        'message' => 'Native SL/TP replacement is unavailable; PineScriptLab price evaluation remains active.',
+                    ];
+                }
+
+                if (($nativeSync['ok'] ?? false) !== true) {
+                    return [
+                        'status' => 'degraded',
+                        'message' => (string) ($nativeSync['message'] ?? 'Unable to synchronize native SL/TP protection.'),
+                    ];
+                }
+
+                return [
+                    'status' => 'ok',
+                    'message' => (string) ($nativeSync['message'] ?? 'Native SL/TP protection was synchronized for the scaled position size.'),
+                ];
+            }
+
+            $cancel = $adapter->cancelOpenOrders($executeBot->exchangeApiKey, $executeBot->symbol);
+
+            if (($cancel['status'] ?? null) === 'not_supported') {
+                return [
+                    'status' => 'application_only',
+                    'message' => 'Native SL/TP replacement is unavailable; PineScriptLab price evaluation remains active.',
+                ];
+            }
+
+            if (($cancel['ok'] ?? false) !== true) {
+                return ['status' => 'degraded', 'message' => (string) ($cancel['message'] ?? 'Unable to cancel previous native SL/TP orders.')];
+            }
+
+            $responses = [];
+            if ($protection['stop_loss'] !== null) {
+                $responses[] = $adapter->placeStopLossOrder(
+                    $executeBot->exchangeApiKey,
+                    $protection['stop_loss']
+                );
+            }
+
+            if ($protection['take_profit'] !== null) {
+                $responses[] = $adapter->placeTakeProfitOrder(
+                    $executeBot->exchangeApiKey,
+                    $protection['take_profit']
+                );
+            }
+
+            foreach ($responses as $response) {
+                if (($response['status'] ?? null) === 'not_supported') {
+                    return [
+                        'status' => 'application_only',
+                        'message' => 'Native SL/TP replacement is unavailable; PineScriptLab price evaluation remains active.',
+                    ];
+                }
+
+                if (($response['ok'] ?? false) !== true) {
+                    return ['status' => 'degraded', 'message' => (string) ($response['message'] ?? 'Unable to replace a native SL/TP order.')];
+                }
+            }
+
+            return ['status' => 'ok', 'message' => 'Native SL/TP orders were replaced for the scaled position size.'];
+        } catch (\Throwable $exception) {
+            Log::warning('Failed to reconcile SL/TP after Scale-In for bot #' . $executeBot->id . ': ' . $exception->getMessage());
+
+            return ['status' => 'degraded', 'message' => $exception->getMessage()];
+        }
+    }
+
+    protected function syncTrackedNativeProtection(
+        object $adapter,
+        Bot $executeBot,
+        BotPosition $position,
+        bool $forceReplace,
+        array $protection
+    ): ?array {
+        if (!method_exists($adapter, 'syncProtectionOrders')) {
+            return null;
+        }
+
+        $existing = $this->nativeProtectionState($position);
+
+        $result = $adapter->syncProtectionOrders($executeBot->exchangeApiKey, [
+            'symbol' => $executeBot->symbol,
+            'owner_key' => 'pslp-' . substr(
+                hash('sha256', (string) $executeBot->id . ':' . (string) $position->id),
+                0,
+                16
+            ),
+            'existing' => $existing,
+            'stop_loss' => $protection['stop_loss'],
+            'take_profit' => $protection['take_profit'],
+            'force_replace' => $forceReplace,
+        ]);
+
+        $state = data_get($result, 'data.protection');
+        if (is_array($state)) {
+            $this->persistNativeProtectionState($position, $state);
+            $this->recordNativeProtectionSynchronization(
+                $executeBot,
+                $position,
+                $existing,
+                $state,
+                $result
+            );
+        }
+
+        return $result;
+    }
+
+    protected function recordNativeProtectionSynchronization(
+        Bot $bot,
+        BotPosition $position,
+        array $before,
+        array $after,
+        array $result
+    ): void {
+        if (($result['ok'] ?? false) !== true
+            || ($after['status'] ?? null) !== 'ok'
+            || !$this->nativeProtectionStateChanged($before, $after)
+        ) {
+            return;
+        }
+
+        $httpStatuses = [];
+        foreach ((array) data_get($result, 'data.responses', []) as $response) {
+            if (!is_array($response)) {
+                continue;
+            }
+
+            $httpStatus = (int) ($response['http_status'] ?? 0);
+            if ($httpStatus > 0) {
+                $httpStatuses[] = $httpStatus;
+            }
+        }
+
+        $httpStatuses = array_values(array_unique($httpStatuses));
+        $httpSuffix = $httpStatuses !== []
+            ? ' Exchange response' . (count($httpStatuses) > 1 ? 's' : '')
+                . ': HTTP ' . implode('/', $httpStatuses) . '.'
+            : '';
+
+        $legs = [];
+        if (is_array($after['stop_loss'] ?? null)) {
+            $legs[] = 'Stop Loss';
+        }
+        if (is_array($after['take_profit'] ?? null)) {
+            $legs[] = 'Take Profit';
+        }
+
+        $label = $legs === []
+            ? 'SL/TP'
+            : implode(' + ', $legs);
+
+        BotHistory::create([
+            'bot_id' => $bot->id,
+            'bot_position_id' => $position->id,
+            'type' => 'status',
+            'name' => 'sl_tp_native_protection_synchronized',
+            'description' => 'Native ' . $label . ' protection synchronized successfully.' . $httpSuffix,
+            'pnl' => 0,
+        ]);
+    }
+
+    protected function nativeProtectionStateChanged(array $before, array $after): bool
+    {
+        return (string) ($before['provider'] ?? '') !== (string) ($after['provider'] ?? '')
+            || (string) ($before['fingerprint'] ?? '') !== (string) ($after['fingerprint'] ?? '')
+            || (int) ($before['generation'] ?? 0) !== (int) ($after['generation'] ?? 0)
+            || (string) ($before['status'] ?? '') !== (string) ($after['status'] ?? '');
+    }
+
+    protected function nativeProtectionOrderParams(
+        object $adapter,
+        Bot $executeBot,
+        Bot $slTpConfig,
+        BotPosition $position
+    ): array {
+        $effective = $this->resolveEffectiveConfiguration($slTpConfig, $position);
+        $stopLossPrice = (($effective['stop_loss_type'] ?? null)
+            && (float) ($effective['stop_loss_value'] ?? 0) > 0)
+            ? $this->calculateSlTriggerPrice($slTpConfig, $position)
+            : null;
+        $takeProfitPrice = (($effective['take_profit_type'] ?? null)
+            && (float) ($effective['take_profit_value'] ?? 0) > 0)
+            ? $this->calculateTpTriggerPrice($slTpConfig, $position)
+            : null;
+
+        if ($stopLossPrice === null && $takeProfitPrice === null) {
+            return ['ok' => true, 'stop_loss' => null, 'take_profit' => null];
+        }
+
+        $symbolInfo = $adapter->symbolInfo(
+            $executeBot->symbol,
+            $executeBot->exchangeApiKey->is_live ? 'live' : 'testnet'
+        );
+        $quantityFilter = $this->orderRules->quantityFilter($symbolInfo);
+        $priceFilter = $this->orderRules->priceFilter($symbolInfo);
+
+        if ((float) ($quantityFilter['stepSize'] ?? 0) <= 0
+            || (float) ($priceFilter['tickSize'] ?? 0) <= 0
+        ) {
+            return [
+                'ok' => false,
+                'message' => 'Unable to load exchange quantity and price rules before replacing native SL/TP protection.',
+            ];
+        }
+
+        $quantity = $this->orderRules->formatQuantity((float) $position->contracts, $symbolInfo);
+        $stopLossPrice = $stopLossPrice !== null
+            ? $this->orderRules->formatPrice($stopLossPrice, $symbolInfo)
+            : null;
+        $takeProfitPrice = $takeProfitPrice !== null
+            ? $this->orderRules->formatPrice($takeProfitPrice, $symbolInfo)
+            : null;
+
+        if ((float) $quantity <= 0
+            || ($stopLossPrice !== null && (float) $stopLossPrice <= 0)
+            || ($takeProfitPrice !== null && (float) $takeProfitPrice <= 0)
+        ) {
+            return [
+                'ok' => false,
+                'message' => 'Native SL/TP quantity or trigger price is below the exchange symbol minimum after precision formatting.',
+            ];
+        }
+
+        $side = $position->side === 'buy' ? 'SELL' : 'BUY';
+        $order = fn (string $stopPrice): array => [
+            'symbol' => $executeBot->symbol,
+            'side' => $side,
+            'quantity' => $quantity,
+            'stopPrice' => $stopPrice,
+        ];
+
+        return [
+            'ok' => true,
+            'stop_loss' => $stopLossPrice !== null ? $order($stopLossPrice) : null,
+            'take_profit' => $takeProfitPrice !== null ? $order($takeProfitPrice) : null,
+        ];
+    }
+
+    protected function nativeProtectionState(BotPosition $position): array
+    {
+        $raw = $position->getAttribute('native_protection');
+
+        if (is_array($raw)) {
+            return $raw;
+        }
+
+        if (!is_string($raw) || trim($raw) === '') {
+            return [];
+        }
+
+        $decoded = json_decode($raw, true);
+
+        return is_array($decoded) ? $decoded : [];
+    }
+
+    protected function persistNativeProtectionState(BotPosition $position, array $state): void
+    {
+        $position->setAttribute(
+            'native_protection',
+            $state === [] ? null : json_encode($state, JSON_UNESCAPED_SLASHES)
+        );
+        $position->save();
+    }
+
+    public function calculateSlTriggerPrice(Bot $bot, BotPosition $position): ?float
+    {
+        $entryPrice = (float) $position->price_entry;
+        if ($entryPrice <= 0) {
+            return null;
+        }
+
+        $effective = $this->resolveEffectiveConfiguration($bot, $position);
+        $slValue = (float) ($effective['stop_loss_value'] ?? 0);
+        if ($slValue <= 0) {
+            return null;
+        }
+
+        $contracts = (float) $position->contracts;
+        $isLong = $this->isLongPosition($position);
+
+        $triggerPrice = match ($effective['stop_loss_type'] ?? null) {
+            'percentage' => $isLong
+                ? round($entryPrice * (1 - $slValue / 100), 8)
+                : round($entryPrice * (1 + $slValue / 100), 8),
+
+            'fixed_usdt' => $contracts > 0
+                ? (
+                    $isLong
+                        ? round($entryPrice - ($slValue / $contracts), 8)
+                        : round($entryPrice + ($slValue / $contracts), 8)
+                )
+                : null,
+
+            'target_price' => $this->isTargetPriceDirectionallyValid(
+                $slValue,
+                $entryPrice,
+                $isLong,
+                true
+            )
+                ? round($slValue, 8)
+                : null,
+
+            default => null,
+        };
+
+        return $triggerPrice !== null && $triggerPrice > 0
+            ? $triggerPrice
+            : null;
+    }
+
+    public function calculateTpTriggerPrice(Bot $bot, BotPosition $position): ?float
+    {
+        $entryPrice = (float) $position->price_entry;
+        if ($entryPrice <= 0) {
+            return null;
+        }
+
+        $effective = $this->resolveEffectiveConfiguration($bot, $position);
+        $tpValue = (float) ($effective['take_profit_value'] ?? 0);
+        if ($tpValue <= 0) {
+            return null;
+        }
+
+        $contracts = (float) $position->contracts;
+        $isLong = $this->isLongPosition($position);
+
+        $triggerPrice = match ($effective['take_profit_type'] ?? null) {
+            'percentage' => $isLong
+                ? round($entryPrice * (1 + $tpValue / 100), 8)
+                : round($entryPrice * (1 - $tpValue / 100), 8),
+
+            'fixed_usdt' => $contracts > 0
+                ? (
+                    $isLong
+                        ? round($entryPrice + ($tpValue / $contracts), 8)
+                        : round($entryPrice - ($tpValue / $contracts), 8)
+                )
+                : null,
+
+            'target_price' => $this->isTargetPriceDirectionallyValid(
+                $tpValue,
+                $entryPrice,
+                $isLong,
+                false
+            )
+                ? round($tpValue, 8)
+                : null,
+
+            default => null,
+        };
+
+        return $triggerPrice !== null && $triggerPrice > 0
+            ? $triggerPrice
+            : null;
+    }
+
+    protected function adapterForBot(Bot $bot)
+    {
+        if ($bot->symbolRecord?->exchange) {
+            return $this->exchangeManager->driverForExchangeName($bot->symbolRecord->exchange->name);
+        }
+
+        return $this->exchangeManager->forAccount($bot->exchangeApiKey);
+    }
+}

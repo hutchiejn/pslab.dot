@@ -1,0 +1,55 @@
+Trade pairs: 66
+Trade rows: 132
+First row: Array
+(
+    [row] => 2
+    [date] => DateTime Object
+        (
+            [date] => 2019-12-30 00:00:00.000000
+            [timezone_type] => 3
+            [timezone] => UTC
+        )
+
+    [trade_number] => 1
+    [type] => Exit short
+    [is_exit] => 1
+    [profit_loss_percent] => 15.22
+    [profit_usdt] => 
+    [signal] => Short
+    [is_closed] => 1
+)
+
+Second row: Array
+(
+    [row] => 3
+    [date] => DateTime Object
+        (
+            [date] => 2019-11-12 00:00:00.000000
+            [timezone_type] => 3
+            [timezone] => UTC
+        )
+
+    [trade_number] => 1
+    [type] => Entry short
+    [is_exit] => 
+)
+
+First pair: Array
+(
+    [entry_date] => DateTime Object
+        (
+            [date] => 2019-11-12 00:00:00.000000
+            [timezone_type] => 3
+            [timezone] => UTC
+        )
+
+    [exit_date] => DateTime Object
+        (
+            [date] => 2019-12-30 00:00:00.000000
+            [timezone_type] => 3
+            [timezone] => UTC
+        )
+
+    [duration_days] => 48
+)
+

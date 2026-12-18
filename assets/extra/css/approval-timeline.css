@@ -1,0 +1,287 @@
+/* ============================================
+   APPROVAL TIMELINE STYLES
+   Enhanced typography and visual timeline design
+   ============================================ */
+
+/* Approval timeline controls */
+.approval-timeline-controls {
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+}
+
+.approval-timeline-select-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.approval-timeline-select-wrap::after {
+    content: "";
+    position: absolute;
+    right: 0.8rem;
+    width: 14px;
+    height: 14px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M6 8l4 4 4-4' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: 14px 14px;
+    pointer-events: none;
+}
+
+.approval-timeline-select {
+    flex: 0 0 auto;
+    width: 240px;
+    max-width: 320px;
+    background: linear-gradient(180deg, rgba(23, 15, 42, 0.98) 0%, rgba(17, 11, 31, 0.98) 100%) !important;
+    color: #ffffff;
+    border: 1px solid rgba(139, 92, 246, 0.6);
+    border-radius: 0.65rem;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+    padding-right: 2.4rem;
+    background-image: none !important;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.approval-timeline-select:focus {
+    border-color: rgba(139, 92, 246, 0.9);
+    box-shadow: 0 0 0 0.2rem rgba(139, 92, 246, 0.25);
+    background: linear-gradient(180deg, rgba(27, 18, 47, 0.98) 0%, rgba(20, 13, 36, 0.98) 100%);
+    color: #ffffff;
+}
+
+.approval-timeline-select option {
+    background: #171129;
+    color: #ffffff;
+}
+
+/* ============================================
+   TYPOGRAPHY HIERARCHY - PRIMARY TEXT
+   ============================================ */
+
+.approval-timeline .timeline-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #ffffff;
+    letter-spacing: 0.3px;
+}
+
+.approval-timeline .timeline-step-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #ffffff;
+    letter-spacing: 0.2px;
+    line-height: 1.4;
+}
+
+.approval-timeline .timeline-next-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.approval-timeline .fw-semibold.mb-1 {
+    color: #ffffff;
+}
+
+.approval-timeline .fw-semibold {
+    color: #ffffff;
+}
+
+/* ============================================
+   TYPOGRAPHY HIERARCHY - SECONDARY TEXT
+   ============================================ */
+
+.approval-timeline .timeline-subtitle {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.55) !important;
+    font-weight: 400;
+}
+
+.approval-timeline .timeline-step-label {
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.5) !important;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 500;
+}
+
+.approval-timeline .timeline-step-desc {
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.6) !important;
+    line-height: 1.5;
+}
+
+.approval-timeline .timeline-step-time {
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.45) !important;
+    font-style: italic;
+}
+
+.approval-timeline .timeline-next-desc {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.6) !important;
+}
+
+/* ============================================
+   TIMELINE VISUAL STRUCTURE
+   ============================================ */
+
+.approval-timeline-steps {
+    position: relative;
+    padding-top: 1.5rem;
+}
+
+/* Horizontal connecting line for desktop */
+@media (min-width: 768px) {
+    .approval-timeline-steps::before {
+        content: "";
+        position: absolute;
+        top: 2.5rem;
+        left: 8%;
+        right: 8%;
+        height: 3px;
+        background: linear-gradient(
+            to right,
+            rgba(139, 92, 246, 0.3) 0%,
+            rgba(139, 92, 246, 0.6) 50%,
+            rgba(139, 92, 246, 0.3) 100%
+        );
+        border-radius: 2px;
+        z-index: 0;
+        display: block;
+    }
+}
+
+.approval-timeline-step {
+    position: relative;
+    z-index: 1;
+}
+
+.approval-timeline-step-card {
+    position: relative;
+    padding-top: 1.25rem;
+    background: linear-gradient(180deg, rgba(27, 19, 47, 0.98) 0%, rgba(20, 13, 36, 0.98) 100%) !important;
+    border-left: 3px solid rgba(139, 92, 246, 0.4);
+    transition: all 0.3s ease;
+}
+
+.approval-timeline-step-card:hover {
+    background: linear-gradient(180deg, rgba(31, 22, 54, 0.98) 0%, rgba(23, 15, 42, 0.98) 100%) !important;
+    border-left-color: rgba(139, 92, 246, 0.8);
+    transform: translateY(-2px);
+}
+
+/* ============================================
+   TIMELINE NODE INDICATORS
+   ============================================ */
+
+/* Timeline node circles */
+@media (min-width: 768px) {
+    .approval-timeline-step-card::before {
+        content: "";
+        position: absolute;
+        top: -1.5rem;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 16px;
+        height: 16px;
+        background: rgba(139, 92, 246, 0.3);
+        border: 3px solid rgba(139, 92, 246, 0.6);
+        border-radius: 50%;
+        z-index: 2;
+        box-shadow: 0 0 0 4px #171129;
+        display: block;
+    }
+
+    /* Active/Complete step indicator */
+    .approval-timeline-step:first-child .approval-timeline-step-card::before {
+        background: rgba(139, 92, 246, 0.8);
+        border-color: rgba(139, 92, 246, 1);
+        box-shadow: 0 0 0 4px #0f072a, 0 0 12px rgba(139, 92, 246, 0.5);
+    }
+
+    /* Arrow indicator for flow direction */
+    .approval-timeline-step-card::after {
+        content: "→";
+        position: absolute;
+        top: -1.8rem;
+        right: -1.5rem;
+        font-size: 1.2rem;
+        color: rgba(139, 92, 246, 0.4);
+        font-weight: bold;
+        z-index: 1;
+    }
+
+    .approval-timeline-step:last-child .approval-timeline-step-card::after {
+        display: none;
+    }
+}
+
+/* Mobile timeline - vertical line on left */
+@media (max-width: 767px) {
+    .approval-timeline-step-card {
+        padding-left: 1.5rem;
+        margin-left: 0.5rem;
+    }
+}
+
+html[data-theme="light"] .approval-timeline-select {
+    background: #ffffff !important;
+    border-color: var(--color-border, #e2e8f0);
+    color: var(--color-text, #0f172a);
+    box-shadow: var(--shadow-sm, 0 1px 2px rgba(15, 23, 42, 0.06));
+}
+
+html[data-theme="light"] .approval-timeline-select:focus {
+    background: #ffffff !important;
+    border-color: var(--color-primary, #7c3aed);
+    color: var(--color-text, #0f172a);
+    box-shadow: 0 0 0 0.2rem rgba(124, 58, 237, 0.15);
+}
+
+html[data-theme="light"] .approval-timeline-select option {
+    background: #ffffff;
+    color: var(--color-text, #0f172a);
+}
+
+html[data-theme="light"] .approval-timeline-select-wrap::after {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M6 8l4 4 4-4' stroke='%230f172a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+html[data-theme="light"] .approval-timeline .timeline-title,
+html[data-theme="light"] .approval-timeline .timeline-step-title,
+html[data-theme="light"] .approval-timeline .timeline-next-title,
+html[data-theme="light"] .approval-timeline .fw-semibold.mb-1,
+html[data-theme="light"] .approval-timeline .fw-semibold {
+    color: var(--color-text, #0f172a);
+}
+
+html[data-theme="light"] .approval-timeline .timeline-subtitle,
+html[data-theme="light"] .approval-timeline .timeline-step-label,
+html[data-theme="light"] .approval-timeline .timeline-step-desc,
+html[data-theme="light"] .approval-timeline .timeline-step-time,
+html[data-theme="light"] .approval-timeline .timeline-next-desc {
+    color: var(--color-text-muted, #64748b) !important;
+}
+
+html[data-theme="light"] .approval-timeline-step-card,
+html[data-theme="light"] .approval-timeline-step-card:hover {
+    background: #ffffff !important;
+    border: 1px solid var(--color-border, #e2e8f0);
+    border-left: 3px solid rgba(124, 58, 237, 0.35);
+    box-shadow: var(--shadow-md, 0 8px 24px rgba(15, 23, 42, 0.08));
+}
+
+@media (min-width: 768px) {
+    html[data-theme="light"] .approval-timeline-step-card::before {
+        box-shadow: 0 0 0 4px #ffffff;
+    }
+
+    html[data-theme="light"] .approval-timeline-step:first-child .approval-timeline-step-card::before {
+        box-shadow: 0 0 0 4px #ffffff, 0 0 12px rgba(124, 58, 237, 0.35);
+    }
+}

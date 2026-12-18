@@ -1,0 +1,58 @@
+{
+  "environment": "Linux / Python 3.13.5",
+  "scope": "Disposable subset of actual working archive plus synthetic protected files; no PHP or Windows execution",
+  "checks": [
+    {
+      "check": "Read-only plan reports two unknown local Composer files as conflicts",
+      "status": "PASS"
+    },
+    {
+      "check": "Plan changes no project bytes",
+      "status": "PASS"
+    },
+    {
+      "check": "Maintenance confirmation required",
+      "status": "PASS"
+    },
+    {
+      "check": "Unapproved conflicts block before backup/source writes",
+      "status": "PASS"
+    },
+    {
+      "check": "Stale approval rejected",
+      "status": "PASS"
+    },
+    {
+      "check": "Approved patch applied successfully",
+      "status": "PASS"
+    },
+    {
+      "check": "All 95 required file hashes verified",
+      "status": "PASS"
+    },
+    {
+      "check": "Protected local data and optional existing configuration unchanged",
+      "status": "PASS"
+    },
+    {
+      "check": "Verified external recovery journal produced",
+      "status": "PASS"
+    },
+    {
+      "check": "Repeated apply is idempotent",
+      "status": "PASS"
+    },
+    {
+      "check": "Rollback refuses later local edits without modifying files",
+      "status": "PASS"
+    },
+    {
+      "check": "Rollback restores every original file byte and removes patch-only files",
+      "status": "PASS"
+    },
+    {
+      "check": "Linked destination rejected",
+      "status": "PASS"
+    }
+  ]
+}

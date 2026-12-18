@@ -1,0 +1,69 @@
+{
+  "run_id": "8495f02e6734486db8bd9cab3752ce3c",
+  "profile": "CP3B.5",
+  "exit_code": 0,
+  "php": "8.3.30",
+  "framework": "10.50.5",
+  "archive_sha256": "a68ee3119c0fd452d5f74341d6ba968af6bcd73cfda4cd08c1ccd55811017a83",
+  "lock_sha256": "db55512c30902c70717ba003ba56d52396d5607c3e6a79407960f43d95aff3ef",
+  "network": {
+    "active_adapters": 0,
+    "default_routes": 0,
+    "non_loopback_addresses": 0,
+    "loopback": true,
+    "child_exit": 0
+  },
+  "sentinels_passed": 46,
+  "application_checks": [
+    "Archive integrity",
+    "Source, runtime and dependency file fingerprints",
+    "Ordinary config and data paths absent",
+    "Staging share is read-only",
+    "Actual Laravel and PHPUnit use synthetic settings",
+    "Project PHPUnit rejects invalid runner",
+    "Actual Laravel harness refuses unauthorised setup without XML",
+    "Browser, direct cURL and independent Guzzle within guest boundary",
+    "CP3B.2 rejects inherited DB host before the application",
+    "CP3B.2 rejects unsafe resolved database configuration before providers",
+    "CP3B.5 deterministic external transport fixtures and rejection",
+    "Stage A TradingView workbook import",
+    "Stage A synthetic TradingView request and dispatch",
+    "Stage A synthetic Stripe checkout and plan changes"
+  ],
+  "tests": [
+    {
+      "check": "Actual Laravel and PHPUnit use synthetic settings",
+      "tests": 1,
+      "assertions": 21
+    },
+    {
+      "check": "CP3B.2 rejects unsafe resolved database configuration before providers",
+      "tests": 8,
+      "assertions": 16
+    },
+    {
+      "check": "CP3B.5 deterministic external transport fixtures and rejection",
+      "tests": 3,
+      "assertions": 24
+    },
+    {
+      "check": "Stage A TradingView workbook import",
+      "tests": 8,
+      "assertions": 65
+    },
+    {
+      "check": "Stage A synthetic TradingView request and dispatch",
+      "tests": 1,
+      "assertions": 12
+    },
+    {
+      "check": "Stage A synthetic Stripe checkout and plan changes",
+      "tests": 2,
+      "assertions": 7
+    }
+  ],
+  "earlier_attempts": [
+    "The framework booted but the original fixture expected 10.50.3.",
+    "The first fixed feature run hit the installer redirect; retry used VR_COMPLETE=true only for selected guest processes."
+  ]
+}

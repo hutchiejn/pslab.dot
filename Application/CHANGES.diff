@@ -1,0 +1,2627 @@
+--- a/app/Services/Exchanges/Bybit/Adapters/BybitFuturesAdapter.php
++++ b/app/Services/Exchanges/Bybit/Adapters/BybitFuturesAdapter.php
+@@ -438,10 +438,10 @@
+         $window = $this->closedPnlTimeWindow($closedPnl, $order, $trades);
+         $fundingBreakdown = $this->fundingBreakdownForClosedOrder($account, $symbol, $window);
+         $fundingFeeTotal = $fundingBreakdown['funding_fee_total'];
+-        $fundingComponent = $fundingFeeTotal ?? 0.0;
+-        $netPnl = $closedPnlValue !== null
+-            ? round($closedPnlValue + $fundingComponent, 8)
+-            : null;
++        // Bybit's closedPnl already includes trading fees and funding for the
++        // closed position. Keep independent fee/funding rows as audit metadata,
++        // not extra charges added to or subtracted from authoritative net P&L.
++        $netPnl = $closedPnlValue !== null ? round($closedPnlValue, 8) : null;
+ 
+         return [
+             'ok' => true,
+@@ -457,6 +457,7 @@
+                 'executed_qty' => $executedQty > 0 ? $executedQty : (float) ($closedPnl['closedSize'] ?? $order['executedQty'] ?? 0),
+                 'quote_qty' => $quoteQty > 0 ? $quoteQty : (float) ($order['cummulativeQuoteQty'] ?? 0),
+                 'net_pnl' => $netPnl,
++                'net_pnl_source' => 'exchange_closed_pnl',
+                 'closing_pnl' => $closedPnlValue,
+                 'fee_total' => $resolvedFeeTotal !== null ? round(abs($resolvedFeeTotal), 8) : null,
+                 'fee_asset' => $feeAsset,
+@@ -725,7 +726,7 @@
+         string $secret,
+         string $payload,
+         ?int $timestamp = null,
+-        int $recvWindow = 30000
++        int $recvWindow = 5000
+     ): array {
+         $timestamp = $timestamp ?? (int) floor(microtime(true) * 1000);
+         $signaturePayload = (string) $timestamp . $apiKey . (string) $recvWindow . $payload;
+--- a/app/Services/TradingBots/BotPositionCloseSyncService.php
++++ b/app/Services/TradingBots/BotPositionCloseSyncService.php
+@@ -801,7 +801,10 @@
+ 
+         $currentNetPnl = $this->toNullableFloat($data['net_pnl'] ?? null);
+ 
+-        if ($currentNetPnl !== null) {
++        // An exchange-authoritative closed P&L already contains its fees and
++        // funding. Window filtering is still useful for audit metadata but
++        // must not change the exchange-provided realized profit figure.
++        if ($currentNetPnl !== null && ($data['net_pnl_source'] ?? null) !== 'exchange_closed_pnl') {
+             $data['net_pnl'] = round(
+                 $currentNetPnl
+                 - $previousFundingTotal
+--- a/app/Services/TradingBots/MarketplaceAvailabilityService.php
++++ b/app/Services/TradingBots/MarketplaceAvailabilityService.php
+@@ -1,82 +1,84 @@
+-<?php
+-
+-namespace App\Services\TradingBots;
+-
+-use App\Models\Bot;
+-use App\Models\User;
+-use Illuminate\Database\Eloquent\Builder;
+-use Illuminate\Http\Request;
+-
+-class MarketplaceAvailabilityService
+-{
+-    private const REQUEST_AVAILABLE_ATTRIBUTE = 'marketplace.available';
+-
+-    private const REQUEST_ACTIVE_PLAN_ID_ATTRIBUTE = 'marketplace.active_plan_id';
+-
+-    private const REQUEST_ACTIVE_PLAN_RESOLVED_ATTRIBUTE = 'marketplace.active_plan_resolved';
+-
+-    public function __construct(private BotPlanAccessService $planAccess)
+-    {
+-    }
+-
+-    public function isEnabledByAdmin(): bool
+-    {
+-        $actions = settings('actions');
+-
+-        if (!$actions || !is_object($actions)) {
+-            return false;
+-        }
+-
+-        return (bool) ($actions->marketplace_status ?? true);
+-    }
+-
+-    public function eligibleBotsForRequest(Request $request): Builder
+-    {
+-        return Bot::marketplaceEligibleForPlan($this->activePlanIdForRequest($request));
+-    }
+-
+-    public function hasEligiblePublicBotsForRequest(Request $request): bool
+-    {
+-        return $this->eligibleBotsForRequest($request)->exists();
+-    }
+-
++<?php
++
++namespace App\Services\TradingBots;
++
++use App\Models\Bot;
++use App\Models\User;
++use Illuminate\Database\Eloquent\Builder;
++use Illuminate\Http\Request;
++
++class MarketplaceAvailabilityService
++{
++    private const REQUEST_AVAILABLE_ATTRIBUTE = 'marketplace.available';
++
++    private const REQUEST_ACTIVE_PLAN_ID_ATTRIBUTE = 'marketplace.active_plan_id';
++
++    private const REQUEST_ACTIVE_PLAN_RESOLVED_ATTRIBUTE = 'marketplace.active_plan_resolved';
++
++    public function __construct(private BotPlanAccessService $planAccess)
++    {
++    }
++
++    public function isEnabledByAdmin(): bool
++    {
++        $actions = settings('actions');
++
++        if (!$actions || !is_object($actions)) {
++            return false;
++        }
++
++        return (bool) ($actions->marketplace_status ?? true);
++    }
++
++    public function eligibleBotsForRequest(Request $request): Builder
++    {
++        return Bot::marketplaceEligibleForPlan($this->activePlanIdForRequest($request));
++    }
++
++    public function hasEligiblePublicBotsForRequest(Request $request): bool
++    {
++        return $this->eligibleBotsForRequest($request)->exists();
++    }
++
+     public function isAvailableForRequest(Request $request): bool
+-    {
+-        if ($request->attributes->has(self::REQUEST_AVAILABLE_ATTRIBUTE)) {
+-            return (bool) $request->attributes->get(self::REQUEST_AVAILABLE_ATTRIBUTE);
+-        }
+-
+-        $available = $this->isEnabledByAdmin()
+-            && $this->hasEligiblePublicBotsForRequest($request);
+-
+-        $request->attributes->set(self::REQUEST_AVAILABLE_ATTRIBUTE, $available);
+-
+-        return $available;
+-    }
+-
+-    public function activePlanIdForRequest(Request $request): ?int
+-    {
+-        if ($request->attributes->getBoolean(self::REQUEST_ACTIVE_PLAN_RESOLVED_ATTRIBUTE)) {
+-            $planId = (int) $request->attributes->get(self::REQUEST_ACTIVE_PLAN_ID_ATTRIBUTE, 0);
+-
+-            return $planId > 0 ? $planId : null;
+-        }
+-
+-        $planId = $this->activePlanIdFor($request->user());
+-        $request->attributes->set(self::REQUEST_ACTIVE_PLAN_ID_ATTRIBUTE, $planId);
+-        $request->attributes->set(self::REQUEST_ACTIVE_PLAN_RESOLVED_ATTRIBUTE, true);
+-
+-        return $planId;
+-    }
+-
+-    private function activePlanIdFor(?User $user): ?int
+-    {
+-        if (!$user) {
+-            return null;
+-        }
+-
+-        $planId = (int) ($this->planAccess->activePlanForUser($user, false)?->id ?? 0);
+-
+-        return $planId > 0 ? $planId : null;
+-    }
+-}
++    {
++        if ($request->attributes->has(self::REQUEST_AVAILABLE_ATTRIBUTE)) {
++            return (bool) $request->attributes->get(self::REQUEST_AVAILABLE_ATTRIBUTE);
++        }
++
++        // Global availability is an admin setting, not a function of whether this
++        // visitor has any eligible bots. Bot visibility is enforced separately by
++        // eligibleBotsForRequest() on listing and detail routes.
++        $available = $this->isEnabledByAdmin();
++
++        $request->attributes->set(self::REQUEST_AVAILABLE_ATTRIBUTE, $available);
++
++        return $available;
++    }
++
++    public function activePlanIdForRequest(Request $request): ?int
++    {
++        if ($request->attributes->getBoolean(self::REQUEST_ACTIVE_PLAN_RESOLVED_ATTRIBUTE)) {
++            $planId = (int) $request->attributes->get(self::REQUEST_ACTIVE_PLAN_ID_ATTRIBUTE, 0);
++
++            return $planId > 0 ? $planId : null;
++        }
++
++        $planId = $this->activePlanIdFor($request->user());
++        $request->attributes->set(self::REQUEST_ACTIVE_PLAN_ID_ATTRIBUTE, $planId);
++        $request->attributes->set(self::REQUEST_ACTIVE_PLAN_RESOLVED_ATTRIBUTE, true);
++
++        return $planId;
++    }
++
++    private function activePlanIdFor(?User $user): ?int
++    {
++        if (!$user) {
++            return null;
++        }
++
++        $planId = (int) ($this->planAccess->activePlanForUser($user, false)?->id ?? 0);
++
++        return $planId > 0 ? $planId : null;
++    }
++}
+--- a/resources/views/admin/bots/index.blade.php
++++ b/resources/views/admin/bots/index.blade.php
+@@ -1,460 +1,466 @@
+-@extends('admin.layouts.application')
+-
+-@section('title', admin_lang('Trading Bots'))
+-
+-@section('content')
+-    @php
+-        $activeFilters = $activeFilters ?? [];
+-        $filterStatus = (string) ($activeFilters['status'] ?? 'all');
+-        $filterMode = (string) ($activeFilters['mode'] ?? 'all');
+-        $filterPosition = (string) ($activeFilters['position'] ?? 'all');
+-        $filterOrder = (string) ($activeFilters['order'] ?? 'newest');
+-        $filterSymbol = (string) ($activeFilters['symbol'] ?? '');
+-        $filterSearch = (string) ($activeFilters['search'] ?? '');
+-
+-        $summaryPnl = (float) ($summary['overall_pnl'] ?? 0);
+-        $summaryPnlClass = $summaryPnl > 0 ? 'text-success' : ($summaryPnl < 0 ? 'text-danger' : 'text-muted');
+-        $summaryUnrealized = (float) ($summary['unrealized_profit'] ?? 0);
+-        $summaryUnrealizedClass = $summaryUnrealized > 0 ? 'text-success' : ($summaryUnrealized < 0 ? 'text-danger' : 'text-muted');
+-    @endphp
+-
+-    <div class="card custom-card mb-3">
+-        <div class="card-body">
+-            @if (!empty($selectedUser))
+-                <div class="alert alert-info mb-3">
+-                    <strong>{{ admin_lang('User Filter') }}:</strong>
+-                    {{ $selectedUser->name }} ({{ $selectedUser->email }})
+-                    <a href="{{ route('admin.trading-bots.bots') }}" class="btn btn-sm btn-outline-primary ms-2">{{ admin_lang('View All Bots') }}</a>
+-                </div>
+-            @endif
+-
+-            <form method="GET" action="{{ route('admin.trading-bots.bots') }}" class="admin-bot-filters">
+-                @if (!empty($selectedUser))
+-                    <input type="hidden" name="user" value="{{ $selectedUser->id }}">
+-                @endif
+-                <div class="admin-bot-filter-item admin-bot-filter-item-search">
+-                    <label class="form-label">{{ admin_lang('Search') }}</label>
+-                    <input
+-                        type="text"
+-                        name="search"
+-                        class="form-control"
+-                        value="{{ $filterSearch }}"
+-                        placeholder="{{ admin_lang('Bot name or owner') }}">
+-                </div>
+-                <div class="admin-bot-filter-item">
+-                    <label class="form-label">{{ admin_lang('Symbol') }}</label>
+-                    <input
+-                        type="text"
+-                        name="symbol"
+-                        class="form-control"
+-                        value="{{ $filterSymbol }}"
+-                        placeholder="BTCUSDT">
+-                </div>
+-                <div class="admin-bot-filter-item">
+-                    <label class="form-label">{{ admin_lang('Status') }}</label>
+-                    <select name="status" class="form-select">
+-                        @foreach ($statusOptions as $value => $label)
+-                            <option value="{{ $value }}" {{ $filterStatus === (string) $value ? 'selected' : '' }}>{{ $label }}</option>
+-                        @endforeach
+-                    </select>
+-                </div>
+-                <div class="admin-bot-filter-item">
+-                    <label class="form-label">{{ admin_lang('Mode') }}</label>
+-                    <select name="mode" class="form-select">
+-                        @foreach ($modeOptions as $value => $label)
+-                            <option value="{{ $value }}" {{ $filterMode === (string) $value ? 'selected' : '' }}>{{ $label }}</option>
+-                        @endforeach
+-                    </select>
+-                </div>
+-                <div class="admin-bot-filter-item">
+-                    <label class="form-label">{{ admin_lang('Position') }}</label>
+-                    <select name="position" class="form-select">
+-                        @foreach ($positionOptions as $value => $label)
+-                            <option value="{{ $value }}" {{ $filterPosition === (string) $value ? 'selected' : '' }}>{{ $label }}</option>
+-                        @endforeach
+-                    </select>
+-                </div>
+-                <div class="admin-bot-filter-item admin-bot-filter-item-sort">
+-                    <label class="form-label">{{ admin_lang('Sort') }}</label>
+-                    <select name="order" class="form-select">
+-                        @foreach ($orderOptions as $value => $label)
+-                            <option value="{{ $value }}" {{ $filterOrder === (string) $value ? 'selected' : '' }}>{{ $label }}</option>
+-                        @endforeach
+-                    </select>
+-                </div>
+-                <div class="admin-bot-filter-actions d-flex gap-2">
+-                    <button class="btn btn-primary">{{ admin_lang('Apply') }}</button>
+-                    <a href="{{ route('admin.trading-bots.bots', !empty($selectedUser) ? ['user' => $selectedUser->id] : []) }}" class="btn btn-secondary">{{ admin_lang('Reset') }}</a>
+-                </div>
+-            </form>
+-        </div>
+-    </div>
+-
+-    @if ($showOpenPositionMetrics)
+-        <div class="row g-3 mb-3">
+-            <div class="col-md-3">
+-                <div class="card custom-card h-100">
+-                    <div class="card-body">
+-                        <div class="text-muted small">{{ admin_lang('Overall PnL') }}</div>
+-                        <div class="fw-semibold {{ $summaryPnlClass }}">
+-                            {{ $summaryPnl > 0 ? '+' : '' }}{{ number_format($summaryPnl, 2) }} USDT
+-                        </div>
+-                    </div>
+-                </div>
+-            </div>
+-            <div class="col-md-2">
+-                <div class="card custom-card h-100">
+-                    <div class="card-body">
+-                        <div class="text-muted small">{{ admin_lang('Wins') }}</div>
+-                        <div class="fw-semibold text-success">{{ (int) ($summary['total_wins'] ?? 0) }}</div>
+-                    </div>
+-                </div>
+-            </div>
+-            <div class="col-md-2">
+-                <div class="card custom-card h-100">
+-                    <div class="card-body">
+-                        <div class="text-muted small">{{ admin_lang('Losses') }}</div>
+-                        <div class="fw-semibold text-danger">{{ (int) ($summary['total_losses'] ?? 0) }}</div>
+-                    </div>
+-                </div>
+-            </div>
+-            <div class="col-md-2">
+-                <div class="card custom-card h-100">
+-                    <div class="card-body">
+-                        <div class="text-muted small">{{ admin_lang('Trades') }}</div>
+-                        <div class="fw-semibold">{{ (int) ($summary['total_trades'] ?? 0) }}</div>
+-                    </div>
+-                </div>
+-            </div>
+-            <div class="col-md-3">
+-                <div class="card custom-card h-100">
+-                    <div class="card-body">
+-                        <div class="text-muted small">{{ admin_lang('Unrealized Profit') }}</div>
+-                        <div class="fw-semibold {{ $summaryUnrealizedClass }}">
+-                            {{ $summaryUnrealized > 0 ? '+' : '' }}{{ number_format($summaryUnrealized, 2) }} USDT
+-                        </div>
+-                    </div>
+-                </div>
+-            </div>
+-            <div class="col-md-6">
+-                <div class="card custom-card h-100">
+-                    <div class="card-body">
+-                        <div class="text-muted small">{{ admin_lang('Total Margin') }}</div>
+-                        <div class="fw-semibold">{{ number_format((float) ($summary['total_margin'] ?? 0), 2) }} USDT</div>
+-                    </div>
+-                </div>
+-            </div>
+-            <div class="col-md-6">
+-                <div class="card custom-card h-100">
+-                    <div class="card-body">
+-                        <div class="text-muted small">{{ admin_lang('Average Leverage') }}</div>
+-                        <div class="fw-semibold">{{ number_format((float) ($summary['average_leverage'] ?? 0), 2) }}x</div>
+-                    </div>
+-                </div>
+-            </div>
+-        </div>
+-    @endif
+-
+-    @if ($bots->count())
+-        <div class="card custom-card mb-3">
+-            <div class="card-body">
+-                <div class="table-responsive">
+-                    <table class="table table-hover align-middle mb-0">
+-                        <thead>
+-                            <tr>
+-                                <th>{{ admin_lang('Bot') }}</th>
+-                                <th>{{ admin_lang('Owner') }}</th>
+-                                <th>{{ admin_lang('Exchange API') }}</th>
+-                                <th>{{ admin_lang('Margin Mode') }}</th>
+-                                <th>{{ admin_lang('Performance') }}</th>
+-                                <th>{{ admin_lang('Unrealized PnL') }}</th>
+-                                <th>{{ admin_lang('Date Opened') }}</th>
+-                                <th>{{ admin_lang('Last Open') }}</th>
+-                                <th>{{ admin_lang('Status') }}</th>
+-                                <th>{{ admin_lang('Enabled At') }}</th>
+-                                <th class="text-end admin-bot-actions-column">{{ admin_lang('Action') }}</th>
+-                            </tr>
+-                        </thead>
+-                        <tbody>
+-                            @foreach ($bots as $bot)
+-                                @php
+-                                    $pnlClass = $bot->cumulative_pnl > 0 ? 'text-success' : ($bot->cumulative_pnl < 0 ? 'text-danger' : 'text-muted');
+-                                    $exchange = $bot->exchangeApiKey?->exchange;
+-                                    $exchangeName = $exchange ? $exchange->displayLabel() : '-';
+-                                    $marginMode = $bot->normalizedMarginMode();
+-                                    $activePosition = $bot->activePosition;
+-                                    $hasActivePosition = (bool) $activePosition;
+-                                    $openedAt = $activePosition?->created_at ?? $bot->bot_opened;
+-                                    $unrealized = $hasActivePosition ? (float) ($activePosition->pnl ?? 0) : null;
+-                                    $unrealizedClass = $unrealized > 0 ? 'text-success' : ($unrealized < 0 ? 'text-danger' : 'text-muted');
+-                                @endphp
+-                                <tr>
+-                                    <td>
+-                                        <div class="fw-semibold">{{ $bot->name }}</div>
+-                                        <div class="text-muted small">{{ $bot->symbol }} <i class="fas fa-circle" style="font-size: 4px; vertical-align: middle; opacity: 0.6; margin: 0 4px;"></i> {{ ucfirst($bot->bot_type) }}</div>
+-                                    </td>
+-                                    <td>
+-                                        <div>{{ $bot->user?->name ?: '-' }}</div>
+-                                        <div class="text-muted small">{{ $bot->user?->email ?: '-' }}</div>
+-                                    </td>
+-                                    <td>
+-                                        <div>{{ $exchangeName }}</div>
+-                                        <div class="text-muted small">{{ optional($bot->exchangeApiKey)->name ?: '-' }}</div>
+-                                    </td>
+-                                    <td>
+-                                        @if (!$exchange || $exchange->isSpotMarket())
+-                                            <span class="text-muted">{{ $exchange ? admin_lang('N/A') : '-' }}</span>
+-                                        @elseif ($marginMode)
+-                                            <span class="badge {{ $marginMode === \App\Models\Bot::MARGIN_MODE_CROSS ? 'bg-info' : 'bg-primary' }}">
+-                                                {{ admin_lang(ucfirst($marginMode)) }}
+-                                            </span>
+-                                        @else
+-                                            <span class="badge bg-warning">{{ admin_lang('Review required') }}</span>
+-                                        @endif
+-                                    </td>
+-                                    <td>
+-                                        <div class="fw-semibold {{ $pnlClass }}">
+-                                            {{ $bot->cumulative_pnl > 0 ? '+' : '' }}{{ number_format($bot->cumulative_pnl, 2) }} USDT
+-                                        </div>
+-                                        <div class="small d-flex gap-2">
+-                                            <span class="text-success fw-semibold">{{ $bot->total_wins }}W</span>
+-                                            <span class="text-danger fw-semibold">{{ $bot->total_losses }}L</span>
+-                                            <span class="text-muted">{{ $bot->total_trades }}T</span>
+-                                        </div>
+-                                    </td>
+-                                    <td>
+-                                        @if ($hasActivePosition)
+-                                            <span class="fw-semibold {{ $unrealizedClass }}">
+-                                                {{ $unrealized > 0 ? '+' : '' }}{{ number_format($unrealized, 2) }} USDT
+-                                            </span>
+-                                        @else
+-                                            <span class="text-muted">-</span>
+-                                        @endif
+-                                    </td>
+-                                    <td>
+-                                        @if ($openedAt)
+-                                            {{ $openedAt->format('M d, Y H:i') }}
+-                                        @else
+-                                            <span class="text-muted">-</span>
+-                                        @endif
+-                                    </td>
+-                                    <td>
+-                                        @if ($openedAt)
+-                                            {{ $openedAt->diffForHumans() }}
+-                                        @else
+-                                            <span class="text-muted">-</span>
+-                                        @endif
+-                                    </td>
+-                                    <td>
+-                                        <div class="d-flex flex-column align-items-start gap-1">
+-                                            <span class="badge {{ $bot->status ? 'bg-success' : 'bg-secondary' }}">{{ $bot->status ? 'Enabled' : 'Disabled' }}</span>
+-                                            @if ($bot->is_public)
+-                                                <span class="badge bg-info">{{ admin_lang('Public') }}</span>
+-                                            @endif
+-                                        </div>
+-                                    </td>
+-                                    <td>{{ $bot->admin_activated_at ? $bot->admin_activated_at->format('M d, Y H:i') : '-' }}</td>
+-                                    <td class="text-end admin-bot-actions-column">
+-                                        <div class="btn-group">
+-                                            <button type="button" class="btn btn-sm btn-light dropdown-toggle" data-bs-toggle="dropdown" data-bs-boundary="viewport" aria-expanded="false" aria-label="{{ admin_lang('Bot actions') }}">
+-                                                <i class="fa fa-ellipsis-h text-muted"></i>
+-                                            </button>
+-                                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+-                                                <li>
+-                                                    @if ($bot->status)
+-                                                        <form action="{{ route('admin.trading-bots.bots.pause', $bot) }}" method="POST" class="js-admin-bot-toggle-form">
+-                                                            @csrf
+-                                                            <button type="button" class="dropdown-item text-warning js-admin-bot-toggle" data-action="disable" data-bot-name="{{ $bot->name }}" data-bot-symbol="{{ $bot->symbol }}">
+-                                                                <i class="fa fa-toggle-off me-2"></i>{{ admin_lang('Disable') }}
+-                                                            </button>
+-                                                        </form>
+-                                                    @else
+-                                                        <form action="{{ route('admin.trading-bots.bots.resume', $bot) }}" method="POST" class="js-admin-bot-toggle-form">
+-                                                            @csrf
+-                                                            <button type="button" class="dropdown-item text-success js-admin-bot-toggle" data-action="enable" data-bot-name="{{ $bot->name }}" data-bot-symbol="{{ $bot->symbol }}">
+-                                                                <i class="fa fa-toggle-on me-2"></i>{{ admin_lang('Enable') }}
+-                                                            </button>
+-                                                        </form>
+-                                                    @endif
+-                                                </li>
+-                                                @if (!$bot->is_child_bot)
+-                                                    <li>
+-                                                        <a href="{{ route('admin.trading-bots.public.edit', $bot) }}" class="dropdown-item">
+-                                                            <i class="fa fa-globe me-2 text-primary"></i>{{ admin_lang('Public') }}
+-                                                        </a>
+-                                                    </li>
+-                                                @endif
+-                                            </ul>
+-                                        </div>
+-                                    </td>
+-                                </tr>
+-                            @endforeach
+-                        </tbody>
+-                    </table>
+-                </div>
+-            </div>
+-        </div>
+-
+-        {{ $bots->appends(request()->query())->links() }}
+-    @else
+-        @include('admin.includes.empty')
+-    @endif
+-
+-    <div class="modal fade" id="adminBotToggleConfirmModal" tabindex="-1" aria-labelledby="adminBotToggleConfirmModalLabel" aria-hidden="true">
+-        <div class="modal-dialog modal-dialog-centered">
+-            <div class="modal-content p-4">
+-                <div class="modal-header p-0 mb-3 border-0">
+-                    <h1 class="modal-title fs-5" id="adminBotToggleConfirmModalLabel">{{ admin_lang('Confirm Action') }}</h1>
+-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ admin_lang('Close') }}"></button>
+-                </div>
+-                <div class="modal-body p-0">
+-                    <p class="mb-0" id="adminBotToggleConfirmModalBody"></p>
+-                    <div class="row justify-content-center g-3 mt-3">
+-                        <div class="col-12 col-lg">
+-                            <button type="button" class="btn btn-secondary w-100" data-bs-dismiss="modal">{{ admin_lang('Cancel') }}</button>
+-                        </div>
+-                        <div class="col-12 col-lg">
+-                            <button type="button" class="btn w-100" id="adminBotToggleConfirmModalConfirmBtn">{{ admin_lang('Confirm') }}</button>
+-                        </div>
+-                    </div>
+-                </div>
+-            </div>
+-        </div>
+-    </div>
+-@endsection
+-
+-@push('styles')
+-    <style>
+-        .admin-bot-filters {
+-            display: grid;
+-            grid-template-columns: minmax(240px, 1.8fr) repeat(4, minmax(160px, 1fr)) minmax(120px, 0.8fr);
+-            gap: 1rem;
+-            align-items: end;
+-        }
+-
+-        .admin-bot-filter-item {
+-            min-width: 0;
+-        }
+-
+-        .admin-bot-filter-item .form-control,
+-        .admin-bot-filter-item .form-select {
+-            width: 100%;
+-        }
+-
+-        .admin-bot-filter-actions {
+-            grid-column: 1 / -1;
+-            flex-wrap: wrap;
+-        }
+-
+-        .admin-bot-actions-column {
+-            width: 1%;
+-            white-space: nowrap;
+-        }
+-
+-        @media (max-width: 1399.98px) {
+-            .admin-bot-filters {
+-                grid-template-columns: repeat(3, minmax(180px, 1fr));
+-            }
+-        }
+-
+-        @media (max-width: 991.98px) {
+-            .admin-bot-filters {
+-                grid-template-columns: repeat(2, minmax(170px, 1fr));
+-            }
+-        }
+-
+-        @media (max-width: 575.98px) {
+-            .admin-bot-filters {
+-                grid-template-columns: 1fr;
+-            }
+-        }
+-    </style>
+-@endpush
+-
+-@push('scripts')
+-    <script>
+-        (function () {
+-            let pendingForm = null;
+-            const modalEl = document.getElementById('adminBotToggleConfirmModal');
+-            const titleEl = document.getElementById('adminBotToggleConfirmModalLabel');
+-            const bodyEl = document.getElementById('adminBotToggleConfirmModalBody');
+-            const confirmBtn = document.getElementById('adminBotToggleConfirmModalConfirmBtn');
+-
+-            if (!modalEl || !titleEl || !bodyEl || !confirmBtn) {
+-                return;
+-            }
+-
+-            let modalInstance = null;
+-            const getModal = function () {
+-                if (window.bootstrap && window.bootstrap.Modal) {
+-                    modalInstance = modalInstance || new window.bootstrap.Modal(modalEl);
+-                    return modalInstance;
+-                }
+-
+-                if (window.jQuery && window.jQuery(modalEl).modal) {
+-                    return {
+-                        show: function () { window.jQuery(modalEl).modal('show'); },
+-                        hide: function () { window.jQuery(modalEl).modal('hide'); },
+-                    };
+-                }
+-
+-                return null;
+-            };
+-
+-            const i18n = {
+-                enableTitle: @json(admin_lang('Enable Bot')),
+-                disableTitle: @json(admin_lang('Disable Bot')),
+-                enableQuestion: @json(admin_lang('Are you sure you want to enable this bot?')),
+-                disableQuestion: @json(admin_lang('Are you sure you want to disable this bot?')),
+-                enableLabel: @json(admin_lang('Enable')),
+-                disableLabel: @json(admin_lang('Disable')),
+-            };
+-
+-            document.addEventListener('click', function (event) {
+-                const toggleBtn = event.target.closest('.js-admin-bot-toggle');
+-
+-                if (!toggleBtn) {
+-                    return;
+-                }
+-
+-                const form = toggleBtn.closest('form');
+-
+-                if (!form) {
+-                    return;
+-                }
+-
+-                pendingForm = form;
+-                confirmBtn.removeAttribute('disabled');
+-
+-                const action = (toggleBtn.getAttribute('data-action') || '').toLowerCase();
+-                const isEnable = action === 'enable';
+-
+-                const botName = toggleBtn.getAttribute('data-bot-name') || '';
+-                const botSymbol = toggleBtn.getAttribute('data-bot-symbol') || '';
+-
+-                titleEl.textContent = isEnable ? i18n.enableTitle : i18n.disableTitle;
+-                confirmBtn.textContent = isEnable ? i18n.enableLabel : i18n.disableLabel;
+-                confirmBtn.classList.remove('btn-success', 'btn-warning', 'btn-danger');
+-                confirmBtn.classList.add(isEnable ? 'btn-success' : 'btn-warning');
+-
+-                const parts = [];
+-                if (botName) parts.push(botName);
+-                if (botSymbol) parts.push('(' + botSymbol + ')');
+-                const botLabel = parts.length ? ' ' + parts.join(' ') : '';
+-                bodyEl.textContent = (isEnable ? i18n.enableQuestion : i18n.disableQuestion) + botLabel;
+-
+-                const modal = getModal();
+-                modal && modal.show();
+-            });
+-
+-            confirmBtn.addEventListener('click', function () {
+-                if (!pendingForm) {
+-                    return;
+-                }
+-
+-                confirmBtn.setAttribute('disabled', 'disabled');
+-                pendingForm.submit();
+-            });
+-        })();
+-    </script>
+-@endpush
++@extends('admin.layouts.application')
++
++@section('title', admin_lang('Trading Bots'))
++
++@section('content')
++    @php
++        $activeFilters = $activeFilters ?? [];
++        $filterStatus = (string) ($activeFilters['status'] ?? 'all');
++        $filterMode = (string) ($activeFilters['mode'] ?? 'all');
++        $filterPosition = (string) ($activeFilters['position'] ?? 'all');
++        $filterOrder = (string) ($activeFilters['order'] ?? 'newest');
++        $filterSymbol = (string) ($activeFilters['symbol'] ?? '');
++        $filterSearch = (string) ($activeFilters['search'] ?? '');
++
++        $summaryPnl = (float) ($summary['overall_pnl'] ?? 0);
++        $summaryPnlClass = $summaryPnl > 0 ? 'text-success' : ($summaryPnl < 0 ? 'text-danger' : 'text-muted');
++        $summaryUnrealized = (float) ($summary['unrealized_profit'] ?? 0);
++        $summaryUnrealizedClass = $summaryUnrealized > 0 ? 'text-success' : ($summaryUnrealized < 0 ? 'text-danger' : 'text-muted');
++    @endphp
++
++    <div class="card custom-card mb-3">
++        <div class="card-body">
++            @if (!empty($selectedUser))
++                <div class="alert alert-info mb-3">
++                    <strong>{{ admin_lang('User Filter') }}:</strong>
++                    {{ $selectedUser->name }} ({{ $selectedUser->email }})
++                    <a href="{{ route('admin.trading-bots.bots') }}" class="btn btn-sm btn-outline-primary ms-2">{{ admin_lang('View All Bots') }}</a>
++                </div>
++            @endif
++
++            <form method="GET" action="{{ route('admin.trading-bots.bots') }}" class="admin-bot-filters">
++                @if (!empty($selectedUser))
++                    <input type="hidden" name="user" value="{{ $selectedUser->id }}">
++                @endif
++                <div class="admin-bot-filter-item admin-bot-filter-item-search">
++                    <label class="form-label">{{ admin_lang('Search') }}</label>
++                    <input
++                        type="text"
++                        name="search"
++                        class="form-control"
++                        value="{{ $filterSearch }}"
++                        placeholder="{{ admin_lang('Bot name or owner') }}">
++                </div>
++                <div class="admin-bot-filter-item">
++                    <label class="form-label">{{ admin_lang('Symbol') }}</label>
++                    <input
++                        type="text"
++                        name="symbol"
++                        class="form-control"
++                        value="{{ $filterSymbol }}"
++                        placeholder="BTCUSDT">
++                </div>
++                <div class="admin-bot-filter-item">
++                    <label class="form-label">{{ admin_lang('Status') }}</label>
++                    <select name="status" class="form-select">
++                        @foreach ($statusOptions as $value => $label)
++                            <option value="{{ $value }}" {{ $filterStatus === (string) $value ? 'selected' : '' }}>{{ $label }}</option>
++                        @endforeach
++                    </select>
++                </div>
++                <div class="admin-bot-filter-item">
++                    <label class="form-label">{{ admin_lang('Mode') }}</label>
++                    <select name="mode" class="form-select">
++                        @foreach ($modeOptions as $value => $label)
++                            <option value="{{ $value }}" {{ $filterMode === (string) $value ? 'selected' : '' }}>{{ $label }}</option>
++                        @endforeach
++                    </select>
++                </div>
++                <div class="admin-bot-filter-item">
++                    <label class="form-label">{{ admin_lang('Position') }}</label>
++                    <select name="position" class="form-select">
++                        @foreach ($positionOptions as $value => $label)
++                            <option value="{{ $value }}" {{ $filterPosition === (string) $value ? 'selected' : '' }}>{{ $label }}</option>
++                        @endforeach
++                    </select>
++                </div>
++                <div class="admin-bot-filter-item admin-bot-filter-item-sort">
++                    <label class="form-label">{{ admin_lang('Sort') }}</label>
++                    <select name="order" class="form-select">
++                        @foreach ($orderOptions as $value => $label)
++                            <option value="{{ $value }}" {{ $filterOrder === (string) $value ? 'selected' : '' }}>{{ $label }}</option>
++                        @endforeach
++                    </select>
++                </div>
++                <div class="admin-bot-filter-actions d-flex gap-2">
++                    <button class="btn btn-primary">{{ admin_lang('Apply') }}</button>
++                    <a href="{{ route('admin.trading-bots.bots', !empty($selectedUser) ? ['user' => $selectedUser->id] : []) }}" class="btn btn-secondary">{{ admin_lang('Reset') }}</a>
++                </div>
++            </form>
++        </div>
++    </div>
++
++    @if ($showOpenPositionMetrics)
++        <div class="row g-3 mb-3">
++            <div class="col-md-3">
++                <div class="card custom-card h-100">
++                    <div class="card-body">
++                        <div class="text-muted small">{{ admin_lang('Overall PnL') }}</div>
++                        <div class="fw-semibold {{ $summaryPnlClass }}">
++                            {{ $summaryPnl > 0 ? '+' : '' }}{{ number_format($summaryPnl, 2) }} USDT
++                        </div>
++                    </div>
++                </div>
++            </div>
++            <div class="col-md-2">
++                <div class="card custom-card h-100">
++                    <div class="card-body">
++                        <div class="text-muted small">{{ admin_lang('Wins') }}</div>
++                        <div class="fw-semibold text-success">{{ (int) ($summary['total_wins'] ?? 0) }}</div>
++                    </div>
++                </div>
++            </div>
++            <div class="col-md-2">
++                <div class="card custom-card h-100">
++                    <div class="card-body">
++                        <div class="text-muted small">{{ admin_lang('Losses') }}</div>
++                        <div class="fw-semibold text-danger">{{ (int) ($summary['total_losses'] ?? 0) }}</div>
++                    </div>
++                </div>
++            </div>
++            <div class="col-md-2">
++                <div class="card custom-card h-100">
++                    <div class="card-body">
++                        <div class="text-muted small">{{ admin_lang('Trades') }}</div>
++                        <div class="fw-semibold">{{ (int) ($summary['total_trades'] ?? 0) }}</div>
++                    </div>
++                </div>
++            </div>
++            <div class="col-md-3">
++                <div class="card custom-card h-100">
++                    <div class="card-body">
++                        <div class="text-muted small">{{ admin_lang('Unrealized Profit') }}</div>
++                        <div class="fw-semibold {{ $summaryUnrealizedClass }}">
++                            {{ $summaryUnrealized > 0 ? '+' : '' }}{{ number_format($summaryUnrealized, 2) }} USDT
++                        </div>
++                    </div>
++                </div>
++            </div>
++            <div class="col-md-6">
++                <div class="card custom-card h-100">
++                    <div class="card-body">
++                        <div class="text-muted small">{{ admin_lang('Total Margin') }}</div>
++                        <div class="fw-semibold">{{ number_format((float) ($summary['total_margin'] ?? 0), 2) }} USDT</div>
++                    </div>
++                </div>
++            </div>
++            <div class="col-md-6">
++                <div class="card custom-card h-100">
++                    <div class="card-body">
++                        <div class="text-muted small">{{ admin_lang('Average Leverage') }}</div>
++                        <div class="fw-semibold">{{ number_format((float) ($summary['average_leverage'] ?? 0), 2) }}x</div>
++                    </div>
++                </div>
++            </div>
++        </div>
++    @endif
++
++    @if ($bots->count())
++        <div class="card custom-card mb-3">
++            <div class="card-body">
++                <div class="table-responsive">
++                    <table class="table table-hover align-middle mb-0">
++                        <thead>
++                            <tr>
++                                <th>{{ admin_lang('Bot') }}</th>
++                                <th>{{ admin_lang('Owner') }}</th>
++                                <th>{{ admin_lang('Exchange API') }}</th>
++                                <th>{{ admin_lang('Margin Mode') }}</th>
++                                <th>{{ admin_lang('Performance') }}</th>
++                                <th>{{ admin_lang('Unrealized PnL') }}</th>
++                                <th>{{ admin_lang('Date Opened') }}</th>
++                                <th>{{ admin_lang('Last Open') }}</th>
++                                <th>{{ admin_lang('Status') }}</th>
++                                <th>{{ admin_lang('Enabled At') }}</th>
++                                <th class="text-end admin-bot-actions-column">{{ admin_lang('Action') }}</th>
++                            </tr>
++                        </thead>
++                        <tbody>
++                            @foreach ($bots as $bot)
++                                @php
++                                    $pnlClass = $bot->cumulative_pnl > 0 ? 'text-success' : ($bot->cumulative_pnl < 0 ? 'text-danger' : 'text-muted');
++                                    $exchange = $bot->exchangeApiKey?->exchange;
++                                    $exchangeName = $exchange ? $exchange->displayLabel() : '-';
++                                    $marginMode = $bot->normalizedMarginMode();
++                                    $activePosition = $bot->activePosition;
++                                    $hasActivePosition = (bool) $activePosition;
++                                    $openedAt = $activePosition?->created_at ?? $bot->bot_opened;
++                                    $unrealized = $hasActivePosition ? (float) ($activePosition->pnl ?? 0) : null;
++                                    $unrealizedClass = $unrealized > 0 ? 'text-success' : ($unrealized < 0 ? 'text-danger' : 'text-muted');
++                                @endphp
++                                <tr>
++                                    <td>
++                                        <div class="fw-semibold">{{ $bot->name }}</div>
++                                        <div class="text-muted small">{{ $bot->symbol }} <i class="fas fa-circle" style="font-size: 4px; vertical-align: middle; opacity: 0.6; margin: 0 4px;"></i> {{ ucfirst($bot->bot_type) }}</div>
++                                    </td>
++                                    <td>
++                                        @if ($bot->user)
++                                            <a href="{{ route('admin.trading-bots.bots', ['user' => $bot->user->id]) }}" class="text-decoration-none">
++                                                <div>{{ $bot->user->name }}</div>
++                                                <div class="text-muted small">{{ $bot->user->email }}</div>
++                                            </a>
++                                        @else
++                                            <span class="text-muted">-</span>
++                                        @endif
++                                    </td>
++                                    <td>
++                                        <div>{{ $exchangeName }}</div>
++                                        <div class="text-muted small">{{ optional($bot->exchangeApiKey)->name ?: '-' }}</div>
++                                    </td>
++                                    <td>
++                                        @if (!$exchange || $exchange->isSpotMarket())
++                                            <span class="text-muted">{{ $exchange ? admin_lang('N/A') : '-' }}</span>
++                                        @elseif ($marginMode)
++                                            <span class="badge {{ $marginMode === \App\Models\Bot::MARGIN_MODE_CROSS ? 'bg-info' : 'bg-primary' }}">
++                                                {{ admin_lang(ucfirst($marginMode)) }}
++                                            </span>
++                                        @else
++                                            <span class="badge bg-warning">{{ admin_lang('Review required') }}</span>
++                                        @endif
++                                    </td>
++                                    <td>
++                                        <div class="fw-semibold {{ $pnlClass }}">
++                                            {{ $bot->cumulative_pnl > 0 ? '+' : '' }}{{ number_format($bot->cumulative_pnl, 2) }} USDT
++                                        </div>
++                                        <div class="small d-flex gap-2">
++                                            <span class="text-success fw-semibold">{{ $bot->total_wins }}W</span>
++                                            <span class="text-danger fw-semibold">{{ $bot->total_losses }}L</span>
++                                            <span class="text-muted">{{ $bot->total_trades }}T</span>
++                                        </div>
++                                    </td>
++                                    <td>
++                                        @if ($hasActivePosition)
++                                            <span class="fw-semibold {{ $unrealizedClass }}">
++                                                {{ $unrealized > 0 ? '+' : '' }}{{ number_format($unrealized, 2) }} USDT
++                                            </span>
++                                        @else
++                                            <span class="text-muted">-</span>
++                                        @endif
++                                    </td>
++                                    <td>
++                                        @if ($openedAt)
++                                            {{ $openedAt->format('M d, Y H:i') }}
++                                        @else
++                                            <span class="text-muted">-</span>
++                                        @endif
++                                    </td>
++                                    <td>
++                                        @if ($openedAt)
++                                            {{ $openedAt->diffForHumans() }}
++                                        @else
++                                            <span class="text-muted">-</span>
++                                        @endif
++                                    </td>
++                                    <td>
++                                        <div class="d-flex flex-column align-items-start gap-1">
++                                            <span class="badge {{ $bot->status ? 'bg-success' : 'bg-secondary' }}">{{ $bot->status ? 'Enabled' : 'Disabled' }}</span>
++                                            @if ($bot->is_public)
++                                                <span class="badge bg-info">{{ admin_lang('Public') }}</span>
++                                            @endif
++                                        </div>
++                                    </td>
++                                    <td>{{ $bot->admin_activated_at ? $bot->admin_activated_at->format('M d, Y H:i') : '-' }}</td>
++                                    <td class="text-end admin-bot-actions-column">
++                                        <div class="btn-group">
++                                            <button type="button" class="btn btn-sm btn-light dropdown-toggle" data-bs-toggle="dropdown" data-bs-boundary="viewport" aria-expanded="false" aria-label="{{ admin_lang('Bot actions') }}">
++                                                <i class="fa fa-ellipsis-h text-muted"></i>
++                                            </button>
++                                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
++                                                <li>
++                                                    @if ($bot->status)
++                                                        <form action="{{ route('admin.trading-bots.bots.pause', $bot) }}" method="POST" class="js-admin-bot-toggle-form">
++                                                            @csrf
++                                                            <button type="button" class="dropdown-item text-warning js-admin-bot-toggle" data-action="disable" data-bot-name="{{ $bot->name }}" data-bot-symbol="{{ $bot->symbol }}">
++                                                                <i class="fa fa-toggle-off me-2"></i>{{ admin_lang('Disable') }}
++                                                            </button>
++                                                        </form>
++                                                    @else
++                                                        <form action="{{ route('admin.trading-bots.bots.resume', $bot) }}" method="POST" class="js-admin-bot-toggle-form">
++                                                            @csrf
++                                                            <button type="button" class="dropdown-item text-success js-admin-bot-toggle" data-action="enable" data-bot-name="{{ $bot->name }}" data-bot-symbol="{{ $bot->symbol }}">
++                                                                <i class="fa fa-toggle-on me-2"></i>{{ admin_lang('Enable') }}
++                                                            </button>
++                                                        </form>
++                                                    @endif
++                                                </li>
++                                                @if (!$bot->is_child_bot)
++                                                    <li>
++                                                        <a href="{{ route('admin.trading-bots.public.edit', $bot) }}" class="dropdown-item">
++                                                            <i class="fa fa-globe me-2 text-primary"></i>{{ admin_lang('Public') }}
++                                                        </a>
++                                                    </li>
++                                                @endif
++                                            </ul>
++                                        </div>
++                                    </td>
++                                </tr>
++                            @endforeach
++                        </tbody>
++                    </table>
++                </div>
++            </div>
++        </div>
++
++        {{ $bots->appends(request()->query())->links() }}
++    @else
++        @include('admin.includes.empty')
++    @endif
++
++    <div class="modal fade" id="adminBotToggleConfirmModal" tabindex="-1" aria-labelledby="adminBotToggleConfirmModalLabel" aria-hidden="true">
++        <div class="modal-dialog modal-dialog-centered">
++            <div class="modal-content p-4">
++                <div class="modal-header p-0 mb-3 border-0">
++                    <h1 class="modal-title fs-5" id="adminBotToggleConfirmModalLabel">{{ admin_lang('Confirm Action') }}</h1>
++                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ admin_lang('Close') }}"></button>
++                </div>
++                <div class="modal-body p-0">
++                    <p class="mb-0" id="adminBotToggleConfirmModalBody"></p>
++                    <div class="row justify-content-center g-3 mt-3">
++                        <div class="col-12 col-lg">
++                            <button type="button" class="btn btn-secondary w-100" data-bs-dismiss="modal">{{ admin_lang('Cancel') }}</button>
++                        </div>
++                        <div class="col-12 col-lg">
++                            <button type="button" class="btn w-100" id="adminBotToggleConfirmModalConfirmBtn">{{ admin_lang('Confirm') }}</button>
++                        </div>
++                    </div>
++                </div>
++            </div>
++        </div>
++    </div>
++@endsection
++
++@push('styles')
++    <style>
++        .admin-bot-filters {
++            display: grid;
++            grid-template-columns: minmax(240px, 1.8fr) repeat(4, minmax(160px, 1fr)) minmax(120px, 0.8fr);
++            gap: 1rem;
++            align-items: end;
++        }
++
++        .admin-bot-filter-item {
++            min-width: 0;
++        }
++
++        .admin-bot-filter-item .form-control,
++        .admin-bot-filter-item .form-select {
++            width: 100%;
++        }
++
++        .admin-bot-filter-actions {
++            grid-column: 1 / -1;
++            flex-wrap: wrap;
++        }
++
++        .admin-bot-actions-column {
++            width: 1%;
++            white-space: nowrap;
++        }
++
++        @media (max-width: 1399.98px) {
++            .admin-bot-filters {
++                grid-template-columns: repeat(3, minmax(180px, 1fr));
++            }
++        }
++
++        @media (max-width: 991.98px) {
++            .admin-bot-filters {
++                grid-template-columns: repeat(2, minmax(170px, 1fr));
++            }
++        }
++
++        @media (max-width: 575.98px) {
++            .admin-bot-filters {
++                grid-template-columns: 1fr;
++            }
++        }
++    </style>
++@endpush
++
++@push('scripts')
++    <script>
++        (function () {
++            let pendingForm = null;
++            const modalEl = document.getElementById('adminBotToggleConfirmModal');
++            const titleEl = document.getElementById('adminBotToggleConfirmModalLabel');
++            const bodyEl = document.getElementById('adminBotToggleConfirmModalBody');
++            const confirmBtn = document.getElementById('adminBotToggleConfirmModalConfirmBtn');
++
++            if (!modalEl || !titleEl || !bodyEl || !confirmBtn) {
++                return;
++            }
++
++            let modalInstance = null;
++            const getModal = function () {
++                if (window.bootstrap && window.bootstrap.Modal) {
++                    modalInstance = modalInstance || new window.bootstrap.Modal(modalEl);
++                    return modalInstance;
++                }
++
++                if (window.jQuery && window.jQuery(modalEl).modal) {
++                    return {
++                        show: function () { window.jQuery(modalEl).modal('show'); },
++                        hide: function () { window.jQuery(modalEl).modal('hide'); },
++                    };
++                }
++
++                return null;
++            };
++
++            const i18n = {
++                enableTitle: @json(admin_lang('Enable Bot')),
++                disableTitle: @json(admin_lang('Disable Bot')),
++                enableQuestion: @json(admin_lang('Are you sure you want to enable this bot?')),
++                disableQuestion: @json(admin_lang('Are you sure you want to disable this bot?')),
++                enableLabel: @json(admin_lang('Enable')),
++                disableLabel: @json(admin_lang('Disable')),
++            };
++
++            document.addEventListener('click', function (event) {
++                const toggleBtn = event.target.closest('.js-admin-bot-toggle');
++
++                if (!toggleBtn) {
++                    return;
++                }
++
++                const form = toggleBtn.closest('form');
++
++                if (!form) {
++                    return;
++                }
++
++                pendingForm = form;
++                confirmBtn.removeAttribute('disabled');
++
++                const action = (toggleBtn.getAttribute('data-action') || '').toLowerCase();
++                const isEnable = action === 'enable';
++
++                const botName = toggleBtn.getAttribute('data-bot-name') || '';
++                const botSymbol = toggleBtn.getAttribute('data-bot-symbol') || '';
++
++                titleEl.textContent = isEnable ? i18n.enableTitle : i18n.disableTitle;
++                confirmBtn.textContent = isEnable ? i18n.enableLabel : i18n.disableLabel;
++                confirmBtn.classList.remove('btn-success', 'btn-warning', 'btn-danger');
++                confirmBtn.classList.add(isEnable ? 'btn-success' : 'btn-warning');
++
++                const parts = [];
++                if (botName) parts.push(botName);
++                if (botSymbol) parts.push('(' + botSymbol + ')');
++                const botLabel = parts.length ? ' ' + parts.join(' ') : '';
++                bodyEl.textContent = (isEnable ? i18n.enableQuestion : i18n.disableQuestion) + botLabel;
++
++                const modal = getModal();
++                modal && modal.show();
++            });
++
++            confirmBtn.addEventListener('click', function () {
++                if (!pendingForm) {
++                    return;
++                }
++
++                confirmBtn.setAttribute('disabled', 'disabled');
++                pendingForm.submit();
++            });
++        })();
++    </script>
++@endpush
+--- a/resources/views/public-bots/index.blade.php
++++ b/resources/views/public-bots/index.blade.php
+@@ -315,7 +315,7 @@
+                                                 </span>
+                                                 <div class="is-copiers">
+                                                     <strong>Performance locked</strong>
+-                                                    <span>Sign in to compare this strategy.</span>
++                                                    <span>Sign in to view metrics and compare this strategy.</span>
+                                                 </div>
+                                                 <a href="{{ route('login') }}">Sign in</a>
+                                             </div>
+--- a/tests/Feature/TradingBots/AdminTradingBotManagementTest.php
++++ b/tests/Feature/TradingBots/AdminTradingBotManagementTest.php
+@@ -1,7 +1,7 @@
+-<?php
+-
+-namespace Tests\Feature\TradingBots;
+-
++<?php
++
++namespace Tests\Feature\TradingBots;
++
+ use App\Models\Bot;
+ use App\Services\AccessStatusService;
+ use App\Services\Exchanges\Contracts\ExchangeAdapter;
+@@ -10,140 +10,150 @@
+ use App\Services\TradingBots\BotPlanPolicyEnforcementService;
+ use Illuminate\Support\Facades\DB;
+ use Illuminate\Support\Facades\View;
+-use Mockery;
+-use Tests\Concerns\UsesMinimalTradingBotSchema;
+-use Tests\TestCase;
+-
+-class AdminTradingBotManagementTest extends TestCase
+-{
+-    use UsesMinimalTradingBotSchema;
+-
+-    protected function setUp(): void
+-    {
+-        parent::setUp();
+-
+-        $this->bootMinimalTradingBotSchema();
+-    }
+-
+-    public function test_admin_users_index_includes_bots_link_for_each_user(): void
+-    {
+-        $admin = $this->createAdmin();
+-        $user = $this->createSubscribedUser();
+-
+-        $response = $this
+-            ->actingAs($admin, 'admin')
+-            ->get(route('admin.users.index'));
+-
+-        $response->assertOk();
+-        $response->assertSee(route('admin.trading-bots.bots', ['user' => $user->id]), false);
+-        $response->assertSee('Bots');
+-    }
+-
+-    public function test_admin_bot_list_can_be_filtered_by_user(): void
+-    {
+-        $admin = $this->createAdmin();
+-        $exchange = $this->createExchange();
+-        $this->createSymbol($exchange, 'BTCUSDT');
+-
+-        $firstUser = $this->createSubscribedUser(['email' => 'first-bot-user@example.com']);
+-        $secondUser = $this->createSubscribedUser(['email' => 'second-bot-user@example.com']);
+-        $firstAccount = $this->createExchangeApiKey($firstUser, $exchange, ['name' => 'First Account']);
+-        $secondAccount = $this->createExchangeApiKey($secondUser, $exchange, ['name' => 'Second Account']);
+-
+-        $firstBot = $this->createBot($firstUser, $firstAccount, [
+-            'name' => 'Alpha Bot',
+-            'margin_mode' => Bot::MARGIN_MODE_CROSS,
+-        ]);
+-        $secondBot = $this->createBot($secondUser, $secondAccount, ['name' => 'Bravo Bot']);
+-
+-        $response = $this
+-            ->actingAs($admin, 'admin')
+-            ->get(route('admin.trading-bots.bots', ['user' => $firstUser->id]));
+-
+-        $response->assertOk();
+-        $response->assertSee($firstBot->name);
+-        $response->assertDontSee($secondBot->name);
+-        $response->assertSee($firstUser->email);
+-        $response->assertSee('Margin Mode');
+-        $response->assertSee('Cross');
+-        $response->assertSee('dropdown-menu dropdown-menu-end shadow-sm', false);
+-        $response->assertSee('fa fa-ellipsis-h text-muted', false);
+-    }
+-
+-    public function test_admin_bot_list_groups_bots_per_user_on_all_bots_view(): void
+-    {
+-        $admin = $this->createAdmin();
+-        $exchange = $this->createExchange();
+-        $this->createSymbol($exchange, 'BTCUSDT');
+-
+-        $firstUser = $this->createSubscribedUser([
+-            'firstname' => 'Aaron',
+-            'lastname' => 'Alpha',
+-            'email' => 'aaron-alpha@example.com',
+-        ]);
+-        $secondUser = $this->createSubscribedUser([
+-            'firstname' => 'Bella',
+-            'lastname' => 'Bravo',
+-            'email' => 'bella-bravo@example.com',
+-        ]);
+-
+-        $firstAccount = $this->createExchangeApiKey($firstUser, $exchange, ['name' => 'Alpha Account']);
+-        $secondAccount = $this->createExchangeApiKey($secondUser, $exchange, ['name' => 'Bravo Account']);
+-
+-        $firstBotOne = $this->createBot($firstUser, $firstAccount, ['name' => 'Alpha Bot One']);
+-        $firstBotTwo = $this->createBot($firstUser, $firstAccount, ['name' => 'Alpha Bot Two']);
+-        $secondBot = $this->createBot($secondUser, $secondAccount, ['name' => 'Bravo Bot One']);
+-
+-        $response = $this
+-            ->actingAs($admin, 'admin')
+-            ->get(route('admin.trading-bots.bots'));
+-
+-        $response->assertOk();
+-        $response->assertSeeInOrder([
+-            $firstUser->email,
+-            $firstBotOne->name,
+-            $firstBotTwo->name,
+-            $secondUser->email,
+-            $secondBot->name,
+-        ]);
+-        $response->assertSee(route('admin.trading-bots.bots', ['user' => $firstUser->id]), false);
+-        $response->assertSee(route('admin.trading-bots.bots', ['user' => $secondUser->id]), false);
+-    }
+-
+-    public function test_admin_bot_list_renders_legacy_plaintext_webhook_tokens_without_crashing(): void
+-    {
+-        $admin = $this->createAdmin();
+-        $exchange = $this->createExchange();
+-        $this->createSymbol($exchange, 'BTCUSDT');
+-        $user = $this->createSubscribedUser();
+-        $account = $this->createExchangeApiKey($user, $exchange, ['name' => 'Legacy Account']);
+-        $bot = $this->createBot($user, $account, ['name' => 'Legacy Token Bot']);
+-
+-        DB::table('bots')
+-            ->where('id', $bot->id)
+-            ->update([
+-                'webhook_url' => 'legacyplaintexttoken1234567890AB',
+-                'webhook_token_hash' => hash('sha256', 'legacyplaintexttoken1234567890AB'),
+-            ]);
+-
+-        $response = $this
+-            ->actingAs($admin, 'admin')
+-            ->get(route('admin.trading-bots.bots', ['user' => $user->id]));
+-
+-        $response->assertOk();
+-        $response->assertSee('Legacy Token Bot');
+-    }
+-
+-    public function test_admin_can_publish_parent_bot_to_public_marketplace(): void
+-    {
+-        $admin = $this->createAdmin();
+-        $exchange = $this->createExchange();
+-        $user = $this->createSubscribedUser();
+-        $account = $this->createExchangeApiKey($user, $exchange);
+-        $bot = $this->createBot($user, $account, ['name' => 'Alpha Copier']);
+-
+-        $response = $this
+-            ->actingAs($admin, 'admin')
++use Mockery;
++use Tests\Concerns\UsesMinimalTradingBotSchema;
++use Tests\TestCase;
++
++class AdminTradingBotManagementTest extends TestCase
++{
++    use UsesMinimalTradingBotSchema;
++
++    protected function setUp(): void
++    {
++        parent::setUp();
++
++        $this->bootMinimalTradingBotSchema();
++    }
++
++    public function test_admin_users_index_includes_bots_link_for_each_user(): void
++    {
++        $admin = $this->createAdmin();
++        $user = $this->createSubscribedUser();
++
++        $response = $this
++            ->actingAs($admin, 'admin')
++            ->get(route('admin.users.index'));
++
++        $response->assertOk();
++        $response->assertSee(route('admin.trading-bots.bots', ['user' => $user->id]), false);
++        $response->assertSee('Bots');
++    }
++
++    public function test_admin_bot_list_can_be_filtered_by_user(): void
++    {
++        $admin = $this->createAdmin();
++        $exchange = $this->createExchange();
++        $this->createSymbol($exchange, 'BTCUSDT');
++
++        $firstUser = $this->createSubscribedUser(['email' => 'first-bot-user@example.com']);
++        $secondUser = $this->createSubscribedUser(['email' => 'second-bot-user@example.com']);
++        $firstAccount = $this->createExchangeApiKey($firstUser, $exchange, ['name' => 'First Account']);
++        $secondAccount = $this->createExchangeApiKey($secondUser, $exchange, ['name' => 'Second Account']);
++
++        $firstBot = $this->createBot($firstUser, $firstAccount, [
++            'name' => 'Alpha Bot',
++            'margin_mode' => Bot::MARGIN_MODE_CROSS,
++        ]);
++        $secondBot = $this->createBot($secondUser, $secondAccount, ['name' => 'Bravo Bot']);
++
++        $response = $this
++            ->actingAs($admin, 'admin')
++            ->get(route('admin.trading-bots.bots', ['user' => $firstUser->id]));
++
++        $response->assertOk();
++        $response->assertSee($firstBot->name);
++        $response->assertDontSee($secondBot->name);
++        $response->assertSee($firstUser->email);
++        $response->assertSee('Margin Mode');
++        $response->assertSee('Cross');
++        $response->assertSee('dropdown-menu dropdown-menu-end shadow-sm', false);
++        $response->assertSee('fa fa-ellipsis-h text-muted', false);
++    }
++
++    public function test_admin_bot_list_keeps_global_sort_and_links_to_owner_filters(): void
++    {
++        $admin = $this->createAdmin();
++        $exchange = $this->createExchange();
++        $this->createSymbol($exchange, 'BTCUSDT');
++
++        $firstUser = $this->createSubscribedUser([
++            'firstname' => 'Aaron',
++            'lastname' => 'Alpha',
++            'email' => 'aaron-alpha@example.com',
++        ]);
++        $secondUser = $this->createSubscribedUser([
++            'firstname' => 'Bella',
++            'lastname' => 'Bravo',
++            'email' => 'bella-bravo@example.com',
++        ]);
++
++        $firstAccount = $this->createExchangeApiKey($firstUser, $exchange, ['name' => 'Alpha Account']);
++        $secondAccount = $this->createExchangeApiKey($secondUser, $exchange, ['name' => 'Bravo Account']);
++
++        $firstBotOne = $this->createBot($firstUser, $firstAccount, ['name' => 'Alpha Bot One']);
++        $firstBotTwo = $this->createBot($firstUser, $firstAccount, ['name' => 'Alpha Bot Two']);
++        $secondBot = $this->createBot($secondUser, $secondAccount, ['name' => 'Bravo Bot One']);
++
++        $response = $this
++            ->actingAs($admin, 'admin')
++            ->get(route('admin.trading-bots.bots'));
++
++        $response->assertOk();
++        // Default listing is globally newest-first, irrespective of owner.
++        $response->assertSeeInOrder([
++            $secondBot->name,
++            $firstBotTwo->name,
++            $firstBotOne->name,
++        ]);
++        $response->assertSee($firstUser->email);
++        $response->assertSee($secondUser->email);
++        $response->assertSee(route('admin.trading-bots.bots', ['user' => $firstUser->id]), false);
++        $response->assertSee(route('admin.trading-bots.bots', ['user' => $secondUser->id]), false);
++
++        // Explicit oldest-first selection must continue to work.
++        $oldestFirst = $this->actingAs($admin, 'admin')
++            ->get(route('admin.trading-bots.bots', ['order' => 'oldest']));
++        $oldestFirst->assertOk()->assertSeeInOrder([
++            $firstBotOne->name,
++            $firstBotTwo->name,
++            $secondBot->name,
++        ]);
++    }
++
++    public function test_admin_bot_list_renders_legacy_plaintext_webhook_tokens_without_crashing(): void
++    {
++        $admin = $this->createAdmin();
++        $exchange = $this->createExchange();
++        $this->createSymbol($exchange, 'BTCUSDT');
++        $user = $this->createSubscribedUser();
++        $account = $this->createExchangeApiKey($user, $exchange, ['name' => 'Legacy Account']);
++        $bot = $this->createBot($user, $account, ['name' => 'Legacy Token Bot']);
++
++        DB::table('bots')
++            ->where('id', $bot->id)
++            ->update([
++                'webhook_url' => 'legacyplaintexttoken1234567890AB',
++                'webhook_token_hash' => hash('sha256', 'legacyplaintexttoken1234567890AB'),
++            ]);
++
++        $response = $this
++            ->actingAs($admin, 'admin')
++            ->get(route('admin.trading-bots.bots', ['user' => $user->id]));
++
++        $response->assertOk();
++        $response->assertSee('Legacy Token Bot');
++    }
++
++    public function test_admin_can_publish_parent_bot_to_public_marketplace(): void
++    {
++        $admin = $this->createAdmin();
++        $exchange = $this->createExchange();
++        $user = $this->createSubscribedUser();
++        $account = $this->createExchangeApiKey($user, $exchange);
++        $bot = $this->createBot($user, $account, ['name' => 'Alpha Copier']);
++
++        $response = $this
++            ->actingAs($admin, 'admin')
+             ->post(route('admin.trading-bots.public.update', $bot), [
+                 'is_public' => '1',
+                 'public_title' => 'Alpha Public Bot',
+@@ -154,13 +164,13 @@
+                 ],
+                 'public_access_scope' => 'all',
+             ]);
+-
+-        $response->assertRedirect(route('admin.trading-bots.public'));
+-
+-        $bot->refresh();
+-
+-        $this->assertTrue($bot->is_public);
+-        $this->assertSame('alpha-public-bot', $bot->public_slug);
++
++        $response->assertRedirect(route('admin.trading-bots.public'));
++
++        $bot->refresh();
++
++        $this->assertTrue($bot->is_public);
++        $this->assertSame('alpha-public-bot', $bot->public_slug);
+         $this->assertSame(['Mirrors parent trades', 'Uses child exchange account'], $bot->public_features);
+     }
+ 
+@@ -236,78 +246,78 @@
+         $this->assertSame([], $bot->getPublicAccessPlanIds());
+         $this->assertTrue($bot->isPublicAccessAvailableToAllPlans());
+     }
+-
+-    public function test_public_copy_bypasses_private_sharing_permission_and_reuses_marketplace_share(): void
+-    {
+-        $exchange = $this->createExchange();
+-        $owner = $this->createSubscribedUser();
+-        $copier = $this->createSubscribedUser();
+-        $account = $this->createExchangeApiKey($owner, $exchange);
+-        $bot = $this->createBot($owner, $account, [
+-            'is_public' => true,
+-            'public_title' => 'Copy Me',
+-            'public_slug' => 'copy-me',
+-        ]);
+-
+-        $first = $this->actingAs($copier)->post(route('public-bots.copy', $bot->public_slug));
+-        $share = DB::table('bot_shares')->where('source', 'marketplace')->first();
+-
+-        $first->assertRedirect(route('copy-trade.show', $share->share_code));
+-        $this->assertSame(1, DB::table('bot_shares')->where('source', 'marketplace')->count());
+-
+-        $this->actingAs($copier)->post(route('public-bots.copy', $bot->public_slug));
+-
+-        $this->assertSame(1, DB::table('bot_shares')->where('source', 'marketplace')->count());
+-    }
+-
++
++    public function test_public_copy_bypasses_private_sharing_permission_and_reuses_marketplace_share(): void
++    {
++        $exchange = $this->createExchange();
++        $owner = $this->createSubscribedUser();
++        $copier = $this->createSubscribedUser();
++        $account = $this->createExchangeApiKey($owner, $exchange);
++        $bot = $this->createBot($owner, $account, [
++            'is_public' => true,
++            'public_title' => 'Copy Me',
++            'public_slug' => 'copy-me',
++        ]);
++
++        $first = $this->actingAs($copier)->post(route('public-bots.copy', $bot->public_slug));
++        $share = DB::table('bot_shares')->where('source', 'marketplace')->first();
++
++        $first->assertRedirect(route('copy-trade.show', $share->share_code));
++        $this->assertSame(1, DB::table('bot_shares')->where('source', 'marketplace')->count());
++
++        $this->actingAs($copier)->post(route('public-bots.copy', $bot->public_slug));
++
++        $this->assertSame(1, DB::table('bot_shares')->where('source', 'marketplace')->count());
++    }
++
+     public function test_public_marketplace_filters_and_sorts_parent_bots(): void
+-    {
+-        $binance = $this->createExchange(['name' => 'Binance Futures']);
+-        $kucoin = $this->createExchange(['name' => 'KuCoin Futures', 'driver' => 'kucoin_futures', 'vendor' => 'kucoin', 'market_type' => 'futures']);
+-        $user = $this->createSubscribedUser();
+-        $binanceAccount = $this->createExchangeApiKey($user, $binance);
+-        $kucoinAccount = $this->createExchangeApiKey($user, $kucoin);
+-
+-        $alpha = $this->createBot($user, $binanceAccount, [
+-            'name' => 'Alpha Internal',
+-            'public_title' => 'Alpha Market Bot',
+-            'public_slug' => 'alpha-market-bot',
+-            'public_description' => 'Momentum BTC strategy',
+-            'is_public' => true,
+-            'symbol' => 'BTCUSDT',
+-            'bot_type' => 'oneway',
+-            'cumulative_pnl' => 50,
+-        ]);
+-        $bravo = $this->createBot($user, $kucoinAccount, [
+-            'name' => 'Bravo Internal',
+-            'public_title' => 'Bravo Market Bot',
+-            'public_slug' => 'bravo-market-bot',
+-            'is_public' => true,
+-            'symbol' => 'ETHUSDT',
+-            'bot_type' => 'reversal',
+-            'cumulative_pnl' => 150,
+-        ]);
+-        $private = $this->createBot($user, $binanceAccount, [
+-            'name' => 'Private Internal',
+-            'public_title' => 'Private Market Bot',
+-            'public_slug' => 'private-market-bot',
+-            'is_public' => false,
+-        ]);
+-
+-        $filtered = $this->get(route('public-bots.index', [
+-            'search' => 'Momentum',
+-            'exchange' => $binance->id,
+-            'bot_type' => 'oneway',
+-        ]));
+-
+-        $filtered->assertOk();
+-        $filtered->assertSee($alpha->public_title);
+-        $filtered->assertDontSee($bravo->public_title);
+-        $filtered->assertDontSee($private->public_title);
+-
+-        $sorted = $this->get(route('public-bots.index', ['sort' => 'top_performance']));
+-
+-        $sorted->assertOk();
++    {
++        $binance = $this->createExchange(['name' => 'Binance Futures']);
++        $kucoin = $this->createExchange(['name' => 'KuCoin Futures', 'driver' => 'kucoin_futures', 'vendor' => 'kucoin', 'market_type' => 'futures']);
++        $user = $this->createSubscribedUser();
++        $binanceAccount = $this->createExchangeApiKey($user, $binance);
++        $kucoinAccount = $this->createExchangeApiKey($user, $kucoin);
++
++        $alpha = $this->createBot($user, $binanceAccount, [
++            'name' => 'Alpha Internal',
++            'public_title' => 'Alpha Market Bot',
++            'public_slug' => 'alpha-market-bot',
++            'public_description' => 'Momentum BTC strategy',
++            'is_public' => true,
++            'symbol' => 'BTCUSDT',
++            'bot_type' => 'oneway',
++            'cumulative_pnl' => 50,
++        ]);
++        $bravo = $this->createBot($user, $kucoinAccount, [
++            'name' => 'Bravo Internal',
++            'public_title' => 'Bravo Market Bot',
++            'public_slug' => 'bravo-market-bot',
++            'is_public' => true,
++            'symbol' => 'ETHUSDT',
++            'bot_type' => 'reversal',
++            'cumulative_pnl' => 150,
++        ]);
++        $private = $this->createBot($user, $binanceAccount, [
++            'name' => 'Private Internal',
++            'public_title' => 'Private Market Bot',
++            'public_slug' => 'private-market-bot',
++            'is_public' => false,
++        ]);
++
++        $filtered = $this->get(route('public-bots.index', [
++            'search' => 'Momentum',
++            'exchange' => $binance->id,
++            'bot_type' => 'oneway',
++        ]));
++
++        $filtered->assertOk();
++        $filtered->assertSee($alpha->public_title);
++        $filtered->assertDontSee($bravo->public_title);
++        $filtered->assertDontSee($private->public_title);
++
++        $sorted = $this->get(route('public-bots.index', ['sort' => 'top_performance']));
++
++        $sorted->assertOk();
+         $sorted->assertSeeInOrder([$bravo->public_title, $alpha->public_title]);
+     }
+ 
+@@ -440,116 +450,116 @@
+         $this->assertNull($subscription->bot_limits_enforced_at);
+         $this->assertTrue($subscription->bot_limits_blocked_due_to_open_positions_at->equalTo($originalBlockedAt));
+     }
+-
+-    public function test_admin_can_enable_bot_without_connection_test_gate(): void
+-    {
+-        $admin = $this->createAdmin();
+-        $exchange = $this->createExchange();
+-        $this->createSymbol($exchange, 'BTCUSDT');
+-        $user = $this->createSubscribedUser();
+-        $account = $this->createExchangeApiKey($user, $exchange);
+-        $bot = $this->createBot($user, $account, [
+-            'status' => 0,
+-            'webhook_connection_status' => Bot::WEBHOOK_CONNECTION_PENDING,
+-            'webhook_verified_at' => null,
+-            'admin_activated_at' => null,
+-        ]);
+-
+-        $this->mockExchangePositionLookup(['data' => ['positionAmt' => 0]]);
+-
+-        $response = $this
+-            ->from(route('admin.trading-bots.bots', ['user' => $user->id]))
+-            ->actingAs($admin, 'admin')
+-            ->post(route('admin.trading-bots.bots.resume', $bot));
+-
+-        $response->assertRedirect(route('admin.trading-bots.bots', ['user' => $user->id]));
+-
+-        $bot->refresh();
+-
+-        $this->assertSame(1, (int) $bot->status);
+-        $this->assertSame(Bot::WEBHOOK_CONNECTION_PENDING, $bot->webhook_connection_status);
+-        $this->assertNotNull($bot->admin_activated_at);
+-        $this->assertSame(Bot::POSITION_SYNC_READY, $bot->position_sync_state);
+-    }
+-
+-    public function test_admin_can_enable_verified_bot_and_sync_existing_exchange_position(): void
+-    {
+-        $admin = $this->createAdmin();
+-        $exchange = $this->createExchange();
+-        $this->createSymbol($exchange, 'BTCUSDT');
+-        $user = $this->createSubscribedUser();
+-        $account = $this->createExchangeApiKey($user, $exchange);
+-        $bot = $this->createBot($user, $account, [
+-            'status' => 0,
+-            'webhook_connection_status' => Bot::WEBHOOK_CONNECTION_VERIFIED,
+-            'webhook_verified_at' => now()->subMinute(),
+-            'admin_activated_at' => null,
+-        ]);
+-
+-        $this->mockExchangePositionLookup(['data' => ['positionAmt' => 0.25]]);
+-
+-        $response = $this
+-            ->from(route('admin.trading-bots.bots', ['user' => $user->id]))
+-            ->actingAs($admin, 'admin')
+-            ->post(route('admin.trading-bots.bots.resume', $bot));
+-
+-        $response->assertRedirect(route('admin.trading-bots.bots', ['user' => $user->id]));
+-
+-        $bot->refresh();
+-
+-        $this->assertSame(1, (int) $bot->status);
+-        $this->assertNotNull($bot->admin_activated_at);
+-        $this->assertSame(Bot::POSITION_SYNC_AWAITING_FLAT, $bot->position_sync_state);
+-        $this->assertSame('long', $bot->inherited_position_type);
+-    }
+-
+-    public function test_admin_deactivation_keeps_bot_verified(): void
+-    {
+-        $admin = $this->createAdmin();
+-        $exchange = $this->createExchange();
+-        $this->createSymbol($exchange, 'BTCUSDT');
+-        $user = $this->createSubscribedUser();
+-        $account = $this->createExchangeApiKey($user, $exchange);
+-        $bot = $this->createBot($user, $account, [
+-            'status' => 1,
+-            'webhook_connection_status' => Bot::WEBHOOK_CONNECTION_VERIFIED,
+-            'webhook_verified_at' => now()->subMinute(),
+-            'admin_activated_at' => now()->subMinute(),
+-        ]);
+-
+-        $response = $this
+-            ->from(route('admin.trading-bots.bots', ['user' => $user->id]))
+-            ->actingAs($admin, 'admin')
+-            ->post(route('admin.trading-bots.bots.pause', $bot));
+-
+-        $response->assertRedirect(route('admin.trading-bots.bots', ['user' => $user->id]));
+-
+-        $bot->refresh();
+-
+-        $this->assertSame(0, (int) $bot->status);
+-        $this->assertSame(Bot::WEBHOOK_CONNECTION_VERIFIED, $bot->webhook_connection_status);
+-        $this->assertNotNull($bot->webhook_verified_at);
+-        $this->assertNotNull($bot->admin_activated_at);
+-    }
+-
+-    protected function mockExchangePositionLookup(array $positionResponse): void
+-    {
+-        $adapter = Mockery::mock(ExchangeAdapter::class);
+-        $adapter->allows('position')->andReturn($positionResponse);
+-        $adapter->allows('symbolInfo')->andReturn([
+-            'filters' => [
+-                [
+-                    'filterType' => 'MARKET_LOT_SIZE',
+-                    'minQty' => '0.001',
+-                    'maxQty' => '1000',
+-                    'stepSize' => '0.001',
+-                ],
+-            ],
+-        ]);
+-
+-        $manager = Mockery::mock(ExchangeManager::class);
+-        $manager->allows('forAccount')->andReturn($adapter);
+-
+-        $this->app->instance(ExchangeManager::class, $manager);
+-    }
+-}
++
++    public function test_admin_can_enable_bot_without_connection_test_gate(): void
++    {
++        $admin = $this->createAdmin();
++        $exchange = $this->createExchange();
++        $this->createSymbol($exchange, 'BTCUSDT');
++        $user = $this->createSubscribedUser();
++        $account = $this->createExchangeApiKey($user, $exchange);
++        $bot = $this->createBot($user, $account, [
++            'status' => 0,
++            'webhook_connection_status' => Bot::WEBHOOK_CONNECTION_PENDING,
++            'webhook_verified_at' => null,
++            'admin_activated_at' => null,
++        ]);
++
++        $this->mockExchangePositionLookup(['data' => ['positionAmt' => 0]]);
++
++        $response = $this
++            ->from(route('admin.trading-bots.bots', ['user' => $user->id]))
++            ->actingAs($admin, 'admin')
++            ->post(route('admin.trading-bots.bots.resume', $bot));
++
++        $response->assertRedirect(route('admin.trading-bots.bots', ['user' => $user->id]));
++
++        $bot->refresh();
++
++        $this->assertSame(1, (int) $bot->status);
++        $this->assertSame(Bot::WEBHOOK_CONNECTION_PENDING, $bot->webhook_connection_status);
++        $this->assertNotNull($bot->admin_activated_at);
++        $this->assertSame(Bot::POSITION_SYNC_READY, $bot->position_sync_state);
++    }
++
++    public function test_admin_can_enable_verified_bot_and_sync_existing_exchange_position(): void
++    {
++        $admin = $this->createAdmin();
++        $exchange = $this->createExchange();
++        $this->createSymbol($exchange, 'BTCUSDT');
++        $user = $this->createSubscribedUser();
++        $account = $this->createExchangeApiKey($user, $exchange);
++        $bot = $this->createBot($user, $account, [
++            'status' => 0,
++            'webhook_connection_status' => Bot::WEBHOOK_CONNECTION_VERIFIED,
++            'webhook_verified_at' => now()->subMinute(),
++            'admin_activated_at' => null,
++        ]);
++
++        $this->mockExchangePositionLookup(['data' => ['positionAmt' => 0.25]]);
++
++        $response = $this
++            ->from(route('admin.trading-bots.bots', ['user' => $user->id]))
++            ->actingAs($admin, 'admin')
++            ->post(route('admin.trading-bots.bots.resume', $bot));
++
++        $response->assertRedirect(route('admin.trading-bots.bots', ['user' => $user->id]));
++
++        $bot->refresh();
++
++        $this->assertSame(1, (int) $bot->status);
++        $this->assertNotNull($bot->admin_activated_at);
++        $this->assertSame(Bot::POSITION_SYNC_AWAITING_FLAT, $bot->position_sync_state);
++        $this->assertSame('long', $bot->inherited_position_type);
++    }
++
++    public function test_admin_deactivation_keeps_bot_verified(): void
++    {
++        $admin = $this->createAdmin();
++        $exchange = $this->createExchange();
++        $this->createSymbol($exchange, 'BTCUSDT');
++        $user = $this->createSubscribedUser();
++        $account = $this->createExchangeApiKey($user, $exchange);
++        $bot = $this->createBot($user, $account, [
++            'status' => 1,
++            'webhook_connection_status' => Bot::WEBHOOK_CONNECTION_VERIFIED,
++            'webhook_verified_at' => now()->subMinute(),
++            'admin_activated_at' => now()->subMinute(),
++        ]);
++
++        $response = $this
++            ->from(route('admin.trading-bots.bots', ['user' => $user->id]))
++            ->actingAs($admin, 'admin')
++            ->post(route('admin.trading-bots.bots.pause', $bot));
++
++        $response->assertRedirect(route('admin.trading-bots.bots', ['user' => $user->id]));
++
++        $bot->refresh();
++
++        $this->assertSame(0, (int) $bot->status);
++        $this->assertSame(Bot::WEBHOOK_CONNECTION_VERIFIED, $bot->webhook_connection_status);
++        $this->assertNotNull($bot->webhook_verified_at);
++        $this->assertNotNull($bot->admin_activated_at);
++    }
++
++    protected function mockExchangePositionLookup(array $positionResponse): void
++    {
++        $adapter = Mockery::mock(ExchangeAdapter::class);
++        $adapter->allows('position')->andReturn($positionResponse);
++        $adapter->allows('symbolInfo')->andReturn([
++            'filters' => [
++                [
++                    'filterType' => 'MARKET_LOT_SIZE',
++                    'minQty' => '0.001',
++                    'maxQty' => '1000',
++                    'stepSize' => '0.001',
++                ],
++            ],
++        ]);
++
++        $manager = Mockery::mock(ExchangeManager::class);
++        $manager->allows('forAccount')->andReturn($adapter);
++
++        $this->app->instance(ExchangeManager::class, $manager);
++    }
++}
+--- a/tests/Feature/TradingBots/FuturesParentSpotCopyCompatibilityTest.php
++++ b/tests/Feature/TradingBots/FuturesParentSpotCopyCompatibilityTest.php
+@@ -72,7 +72,7 @@
+             ->assertSessionHas('error');
+ 
+         $this->assertStringContainsString(
+-            'exactly 1x leverage',
++            'must use 1x leverage',
+             session('error') ?? ''
+         );
+ 
+@@ -174,7 +174,8 @@
+                 ],
+             ],
+         ]);
+-        $adapter->shouldReceive('latestPrice')->once()->andReturn('100');
++        // OPEN sizing and CLOSE minimum-notional checks each require a price.
++        $adapter->shouldReceive('latestPrice')->twice()->andReturn('100', '100');
+         $adapter->shouldReceive('placeMarketOrder')
+             ->twice()
+             ->withArgs(function ($account, array $order) use (&$submittedOrders): bool {
+--- a/tests/Unit/TradingBots/BotPositionCloseSyncHistoryTest.php
++++ b/tests/Unit/TradingBots/BotPositionCloseSyncHistoryTest.php
+@@ -978,6 +978,69 @@
+         $this->assertSame(0.2, data_get($position->closing_data, 'final_sync.data.opening_fee_total'));
+     }
+ 
++    public function test_sync_preserves_exchange_closed_pnl_when_funding_rows_need_window_filtering(): void
++    {
++        $exchange = $this->createExchange();
++        $this->createSymbol($exchange, 'BTCUSDT');
++        $user = $this->createSubscribedUser();
++        $account = $this->createExchangeApiKey($user, $exchange);
++        $bot = $this->createBot($user, $account, ['cumulative_pnl' => 0]);
++
++        $openedAt = now()->subMinutes(45);
++        $closeRequestedAt = now()->subMinute();
++        $insideWindow = now()->subMinutes(20)->timestamp * 1000;
++        $outsideWindow = now()->subDays(3)->timestamp * 1000;
++        $position = BotPosition::query()->create([
++            'bot_id' => $bot->id,
++            'side' => 'buy',
++            'type' => 'long',
++            'price_entry' => 100,
++            'contracts' => 1,
++            'pnl' => 0,
++            'opening_data' => ['status' => 'open'],
++            'closing_data' => ['status' => 'submitted'],
++            'close_status' => BotPosition::CLOSE_STATUS_PENDING_SYNC,
++            'close_client_order_id' => 'bybit-close-client',
++            'close_exchange_order_id' => 'bybit-close-order',
++            'close_requested_at' => $closeRequestedAt,
++        ]);
++        BotPosition::query()->whereKey($position->id)->update([
++            'created_at' => $openedAt,
++            'updated_at' => $openedAt,
++        ]);
++        $position->refresh();
++
++        $adapter = Mockery::mock(ExchangeAdapter::class);
++        $adapter->shouldReceive('closeOrderDetails')->once()->andReturn([
++            'ok' => true,
++            'status' => 'success',
++            'data' => [
++                'price_exit' => 110.0,
++                'net_pnl' => 9.25,
++                'net_pnl_source' => 'exchange_closed_pnl',
++                'closing_pnl' => 9.25,
++                'fee_total' => 0.5,
++                'fee_asset' => 'USDT',
++                'funding_fee_total' => -0.9,
++                'funding_fee_rows' => [
++                    ['time' => $insideWindow, 'income' => -0.2, 'asset' => 'USDT', 'symbol' => 'BTCUSDT'],
++                    ['time' => $outsideWindow, 'income' => -0.7, 'asset' => 'USDT', 'symbol' => 'BTCUSDT'],
++                ],
++                'exchange_order_id' => 'bybit-close-order',
++                'client_order_id' => 'bybit-close-client',
++            ],
++        ]);
++        $manager = Mockery::mock(ExchangeManager::class);
++        $manager->shouldReceive('forAccount')->once()->andReturn($adapter);
++
++        $result = (new BotPositionCloseSyncService($manager))->sync($position);
++        $position->refresh();
++        $this->assertSame('synced', $result);
++        $this->assertSame('9.25000000', $position->pnl);
++        $this->assertSame(-0.2, data_get($position->closing_data, 'final_sync.data.funding_fee_total'));
++        $this->assertSame('exchange_closed_pnl', data_get($position->closing_data, 'final_sync.data.net_pnl_source'));
++    }
++
+     public function test_sync_reconciles_binance_commission_rows_with_position_lifecycle_window(): void
+     {
+         $exchange = $this->createExchange();
+--- a/tests/Unit/TradingBots/BybitFuturesAdapterTest.php
++++ b/tests/Unit/TradingBots/BybitFuturesAdapterTest.php
+@@ -927,12 +927,76 @@
+         $this->assertSame(68000.0, $response['data']['price_exit']);
+         $this->assertSame(0.02, $response['data']['executed_qty']);
+         $this->assertSame(1360.0, $response['data']['quote_qty']);
+-        $this->assertSame(11.524, $response['data']['net_pnl']);
++        // Bybit closedPnl already includes close fees; do not subtract 0.816 again.
++        $this->assertSame(12.34, $response['data']['net_pnl']);
++        $this->assertSame('exchange_closed_pnl', $response['data']['net_pnl_source']);
+         $this->assertSame(12.34, $response['data']['closing_pnl']);
+         $this->assertSame(0.816, $response['data']['fee_total']);
+         $this->assertSame('USDT', $response['data']['fee_asset']);
+         $this->assertSame('/v5/execution/list', $history[1]['request']->getUri()->getPath());
+         $this->assertSame('/v5/position/closed-pnl', $history[2]['request']->getUri()->getPath());
++    }
++
++    public function test_close_order_details_keeps_bybit_closed_pnl_authoritative_when_funding_rows_exist(): void
++    {
++        $startMs = 1779706800000;
++        $endMs = 1779706860000;
++        $adapter = $this->makeAdapter([
++            $this->jsonResponse([
++                'retCode' => 0,
++                'result' => ['list' => [[
++                    'orderId' => 'bybit-funded-close',
++                    'orderLinkId' => 'client-funded-close',
++                    'orderStatus' => 'Filled',
++                    'avgPrice' => '68000',
++                    'cumExecQty' => '0.02',
++                    'createdTime' => (string) $startMs,
++                    'updatedTime' => (string) $endMs,
++                ]]],
++            ]),
++            $this->jsonResponse([
++                'retCode' => 0,
++                'result' => ['list' => [[
++                    'orderId' => 'bybit-funded-close',
++                    'execPrice' => '68000',
++                    'execQty' => '0.02',
++                    'execValue' => '1360',
++                    'execFee' => '0.816',
++                    'feeCurrency' => 'USDT',
++                    'execTime' => (string) $endMs,
++                ]]],
++            ]),
++            $this->jsonResponse([
++                'retCode' => 0,
++                'result' => ['list' => [[
++                    'orderId' => 'bybit-funded-close',
++                    'closedPnl' => '12.34',
++                    'closedSize' => '0.02',
++                    'closeFee' => '0.816',
++                    'createdTime' => (string) $startMs,
++                    'updatedTime' => (string) $endMs,
++                ]]],
++            ]),
++            $this->jsonResponse([
++                'retCode' => 0,
++                'result' => ['list' => [[
++                    'symbol' => 'BTCUSDT',
++                    'transactionTime' => (string) ($startMs + 10000),
++                    'funding' => '-0.25',
++                    'currency' => 'USDT',
++                ]]],
++            ]),
++        ]);
++
++        $result = $adapter->closeOrderDetails($this->account(), 'BTCUSDT', 'client-funded-close');
++
++        $this->assertTrue($result['ok']);
++        $this->assertSame('success', $result['status']);
++        $this->assertSame(12.34, $result['data']['net_pnl']);
++        $this->assertSame(12.34, $result['data']['closing_pnl']);
++        $this->assertSame(-0.25, $result['data']['funding_fee_total']);
++        $this->assertSame(0.816, $result['data']['fee_total']);
++        $this->assertSame('exchange_closed_pnl', $result['data']['net_pnl_source']);
+     }
+ 
+     public function test_close_order_details_returns_pending_when_closed_pnl_row_is_not_available_yet(): void
+--- a/tests/Unit/TradingBots/SymbolServiceTest.php
++++ b/tests/Unit/TradingBots/SymbolServiceTest.php
+@@ -1,297 +1,298 @@
+-<?php
+-
+-namespace Tests\Unit\TradingBots;
+-
+-use App\Models\Exchange;
+-use App\Models\Symbol;
+-use App\Services\TradingBots\SymbolService;
+-use Tests\Concerns\UsesMinimalTradingBotSchema;
+-use Tests\TestCase;
+-
+-class SymbolServiceTest extends TestCase
+-{
+-    use UsesMinimalTradingBotSchema;
+-
+-    protected function setUp(): void
+-    {
+-        parent::setUp();
+-
+-        $this->bootMinimalTradingBotSchema();
+-    }
+-
+-    public function test_metadata_for_bot_falls_back_to_related_exchange_symbol_when_exact_exchange_symbol_is_missing(): void
+-    {
+-        $legacyExchange = $this->createExchange([
+-            'name' => 'Binance',
+-        ]);
+-        $futuresExchange = $this->createExchange([
+-            'name' => 'Binance Futures',
+-        ]);
+-
+-        Symbol::query()->create([
+-            'exchange_id' => $legacyExchange->id,
+-            'name' => 'Bitcoin',
+-            'symbol' => 'BTCUSDT',
+-            'quantity_decimal' => 3,
+-            'quantity_min' => 0.001,
+-            'price_decimal' => 2,
+-            'logo_url' => 'https://example.com/btc-legacy-logo.png',
+-            'is_enabled' => true,
+-        ]);
+-
+-        $user = $this->createSubscribedUser();
+-        $account = $this->createExchangeApiKey($user, $futuresExchange);
+-        $bot = $this->createBot($user, $account, [
+-            'symbol' => 'BTCUSDT',
+-        ]);
+-
+-        $service = app(SymbolService::class);
+-
+-        $symbolInfo = $service->metadataForBot($bot);
+-        $batchedSymbolInfo = $service->metadataForBots(collect([$bot]))->get($bot->id);
+-
+-        $this->assertNotNull($symbolInfo);
+-        $this->assertSame('https://example.com/btc-legacy-logo.png', $symbolInfo->logo_url);
+-        $this->assertNotNull($batchedSymbolInfo);
+-        $this->assertSame('https://example.com/btc-legacy-logo.png', $batchedSymbolInfo->logo_url);
+-    }
+-
+-    public function test_metadata_for_bot_prefers_exact_exchange_symbol_over_family_fallback(): void
+-    {
+-        $legacyExchange = $this->createExchange([
+-            'name' => 'Binance',
+-        ]);
+-        $futuresExchange = $this->createExchange([
+-            'name' => 'Binance Futures',
+-        ]);
+-
+-        Symbol::query()->create([
+-            'exchange_id' => $legacyExchange->id,
+-            'name' => 'Bitcoin',
+-            'symbol' => 'BTCUSDT',
+-            'quantity_decimal' => 3,
+-            'quantity_min' => 0.001,
+-            'price_decimal' => 2,
+-            'logo_url' => 'https://example.com/btc-legacy-logo.png',
+-            'is_enabled' => true,
+-        ]);
+-
+-        Symbol::query()->create([
+-            'exchange_id' => $futuresExchange->id,
+-            'name' => 'Bitcoin Futures',
+-            'symbol' => 'BTCUSDT',
+-            'quantity_decimal' => 3,
+-            'quantity_min' => 0.001,
+-            'price_decimal' => 2,
+-            'logo_url' => 'https://example.com/btc-futures-logo.png',
+-            'is_enabled' => true,
+-        ]);
+-
+-        $user = $this->createSubscribedUser();
+-        $account = $this->createExchangeApiKey($user, $futuresExchange);
+-        $bot = $this->createBot($user, $account, [
+-            'symbol' => 'BTCUSDT',
+-        ]);
+-
+-        $symbolInfo = app(SymbolService::class)->metadataForBot($bot);
+-
+-        $this->assertNotNull($symbolInfo);
+-        $this->assertSame('https://example.com/btc-futures-logo.png', $symbolInfo->logo_url);
+-    }
+-
+-    public function test_metadata_for_bot_uses_vendor_metadata_for_related_exchange_symbol_when_display_name_changes(): void
+-    {
+-        $legacyExchange = $this->createExchange([
+-            'name' => 'Binance',
+-        ]);
+-        $futuresExchange = $this->createExchange([
+-            'name' => 'Primary Futures Venue',
+-            'driver' => Exchange::DRIVER_BINANCE_FUTURES,
+-            'vendor' => Exchange::VENDOR_BINANCE,
+-            'market_type' => Exchange::MARKET_TYPE_FUTURES,
+-        ]);
+-
+-        Symbol::query()->create([
+-            'exchange_id' => $legacyExchange->id,
+-            'name' => 'Bitcoin',
+-            'symbol' => 'BTCUSDT',
+-            'quantity_decimal' => 3,
+-            'quantity_min' => 0.001,
+-            'price_decimal' => 2,
+-            'logo_url' => 'https://example.com/btc-vendor-logo.png',
+-            'is_enabled' => true,
+-        ]);
+-
+-        $user = $this->createSubscribedUser();
+-        $account = $this->createExchangeApiKey($user, $futuresExchange);
+-        $bot = $this->createBot($user, $account, [
+-            'symbol' => 'BTCUSDT',
+-        ]);
+-
+-        $symbolInfo = app(SymbolService::class)->metadataForBot($bot);
+-
+-        $this->assertNotNull($symbolInfo);
+-        $this->assertSame('https://example.com/btc-vendor-logo.png', $symbolInfo->logo_url);
+-    }
+-
+-    public function test_enabled_names_prefers_symbol_column_for_bot_and_account_forms(): void
+-    {
+-        $exchange = $this->createExchange([
+-            'name' => 'Binance Futures',
+-        ]);
+-
+-        Symbol::query()->create([
+-            'exchange_id' => $exchange->id,
+-            'name' => 'VIRTUALS PROTOCOL',
+-            'symbol' => 'VIRTUALUSDT',
+-            'quantity_decimal' => 3,
+-            'quantity_min' => 0.001,
+-            'price_decimal' => 2,
+-            'is_enabled' => true,
+-        ]);
+-
+-        $enabled = app(SymbolService::class)->enabledNames();
+-
+-        $this->assertContains('VIRTUALUSDT', $enabled);
+-        $this->assertNotContains('VIRTUALS PROTOCOL', $enabled);
+-    }
+-
+-    public function test_enabled_options_keeps_same_symbol_for_multiple_exchanges(): void
+-    {
+-        $binanceExchange = $this->createExchange([
+-            'name' => 'Binance Futures',
+-            'driver' => Exchange::DRIVER_BINANCE_FUTURES,
+-            'vendor' => Exchange::VENDOR_BINANCE,
+-            'market_type' => Exchange::MARKET_TYPE_FUTURES,
+-        ]);
+-        $okxExchange = $this->createExchange([
+-            'name' => 'OKX Futures',
+-            'driver' => Exchange::DRIVER_OKX_FUTURES,
+-            'vendor' => Exchange::VENDOR_OKX,
+-            'market_type' => Exchange::MARKET_TYPE_FUTURES,
+-        ]);
+-
+-        Symbol::query()->create([
+-            'exchange_id' => $binanceExchange->id,
+-            'name' => 'BTCUSDT',
+-            'symbol' => 'BTCUSDT',
+-            'is_enabled' => true,
+-        ]);
+-        Symbol::query()->create([
+-            'exchange_id' => $okxExchange->id,
+-            'name' => 'BTCUSDT',
+-            'symbol' => 'BTCUSDT',
+-            'is_enabled' => true,
+-        ]);
+-
+-        $options = app(SymbolService::class)->enabledOptions();
+-        $exchangeIdsForBtc = $options
+-            ->filter(fn (array $option) => $option['value'] === 'BTCUSDT')
+-            ->pluck('exchange_id')
+-            ->map(fn ($id) => (int) $id)
+-            ->sort()
+-            ->values()
+-            ->all();
+-
+-        $this->assertSame(
+-            collect([$binanceExchange->id, $okxExchange->id])->sort()->values()->all(),
+-            $exchangeIdsForBtc
+-        );
+-    }
+-
+-    public function test_enabled_names_falls_back_to_name_when_symbol_column_is_empty(): void
+-    {
+-        $exchange = $this->createExchange([
+-            'name' => 'Binance Futures',
+-        ]);
+-
+-        Symbol::query()->create([
+-            'exchange_id' => $exchange->id,
+-            'name' => 'DOGEUSDT',
+-            'symbol' => null,
+-            'quantity_decimal' => 3,
+-            'quantity_min' => 0.001,
+-            'price_decimal' => 2,
+-            'is_enabled' => true,
+-        ]);
+-
+-        $enabled = app(SymbolService::class)->enabledNames();
+-
+-        $this->assertContains('DOGEUSDT', $enabled);
+-    }
+-
+-    public function test_enabled_symbols_are_ordered_by_ranking_before_name(): void
+-    {
+-        $exchange = $this->createExchange([
+-            'name' => 'Binance Futures',
+-        ]);
+-
+-        Symbol::query()->create([
+-            'exchange_id' => $exchange->id,
+-            'name' => 'SOLUSDT',
+-            'symbol' => 'SOLUSDT',
+-            'ranking' => 2,
+-            'is_enabled' => true,
+-        ]);
+-
+-        Symbol::query()->create([
+-            'exchange_id' => $exchange->id,
+-            'name' => 'BTCUSDT',
+-            'symbol' => 'BTCUSDT',
+-            'ranking' => 1,
+-            'is_enabled' => true,
+-        ]);
+-
+-        Symbol::query()->create([
+-            'exchange_id' => $exchange->id,
+-            'name' => 'ADAUSDT',
+-            'symbol' => 'ADAUSDT',
+-            'ranking' => null,
+-            'is_enabled' => true,
+-        ]);
+-
+-        $symbols = app(SymbolService::class)
+-            ->enabledForExchange($exchange)
+-            ->pluck('symbol')
+-            ->all();
+-
+-        $this->assertSame(['BTCUSDT', 'SOLUSDT', 'ADAUSDT'], $symbols);
+-    }
+-
+-    public function test_ensure_exchange_defaults_seeds_missing_symbols_for_target_exchange(): void
+-    {
+-        $binanceExchange = $this->createExchange([
+-            'name' => 'Binance Futures',
+-            'driver' => Exchange::DRIVER_BINANCE_FUTURES,
+-            'vendor' => Exchange::VENDOR_BINANCE,
+-            'market_type' => Exchange::MARKET_TYPE_FUTURES,
+-        ]);
+-        $bybitSpotExchange = $this->createExchange([
+-            'name' => 'Bybit Spot',
+-            'driver' => Exchange::DRIVER_BYBIT_SPOT,
+-            'vendor' => Exchange::VENDOR_BYBIT,
+-            'market_type' => Exchange::MARKET_TYPE_SPOT,
+-        ]);
+-
+-        Symbol::query()->create([
+-            'exchange_id' => $binanceExchange->id,
+-            'name' => 'BTCUSDT',
+-            'symbol' => 'BTCUSDT',
+-            'is_enabled' => true,
+-        ]);
+-
+-        $service = app(SymbolService::class);
+-        $service->ensureExchangeDefaults($bybitSpotExchange);
+-
+-        $bybitSymbols = Symbol::query()
+-            ->where('exchange_id', $bybitSpotExchange->id)
+-            ->pluck('symbol')
+-            ->map(fn ($symbol) => strtoupper(trim((string) $symbol)))
+-            ->values()
+-            ->all();
+-
+-        $this->assertContains('BTCUSDT', $bybitSymbols);
+-        $this->assertContains('ETHUSDT', $bybitSymbols);
+-        $this->assertContains('SOLUSDT', $bybitSymbols);
+-    }
+-}
++<?php
++
++namespace Tests\Unit\TradingBots;
++
++use App\Models\Exchange;
++use App\Models\Symbol;
++use App\Services\TradingBots\SymbolService;
++use Tests\Concerns\UsesMinimalTradingBotSchema;
++use Tests\TestCase;
++
++class SymbolServiceTest extends TestCase
++{
++    use UsesMinimalTradingBotSchema;
++
++    protected function setUp(): void
++    {
++        parent::setUp();
++
++        $this->bootMinimalTradingBotSchema();
++    }
++
++    public function test_metadata_for_bot_falls_back_to_related_exchange_symbol_when_exact_exchange_symbol_is_missing(): void
++    {
++        $legacyExchange = $this->createExchange([
++            'name' => 'Binance',
++        ]);
++        $futuresExchange = $this->createExchange([
++            'name' => 'Binance Futures',
++        ]);
++
++        Symbol::query()->create([
++            'exchange_id' => $legacyExchange->id,
++            'name' => 'Bitcoin',
++            'symbol' => 'BTCUSDT',
++            'quantity_decimal' => 3,
++            'quantity_min' => 0.001,
++            'price_decimal' => 2,
++            'logo_url' => 'https://example.com/btc-legacy-logo.png',
++            'is_enabled' => true,
++        ]);
++
++        $user = $this->createSubscribedUser();
++        $account = $this->createExchangeApiKey($user, $futuresExchange);
++        $bot = $this->createBot($user, $account, [
++            'symbol' => 'BTCUSDT',
++        ]);
++
++        $service = app(SymbolService::class);
++
++        $symbolInfo = $service->metadataForBot($bot);
++        $batchedSymbolInfo = $service->metadataForBots(collect([$bot]))->get($bot->id);
++
++        $this->assertNotNull($symbolInfo);
++        $this->assertSame('https://example.com/btc-legacy-logo.png', $symbolInfo->logo_url);
++        $this->assertNotNull($batchedSymbolInfo);
++        $this->assertSame('https://example.com/btc-legacy-logo.png', $batchedSymbolInfo->logo_url);
++    }
++
++    public function test_metadata_for_bot_prefers_exact_exchange_symbol_over_family_fallback(): void
++    {
++        $legacyExchange = $this->createExchange([
++            'name' => 'Binance',
++        ]);
++        $futuresExchange = $this->createExchange([
++            'name' => 'Binance Futures',
++        ]);
++
++        Symbol::query()->create([
++            'exchange_id' => $legacyExchange->id,
++            'name' => 'Bitcoin',
++            'symbol' => 'BTCUSDT',
++            'quantity_decimal' => 3,
++            'quantity_min' => 0.001,
++            'price_decimal' => 2,
++            'logo_url' => 'https://example.com/btc-legacy-logo.png',
++            'is_enabled' => true,
++        ]);
++
++        Symbol::query()->create([
++            'exchange_id' => $futuresExchange->id,
++            'name' => 'Bitcoin Futures',
++            'symbol' => 'BTCUSDT',
++            'quantity_decimal' => 3,
++            'quantity_min' => 0.001,
++            'price_decimal' => 2,
++            'logo_url' => 'https://example.com/btc-futures-logo.png',
++            'is_enabled' => true,
++        ]);
++
++        $user = $this->createSubscribedUser();
++        $account = $this->createExchangeApiKey($user, $futuresExchange);
++        $bot = $this->createBot($user, $account, [
++            'symbol' => 'BTCUSDT',
++        ]);
++
++        $symbolInfo = app(SymbolService::class)->metadataForBot($bot);
++
++        $this->assertNotNull($symbolInfo);
++        $this->assertSame('https://example.com/btc-futures-logo.png', $symbolInfo->logo_url);
++    }
++
++    public function test_metadata_for_bot_uses_vendor_metadata_for_related_exchange_symbol_when_display_name_changes(): void
++    {
++        $legacyExchange = $this->createExchange([
++            'name' => 'Binance',
++        ]);
++        $futuresExchange = $this->createExchange([
++            'name' => 'Primary Futures Venue',
++            'driver' => Exchange::DRIVER_BINANCE_FUTURES,
++            'vendor' => Exchange::VENDOR_BINANCE,
++            'market_type' => Exchange::MARKET_TYPE_FUTURES,
++        ]);
++
++        Symbol::query()->create([
++            'exchange_id' => $legacyExchange->id,
++            'name' => 'Bitcoin',
++            'symbol' => 'BTCUSDT',
++            'quantity_decimal' => 3,
++            'quantity_min' => 0.001,
++            'price_decimal' => 2,
++            'logo_url' => 'https://example.com/btc-vendor-logo.png',
++            'is_enabled' => true,
++        ]);
++
++        $user = $this->createSubscribedUser();
++        $account = $this->createExchangeApiKey($user, $futuresExchange);
++        $bot = $this->createBot($user, $account, [
++            'symbol' => 'BTCUSDT',
++        ]);
++
++        $symbolInfo = app(SymbolService::class)->metadataForBot($bot);
++
++        $this->assertNotNull($symbolInfo);
++        $this->assertSame('https://example.com/btc-vendor-logo.png', $symbolInfo->logo_url);
++    }
++
++    public function test_enabled_names_prefers_symbol_column_for_bot_and_account_forms(): void
++    {
++        $exchange = $this->createExchange([
++            'name' => 'Binance Futures',
++        ]);
++
++        Symbol::query()->create([
++            'exchange_id' => $exchange->id,
++            'name' => 'VIRTUALS PROTOCOL',
++            'symbol' => 'VIRTUALUSDT',
++            'quantity_decimal' => 3,
++            'quantity_min' => 0.001,
++            'price_decimal' => 2,
++            'is_enabled' => true,
++        ]);
++
++        $enabled = app(SymbolService::class)->enabledNames();
++
++        $this->assertContains('VIRTUALUSDT', $enabled);
++        $this->assertNotContains('VIRTUALS PROTOCOL', $enabled);
++    }
++
++    public function test_enabled_options_keeps_same_symbol_for_multiple_exchanges(): void
++    {
++        $binanceExchange = $this->createExchange([
++            'name' => 'Binance Futures',
++            'driver' => Exchange::DRIVER_BINANCE_FUTURES,
++            'vendor' => Exchange::VENDOR_BINANCE,
++            'market_type' => Exchange::MARKET_TYPE_FUTURES,
++        ]);
++        $okxExchange = $this->createExchange([
++            'name' => 'OKX Futures',
++            'driver' => Exchange::DRIVER_OKX_FUTURES,
++            'vendor' => Exchange::VENDOR_OKX,
++            'market_type' => Exchange::MARKET_TYPE_FUTURES,
++        ]);
++
++        Symbol::query()->create([
++            'exchange_id' => $binanceExchange->id,
++            'name' => 'BTCUSDT',
++            'symbol' => 'BTCUSDT',
++            'is_enabled' => true,
++        ]);
++        Symbol::query()->create([
++            'exchange_id' => $okxExchange->id,
++            'name' => 'BTCUSDT',
++            'symbol' => 'BTCUSDT',
++            'is_enabled' => true,
++        ]);
++
++        $options = app(SymbolService::class)->enabledOptions();
++        $btcOptions = $options->where('value', 'BTCUSDT')->values();
++        // Exactly one logical symbol, with all compatible exchanges retained.
++        $this->assertCount(1, $btcOptions);
++        $exchangeIdsForBtc = collect($btcOptions->first()['exchange_ids'])
++            ->map(fn ($id) => (int) $id)
++            ->sort()
++            ->values()
++            ->all();
++
++        $this->assertSame(
++            collect([$binanceExchange->id, $okxExchange->id])->sort()->values()->all(),
++            $exchangeIdsForBtc
++        );
++    }
++
++    public function test_enabled_names_falls_back_to_name_when_symbol_column_is_empty(): void
++    {
++        $exchange = $this->createExchange([
++            'name' => 'Binance Futures',
++        ]);
++
++        Symbol::query()->create([
++            'exchange_id' => $exchange->id,
++            'name' => 'DOGEUSDT',
++            'symbol' => null,
++            'quantity_decimal' => 3,
++            'quantity_min' => 0.001,
++            'price_decimal' => 2,
++            'is_enabled' => true,
++        ]);
++
++        $enabled = app(SymbolService::class)->enabledNames();
++
++        $this->assertContains('DOGEUSDT', $enabled);
++    }
++
++    public function test_enabled_symbols_are_ordered_by_ranking_before_name(): void
++    {
++        $exchange = $this->createExchange([
++            'name' => 'Binance Futures',
++        ]);
++
++        Symbol::query()->create([
++            'exchange_id' => $exchange->id,
++            'name' => 'SOLUSDT',
++            'symbol' => 'SOLUSDT',
++            'ranking' => 2,
++            'is_enabled' => true,
++        ]);
++
++        Symbol::query()->create([
++            'exchange_id' => $exchange->id,
++            'name' => 'BTCUSDT',
++            'symbol' => 'BTCUSDT',
++            'ranking' => 1,
++            'is_enabled' => true,
++        ]);
++
++        Symbol::query()->create([
++            'exchange_id' => $exchange->id,
++            'name' => 'ADAUSDT',
++            'symbol' => 'ADAUSDT',
++            'ranking' => null,
++            'is_enabled' => true,
++        ]);
++
++        $symbols = app(SymbolService::class)
++            ->enabledForExchange($exchange)
++            ->pluck('symbol')
++            ->all();
++
++        $this->assertSame(['BTCUSDT', 'SOLUSDT', 'ADAUSDT'], $symbols);
++    }
++
++    public function test_ensure_exchange_defaults_seeds_missing_symbols_for_target_exchange(): void
++    {
++        $binanceExchange = $this->createExchange([
++            'name' => 'Binance Futures',
++            'driver' => Exchange::DRIVER_BINANCE_FUTURES,
++            'vendor' => Exchange::VENDOR_BINANCE,
++            'market_type' => Exchange::MARKET_TYPE_FUTURES,
++        ]);
++        $bybitSpotExchange = $this->createExchange([
++            'name' => 'Bybit Spot',
++            'driver' => Exchange::DRIVER_BYBIT_SPOT,
++            'vendor' => Exchange::VENDOR_BYBIT,
++            'market_type' => Exchange::MARKET_TYPE_SPOT,
++        ]);
++
++        Symbol::query()->create([
++            'exchange_id' => $binanceExchange->id,
++            'name' => 'BTCUSDT',
++            'symbol' => 'BTCUSDT',
++            'is_enabled' => true,
++        ]);
++
++        $service = app(SymbolService::class);
++        $service->ensureExchangeDefaults($bybitSpotExchange);
++
++        $bybitSymbols = Symbol::query()
++            ->where('exchange_id', $bybitSpotExchange->id)
++            ->pluck('symbol')
++            ->map(fn ($symbol) => strtoupper(trim((string) $symbol)))
++            ->values()
++            ->all();
++
++        $this->assertContains('BTCUSDT', $bybitSymbols);
++        $this->assertContains('ETHUSDT', $bybitSymbols);
++        $this->assertContains('SOLUSDT', $bybitSymbols);
++    }
++}

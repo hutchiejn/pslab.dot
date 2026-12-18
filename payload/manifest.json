@@ -1,0 +1,15 @@
+{
+  "source_zip": "pscriptlab - for gpt(20261015-061137).zip",
+  "created_date": "2026-10-15",
+  "purpose": "SL/TP regression test expectation alignment only",
+  "files": {
+    "Application/tests/Feature/TradingBots/ScheduledOpenPositionSpecificSlTpTest.php": {
+      "baseline_sha256": "8fb44a735085a108d4b9a31da1dff882ec49f1a3b7582ce39fc9ee6651d29ed3",
+      "patched_sha256": "e507304eca5985c9c4c3c065aa46871715586c782308661738ec58aba9f81d48"
+    },
+    "Application/tests/Feature/TradingBots/SlTpDurableCloseBindingTest.php": {
+      "baseline_sha256": "aca29e9d64ac607f14daaf8a57c1d0ea51e24091a90e67e99e964694e2a67f12",
+      "patched_sha256": "f23e0a003e833e78d8ce53d316ffb6492800d4e40d9eee8b868374f38131f50e"
+    }
+  }
+}

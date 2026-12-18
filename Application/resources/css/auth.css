@@ -1,0 +1,5 @@
+/* Auth Bundle CSS Entry Point */
+/* Imports styles for login and registration pages */
+
+@import '../../../assets/auth/css/app.css';
+@import '../../../assets/main/css/light-theme.css';

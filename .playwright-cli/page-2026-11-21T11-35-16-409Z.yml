@@ -1,0 +1,121 @@
+- generic [active] [ref=f6e1]:
+  - link "Skip to main content" [ref=f6e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - generic [ref=f6e5]:
+    - link [ref=f6e6] [cursor=pointer]:
+      - /url: http://pscriptlab.test
+      - img "Tradeless" [ref=f6e7]
+    - button "Toggle navigation menu" [ref=f6e9] [cursor=pointer]
+  - main [ref=f6e14]:
+    - generic [ref=f6e18]:
+      - generic [ref=f6e19]:
+        - heading "About Tradeless" [level=1] [ref=f6e20]
+        - paragraph [ref=f6e21]: We connect your TradingView alerts to your exchange accounts so you can automate execution, monitor your bots, and privately share automations. You choose the signals, position sizes, and risk rules. Each user trades through their own exchange credentials and capital.
+        - link "Trading Resources " [ref=f6e23] [cursor=pointer]:
+          - /url: http://pscriptlab.test/blog
+          - text: Trading Resources
+          - generic [ref=f6e24]: 
+      - img "Tradeless" [ref=f6e28]
+    - generic [ref=f6e30]:
+      - heading "Our Core Values" [level=2] [ref=f6e32]
+      - generic [ref=f6e33]:
+        - tablist [ref=f6e34]:
+          - tab "Transparency" [selected] [ref=f6e35] [cursor=pointer]
+          - tab "Innovation" [ref=f6e36] [cursor=pointer]
+          - tab "Integrity" [ref=f6e37] [cursor=pointer]
+          - tab "Community" [ref=f6e38] [cursor=pointer]
+        - generic [ref=f6e39]:
+          - tabpanel "Transparency" [ref=f6e40]:
+            - generic [ref=f6e41]:
+              - generic [ref=f6e42]: 
+              - heading "Radical Transparency" [level=3] [ref=f6e44]
+              - paragraph [ref=f6e45]: Clear rules and visible activity help you understand what your automation is doing. Review webhook events, execution history, positions, and performance alongside the bot settings you control.
+          - text:   
+    - generic [ref=f6e47]:
+      - heading "What Sets Us Apart" [level=2] [ref=f6e49]
+      - generic [ref=f6e50]:
+        - generic [ref=f6e52]:
+          - generic [ref=f6e53]: 
+          - heading "24/7 Market Coverage" [level=3] [ref=f6e56]
+          - paragraph [ref=f6e57]: Run configured bots across supported symbols and spot or futures markets, subject to your plan and exchange capabilities.
+        - generic [ref=f6e59]:
+          - generic [ref=f6e60]: 
+          - heading "Professional Grade" [level=3] [ref=f6e63]
+          - paragraph [ref=f6e64]: Configure position sizing, leverage, stop loss, take profit, and scheduled actions, then review executions and bot activity in one place.
+        - generic [ref=f6e66]:
+          - generic [ref=f6e67]: 
+          - heading "Growing Community" [level=3] [ref=f6e70]
+          - paragraph [ref=f6e71]: Share a bot privately with other Tradeless users. Each copier connects their own exchange account and chooses their own investment settings.
+        - generic [ref=f6e73]:
+          - generic [ref=f6e74]: 
+          - heading "Global Support" [level=3] [ref=f6e77]
+          - paragraph [ref=f6e78]: Wherever you trade, our platform is built to be accessible and useful for traders working across different time zones and schedules.
+        - generic [ref=f6e80]:
+          - generic [ref=f6e81]: 
+          - heading "Seamless Integration" [level=3] [ref=f6e84]
+          - paragraph [ref=f6e85]: Connect TradingView strategy or indicator alerts to your bot's secure webhook, then let the bot apply its execution and risk rules.
+        - generic [ref=f6e87]:
+          - generic [ref=f6e88]: 
+          - heading "Trading Education" [level=3] [ref=f6e91]
+          - paragraph [ref=f6e92]: We believe better tools work best when paired with better understanding. Our platform supports traders who want to improve not just their setup, but also their decision-making process.
+    - generic [ref=f6e95]:
+      - heading "Ready to elevate your trading?" [level=2] [ref=f6e96]
+      - paragraph [ref=f6e97]: Choose a plan, connect your exchange, and configure a bot to run your TradingView alerts with the execution controls you choose.
+      - link "See Pricing" [ref=f6e99] [cursor=pointer]:
+        - /url: http://pscriptlab.test/pricing
+  - contentinfo [ref=f6e100]:
+    - generic [ref=f6e103]:
+      - generic [ref=f6e104]: © 2026 Tradeless
+      - generic [ref=f6e105]:
+        - link "About Us" [ref=f6e106] [cursor=pointer]:
+          - /url: http://pscriptlab.test/about
+        - generic [ref=f6e107]: "|"
+        - link "Terms of Service" [ref=f6e108] [cursor=pointer]:
+          - /url: http://pscriptlab.test/terms
+        - generic [ref=f6e109]: "|"
+        - link "Privacy Policy" [ref=f6e110] [cursor=pointer]:
+          - /url: http://pscriptlab.test/privacy
+        - generic [ref=f6e111]: "|"
+        - link "Refund Policy" [ref=f6e112] [cursor=pointer]:
+          - /url: http://pscriptlab.test/refund
+        - generic [ref=f6e113]: "|"
+        - link "Disclaimer" [ref=f6e114] [cursor=pointer]:
+          - /url: http://pscriptlab.test/disclaimer
+  - generic [ref=f6e115]:
+    - generic [ref=f6e117]:
+      - generic [ref=f6e118] [cursor=pointer]
+      - generic [ref=f6e119]:
+        - generic [ref=f6e120] [cursor=pointer]: 
+        - text: 
+        - generic [ref=f6e121] [cursor=pointer]: 
+        - text: 
+        - generic [ref=f6e122] [cursor=pointer]:
+          - generic: 
+          - generic [ref=f6e123]: "10"
+        - generic [ref=f6e124] [cursor=pointer]:
+          - generic: 
+          - generic [ref=f6e125]: "8"
+        - generic [ref=f6e126] [cursor=pointer]:
+          - generic: 
+          - generic [ref=f6e127]: "35"
+        - text:  
+      - generic [ref=f6e128]:
+        - generic [ref=f6e129] [cursor=pointer]
+        - generic [ref=f6e130] [cursor=pointer]
+        - generic [ref=f6e131] [cursor=pointer]: 
+        - generic [ref=f6e132] [cursor=pointer]
+        - generic [ref=f6e133] [cursor=pointer]: 
+        - generic [ref=f6e134] [cursor=pointer]:
+          - generic: 
+          - generic: 893ms
+        - generic [ref=f6e135]:
+          - generic: 
+          - generic: 5MB
+        - generic [ref=f6e136]:
+          - generic: 
+          - generic: 10.x
+        - generic [ref=f6e137] [cursor=pointer]:
+          - generic: 
+          - generic: GET about
+    - text:                                                                                          
+  - text: 

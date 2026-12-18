@@ -1,0 +1,417 @@
+.log-viewer {
+    --log-accent: #18794e;
+    --log-ink: #17211c;
+    --log-muted: #66736d;
+    --log-line: #dfe6e2;
+    --log-surface: #f5f8f6;
+    --log-code: #111916;
+    color: var(--log-ink);
+    max-width: 1680px;
+    margin: 0 auto 3rem;
+}
+
+.log-viewer__masthead {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: .5rem 0 1.5rem;
+    border-bottom: 1px solid var(--log-line);
+}
+
+.log-viewer__masthead h1 {
+    margin: .2rem 0 .45rem;
+    font-size: clamp(1.8rem, 3vw, 2.65rem);
+    letter-spacing: -.045em;
+}
+
+.log-viewer__masthead p {
+    margin: 0;
+    color: var(--log-muted);
+}
+
+.log-viewer__kicker {
+    color: var(--log-accent) !important;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.log-viewer__actions,
+.log-filters__buttons,
+.log-pagination {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+}
+
+.log-file-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .65rem 1.5rem;
+    padding: 1rem 0;
+    color: var(--log-muted);
+    font: .8rem/1.4 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.log-file-strip span:first-child {
+    color: var(--log-ink);
+}
+
+.log-file-strip i {
+    color: var(--log-accent);
+    margin-right: .5rem;
+}
+
+.log-filters {
+    display: grid;
+    grid-template-columns: minmax(180px, .9fr) minmax(280px, 1.6fr) repeat(5, minmax(120px, .65fr));
+    gap: .8rem;
+    padding: 1.1rem;
+    border: 1px solid var(--log-line);
+    border-radius: 14px;
+    background: var(--log-surface);
+}
+
+.log-filter label {
+    display: block;
+    margin-bottom: .4rem;
+    color: #44514b;
+    font-size: .74rem;
+    font-weight: 700;
+}
+
+.log-filter .form-control,
+.log-filter .form-select {
+    min-height: 42px;
+    border-color: #cbd5d0;
+    border-radius: 9px;
+    background-color: #fff;
+    color: var(--log-ink);
+    font-size: .86rem;
+}
+
+.log-filter .form-select {
+    padding-right: 2.5rem;
+}
+
+.log-filter .form-control:focus,
+.log-filter .form-select:focus {
+    border-color: var(--log-accent);
+    box-shadow: 0 0 0 3px rgba(24, 121, 78, .14);
+}
+
+.log-search-control {
+    position: relative;
+}
+
+.log-search-control i {
+    position: absolute;
+    top: 50%;
+    left: .85rem;
+    color: #76827c;
+    transform: translateY(-50%);
+}
+
+.log-search-control input {
+    padding-left: 2.35rem;
+}
+
+.log-filters__buttons {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+    padding-top: .2rem;
+}
+
+.log-filters__buttons .btn,
+.log-viewer__actions .btn,
+.log-pagination .btn {
+    border-radius: 9px;
+    white-space: nowrap;
+}
+
+.log-results-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 54px;
+    color: var(--log-muted);
+    font-size: .82rem;
+}
+
+.log-results-bar strong {
+    color: var(--log-ink);
+    font-size: 1rem;
+}
+
+.log-results-bar span {
+    margin-left: 1rem;
+}
+
+.log-results-bar p {
+    margin: 0;
+    color: #7a5814;
+}
+
+.log-stream {
+    overflow: hidden;
+    border: 1px solid #25312b;
+    border-radius: 14px;
+    background: var(--log-code);
+    box-shadow: 0 18px 50px rgba(22, 43, 33, .14);
+}
+
+.log-entry {
+    border-bottom: 1px solid #2a3731;
+    color: #d6dfda;
+}
+
+.log-entry:last-child {
+    border-bottom: 0;
+}
+
+.log-entry summary {
+    display: grid;
+    grid-template-columns: 88px 158px 90px minmax(0, 1fr) 20px;
+    align-items: center;
+    gap: .8rem;
+    min-height: 54px;
+    padding: .55rem 1rem;
+    cursor: pointer;
+    list-style: none;
+    font: .78rem/1.45 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.log-entry summary::-webkit-details-marker {
+    display: none;
+}
+
+.log-entry summary:hover,
+.log-entry[open] summary {
+    background: #18231e;
+}
+
+.log-entry summary:focus-visible {
+    outline: 2px solid #58a77f;
+    outline-offset: -2px;
+}
+
+.log-level {
+    width: max-content;
+    min-width: 74px;
+    padding: .26rem .48rem;
+    border: 1px solid #52625a;
+    border-radius: 6px;
+    color: #cbd6d0;
+    text-align: center;
+    font-size: .68rem;
+    font-weight: 800;
+}
+
+.log-entry--emergency .log-level,
+.log-entry--alert .log-level,
+.log-entry--critical .log-level,
+.log-entry--error .log-level {
+    border-color: #a94a50;
+    background: rgba(169, 74, 80, .16);
+    color: #ffb8bd;
+}
+
+.log-entry--warning .log-level {
+    border-color: #a97725;
+    background: rgba(169, 119, 37, .16);
+    color: #f5cf83;
+}
+
+.log-entry--info .log-level,
+.log-entry--notice .log-level {
+    border-color: #3e8465;
+    background: rgba(62, 132, 101, .16);
+    color: #9cdbbd;
+}
+
+.log-entry time,
+.log-environment {
+    color: #8fa098;
+}
+
+.log-preview {
+    overflow: hidden;
+    color: #e8efeb;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.log-entry__chevron {
+    color: #718078;
+    transition: transform .18s ease;
+}
+
+.log-entry[open] .log-entry__chevron {
+    transform: rotate(180deg);
+}
+
+.log-entry__body {
+    position: relative;
+    padding: .25rem 1rem 1rem 11.35rem;
+    background: #18231e;
+}
+
+.log-entry__body pre {
+    overflow: auto;
+    max-height: 520px;
+    margin: 0;
+    padding: 1rem 3.5rem 1rem 1rem;
+    border: 1px solid #34443c;
+    border-radius: 9px;
+    background: #0c120f;
+    color: #cbd6d0;
+    font: .78rem/1.65 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.log-copy {
+    position: absolute;
+    top: .85rem;
+    right: 1.6rem;
+    z-index: 1;
+    padding: .35rem .55rem;
+    border: 1px solid #405149;
+    border-radius: 6px;
+    background: #18231e;
+    color: #b9c7c0;
+    font-size: .72rem;
+}
+
+.log-copy:hover,
+.log-copy:focus-visible {
+    border-color: #66aa88;
+    color: #e8efeb;
+}
+
+.log-copy i {
+    margin-right: .35rem;
+}
+
+.log-empty {
+    padding: 5rem 1rem;
+    color: #8fa098;
+    text-align: center;
+}
+
+.log-empty i {
+    margin-bottom: 1rem;
+    color: #5e7067;
+    font-size: 2rem;
+}
+
+.log-empty h2 {
+    margin-bottom: .4rem;
+    color: #e8efeb;
+    font-size: 1.1rem;
+}
+
+.log-empty p {
+    margin: 0;
+}
+
+.log-pagination {
+    justify-content: flex-end;
+    padding-top: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .log-entry__chevron {
+        transition: none;
+    }
+}
+
+@media (max-width: 1399px) {
+    .log-filters {
+        grid-template-columns: repeat(4, minmax(140px, 1fr));
+    }
+
+    .log-filter--search {
+        grid-column: span 2;
+    }
+}
+
+@media (max-width: 991px) {
+    .log-viewer__masthead {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .log-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .log-entry summary {
+        grid-template-columns: 84px 1fr 20px;
+    }
+
+    .log-entry time {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    .log-environment {
+        display: none;
+    }
+
+    .log-entry__body {
+        padding-left: 1rem;
+    }
+}
+
+@media (max-width: 575px) {
+    .log-viewer__actions,
+    .log-viewer__actions form,
+    .log-viewer__actions .btn,
+    .log-filters__buttons,
+    .log-filters__buttons .btn,
+    .log-pagination,
+    .log-pagination .btn {
+        width: 100%;
+    }
+
+    .log-viewer__actions,
+    .log-filters__buttons,
+    .log-pagination {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .log-filters {
+        grid-template-columns: 1fr;
+        padding: .85rem;
+    }
+
+    .log-filter--search {
+        grid-column: auto;
+    }
+
+    .log-results-bar {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: .75rem 0;
+    }
+
+    .log-entry summary {
+        grid-template-columns: 78px minmax(0, 1fr) 18px;
+        gap: .55rem;
+        padding: .65rem .75rem;
+    }
+
+    .log-preview {
+        grid-column: 1 / -1;
+        white-space: normal;
+    }
+
+    .log-entry__body {
+        padding: 0 .75rem .75rem;
+    }
+}

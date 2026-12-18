@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Access Status API Test</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 10px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .status {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+        .status.loading {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .response {
+            margin-top: 20px;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 20px;
+        }
+        .response h3 {
+            margin-top: 0;
+            color: #333;
+        }
+        pre {
+            background: #282c34;
+            color: #abb2bf;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .data-card {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 15px;
+        }
+        .data-card h4 {
+            margin: 0 0 10px 0;
+            color: #495057;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .data-card .value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #007bff;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .badge.not-submitted { background: #6c757d; color: white; }
+        .badge.pending { background: #ffc107; color: #000; }
+        .badge.approved { background: #28a745; color: white; }
+        .badge.declined { background: #dc3545; color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Access Status API Test</h1>
+        <p class="subtitle">Test the /api/access-status endpoint</p>
+        
+        <div>
+            <button id="testBtn" onclick="testAPI()">Test API Endpoint</button>
+            <button onclick="clearResults()">Clear Results</button>
+        </div>
+        
+        <div id="status"></div>
+        <div id="response"></div>
+    </div>
+
+    <script>
+        async function testAPI() {
+            const statusDiv = document.getElementById('status');
+            const responseDiv = document.getElementById('response');
+            const testBtn = document.getElementById('testBtn');
+            
+            // Show loading state
+            statusDiv.className = 'status loading';
+            statusDiv.textContent = 'Loading...';
+            responseDiv.innerHTML = '';
+            testBtn.disabled = true;
+            
+            try {
+                const response = await fetch('/api/access-status', {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    credentials: 'same-origin'
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    // Success
+                    statusDiv.className = 'status success';
+                    statusDiv.textContent = '✓ API request successful (Status: ' + response.status + ')';
+                    
+                    // Display formatted response
+                    displayResponse(data);
+                } else {
+                    // Error response
+                    statusDiv.className = 'status error';
+                    statusDiv.textContent = '✗ API request failed (Status: ' + response.status + ')';
+                    
+                    responseDiv.innerHTML = `
+                        <div class="response">
+                            <h3>Error Response</h3>
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                statusDiv.className = 'status error';
+                statusDiv.textContent = '✗ Request failed: ' + error.message;
+                
+                responseDiv.innerHTML = `
+                    <div class="response">
+                        <h3>Error Details</h3>
+                        <p>${error.message}</p>
+                        <p><strong>Note:</strong> Make sure you are logged in to test this endpoint.</p>
+                    </div>
+                `;
+            } finally {
+                testBtn.disabled = false;
+            }
+        }
+        
+        function displayResponse(data) {
+            const responseDiv = document.getElementById('response');
+            
+            const statusBadge = `<span class="badge ${data.overall_status}">${data.overall_status}</span>`;
+            
+            responseDiv.innerHTML = `
+                <div class="response">
+                    <h3>Response Data</h3>
+                    
+                    <div class="data-grid">
+                        <div class="data-card">
+                            <h4>Overall Status</h4>
+                            <div>${statusBadge}</div>
+                        </div>
+                        
+                        <div class="data-card">
+                            <h4>Has Subscription</h4>
+                            <div class="value">${data.has_subscription ? 'Yes' : 'No'}</div>
+                        </div>
+                        
+                        <div class="data-card">
+                            <h4>Active Usernames</h4>
+                            <div class="value">${data.active_username_count}</div>
+                        </div>
+                        
+                        <div class="data-card">
+                            <h4>Username Limit</h4>
+                            <div class="value">${data.username_limit ?? 'Unlimited'}</div>
+                        </div>
+                        
+                        <div class="data-card">
+                            <h4>Total Scripts</h4>
+                            <div class="value">${data.scripts_summary.total}</div>
+                        </div>
+                        
+                        <div class="data-card">
+                            <h4>Granted Scripts</h4>
+                            <div class="value" style="color: #28a745;">${data.scripts_summary.granted}</div>
+                        </div>
+                        
+                        <div class="data-card">
+                            <h4>Pending Scripts</h4>
+                            <div class="value" style="color: #ffc107;">${data.scripts_summary.pending}</div>
+                        </div>
+                        
+                        <div class="data-card">
+                            <h4>Declined Scripts</h4>
+                            <div class="value" style="color: #dc3545;">${data.scripts_summary.declined}</div>
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin-top: 30px;">Next Action</h3>
+                    <div class="data-card">
+                        <h4>${data.next_action.title}</h4>
+                        <p>${data.next_action.description}</p>
+                        ${data.next_action.action_url ? `<p><strong>Action:</strong> ${data.next_action.action_text}</p>` : ''}
+                    </div>
+                    
+                    <h3 style="margin-top: 30px;">Usernames (${data.usernames.length})</h3>
+                    ${data.usernames.length > 0 ? 
+                        data.usernames.map(u => `
+                            <div class="data-card">
+                                <h4>${u.username}</h4>
+                                <p><span class="badge ${u.status}">${u.status_label}</span></p>
+                                <p>Granted: ${u.granted_scripts_count} | Pending: ${u.pending_scripts_count} | Declined: ${u.declined_scripts_count}</p>
+                            </div>
+                        `).join('') 
+                        : '<p>No usernames submitted</p>'
+                    }
+                    
+                    <h3 style="margin-top: 30px;">Scripts (${data.scripts.length})</h3>
+                    ${data.scripts.length > 0 ?
+                        data.scripts.map(s => `
+                            <div class="data-card">
+                                <h4>${s.name}</h4>
+                                <p><span class="badge ${s.status}">${s.status_label}</span></p>
+                                <p><strong>Username:</strong> ${s.tradingview_username || 'N/A'}</p>
+                            </div>
+                        `).join('')
+                        : '<p>No scripts available</p>'
+                    }
+                    
+                    <h3 style="margin-top: 30px;">Raw JSON Response</h3>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                </div>
+            `;
+        }
+        
+        function clearResults() {
+            document.getElementById('status').innerHTML = '';
+            document.getElementById('response').innerHTML = '';
+        }
+    </script>
+</body>
+</html>

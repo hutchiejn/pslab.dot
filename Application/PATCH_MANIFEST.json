@@ -1,0 +1,68 @@
+{
+  "source": "pscriptlab - for gpt(20261016-071033).zip",
+  "modified_file_count": 10,
+  "files": [
+    {
+      "path": "app/Services/Exchanges/Bybit/Adapters/BybitFuturesAdapter.php",
+      "original_sha256": "b317a0199c58300de894b9818e000f476108c8a3eebd42caaa54d6ab5e7c84fa",
+      "patched_sha256": "09a55e0ce2a1bbb5c76e36634db608f472a96204bd373498674bdd6fea0dff04",
+      "patched_bytes": 45150
+    },
+    {
+      "path": "app/Services/TradingBots/BotPositionCloseSyncService.php",
+      "original_sha256": "4128f15e6281946e07bbda8052c5d7f60b2d5171956a3af141a3b2d732d3a00e",
+      "patched_sha256": "a217331a1a952f93b5fa3536399580e296802928ec7912252a60389cc0452ab5",
+      "patched_bytes": 43169
+    },
+    {
+      "path": "app/Services/TradingBots/MarketplaceAvailabilityService.php",
+      "original_sha256": "ca578376a8b63500ce88437bf0e0668f12e435830d78d7eb7f9edebf9bf1eb01",
+      "patched_sha256": "1acf638ad4bb8b30e862bb544f53c61aa8947b9383420d1afae1009f20b1b98a",
+      "patched_bytes": 2607
+    },
+    {
+      "path": "resources/views/admin/bots/index.blade.php",
+      "original_sha256": "9b5ad887ccbdc44c99bdab704cdb1c5990077010668c48f18a1f41589647009b",
+      "patched_sha256": "f0b3be2add01c48784e5dcbf89a6e2556b20d29f534bc495fb7d4f0c806028d5",
+      "patched_bytes": 25028
+    },
+    {
+      "path": "resources/views/public-bots/index.blade.php",
+      "original_sha256": "87d78565cdcb1483896d30dde1ea48b748c41894dc8069f7b1d374fb020ba616",
+      "patched_sha256": "dd2c2c39971d73a6411d0b0c7a3ff409fd61fb39daaed829d4c58062f91e4e0c",
+      "patched_bytes": 20915
+    },
+    {
+      "path": "tests/Feature/TradingBots/AdminTradingBotManagementTest.php",
+      "original_sha256": "9d3e396cb2a4c4ba7ece1518bd3055294932e34c80ee6d09b001a57f24e6eaa5",
+      "patched_sha256": "8642468869330b29df82f4db422570baa425949d93c0cca5b54d64f5fc5e610f",
+      "patched_bytes": 23843
+    },
+    {
+      "path": "tests/Feature/TradingBots/FuturesParentSpotCopyCompatibilityTest.php",
+      "original_sha256": "b147c3ab3fec8999669094cbd879fcb821c3faa047cc6dbfee5283fad2cd73d2",
+      "patched_sha256": "c57fc0b91120c8cf463bd3b7a110b453454adee8f08dbd53a7cc2f1f5dba5e6f",
+      "patched_bytes": 10116
+    },
+    {
+      "path": "tests/Unit/TradingBots/BotPositionCloseSyncHistoryTest.php",
+      "original_sha256": "3373e0e506d2e948d8f00436feb07e1592e1035b77aedbd171804de8a5b9629f",
+      "patched_sha256": "a7a62256ee07a32dd24dc87b50865e2f2d5cdc2b3419fb4de9fa7727c651f7b9",
+      "patched_bytes": 47023
+    },
+    {
+      "path": "tests/Unit/TradingBots/BybitFuturesAdapterTest.php",
+      "original_sha256": "d48b54c84c7d7b1d74fe533e4a23ec566b19f2545154defc0ba5fc5092011387",
+      "patched_sha256": "28a7989fe6acd5e7ce79c4e6cb9f28e3ae6971f374a6f9cb1127a441638c552a",
+      "patched_bytes": 47834
+    },
+    {
+      "path": "tests/Unit/TradingBots/SymbolServiceTest.php",
+      "original_sha256": "7ec28045f982dbb0de98bf4b8dce79cee4f561087577aacc476a319ae96e9e1f",
+      "patched_sha256": "8ac74ea34c7dd640fe9288f6b26e83f042b2d30abded84e9d9c345e221b055d6",
+      "patched_bytes": 10024
+    }
+  ],
+  "runtime_tests": "not run: original ZIP contains no Composer vendor/autoload.php",
+  "static_php_syntax": "passed on 8 conventional PHP files; 2 Blade templates not compiled"
+}

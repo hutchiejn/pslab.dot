@@ -1,0 +1,110 @@
+--- a/app/Services/TradingBots/SlTpExecutionIsolation.php
++++ b/app/Services/TradingBots/SlTpExecutionIsolation.php
+@@ -1985,6 +1985,7 @@
+             || !is_string($decoded['data']['commandName'] ?? null)
+             || !is_string($decoded['data']['command'] ?? null)
+             || !is_array($decoded['data']['isolation'] ?? null)
++            || !is_string($decoded['data']['isolation_command_seal'] ?? null)
+         ) {
+             throw new DomainException('The isolated queue contains a malformed job payload.');
+         }
+@@ -2017,6 +2018,15 @@
+         ) {
+             throw new DomainException('The isolated queue job authorization metadata is invalid.');
+         }
++
++        // Match the worker's pre-deserialization command integrity check.
++        // Legacy unsigned jobs and jobs altered after sealing must not pass
++        // the operator's read-only queue inspection.
++        $this->assertReservedSerializedCommandSeal(
++            $decoded['data']['isolation_command_seal'],
++            $decoded['data']['command'],
++            $metadata
++        );
+ 
+         $envelope = $this->openEnvelope($metadata['envelope'], $record['queue'], new DateTimeImmutable('@' . $nowTimestamp));
+ 
+--- a/tests/Feature/TradingBots/SlTpIsolationRunTest.php
++++ b/tests/Feature/TradingBots/SlTpIsolationRunTest.php
+@@ -816,6 +816,71 @@
+         $this->assertRejected(fn () => $this->isolation->inspectQueue($run['run_id'], $this->now));
+     }
+ 
++    /**
++     * Old isolated jobs lacking the post-deployment command seal must not be
++     * reported safe by queue-check, even with an authentic run envelope.
++     */
++    public function test_queue_inspection_rejects_unsigned_legacy_job_without_consuming_it(): void
++    {
++        $run = $this->startRun();
++        $authorization = $this->queueAuthorization($run, ProcessSymbolBotsJob::class, $this->now);
++        $payload = json_decode(
++            $this->queuePayload(ProcessSymbolBotsJob::class, $authorization),
++            true, 512, JSON_THROW_ON_ERROR
++        );
++        unset($payload['data']['isolation_command_seal']);
++        $raw = json_encode($payload, JSON_THROW_ON_ERROR);
++        $id = $this->insertRawIsolationJob($run['queue'], $raw);
++
++        $this->assertRejected(fn () => $this->isolation->inspectQueue($run['run_id'], $this->now));
++        $this->assertSame($raw, $this->table('jobs')->find($id)->payload);
++        $this->assertSame(0, $this->table('jobs')->whereNotNull('reserved_at')->count());
++        Http::assertNothingSent();
++    }
++
++    public function test_queue_inspection_rejects_forged_and_modified_command_seals(): void
++    {
++        $run = $this->startRun();
++        $authorization = $this->queueAuthorization($run, ProcessSymbolBotsJob::class, $this->now);
++        $original = json_decode(
++            $this->queuePayload(ProcessSymbolBotsJob::class, $authorization),
++            true, 512, JSON_THROW_ON_ERROR
++        );
++
++        $invalid = $original;
++        $invalid['data']['isolation_command_seal'] = 'forged-seal';
++        $forgedId = $this->insertRawIsolationJob(
++            $run['queue'], json_encode($invalid, JSON_THROW_ON_ERROR)
++        );
++        $this->assertRejected(fn () => $this->isolation->inspectQueue($run['run_id'], $this->now));
++        $this->table('jobs')->where('id', $forgedId)->delete();
++
++        $invalid = $original;
++        $invalid['data']['command'] = str_replace(
++            'BTCUSDT', 'ETHUSDT', $original['data']['command']
++        );
++        $this->assertNotSame($original['data']['command'], $invalid['data']['command']);
++        $changedId = $this->insertRawIsolationJob(
++            $run['queue'], json_encode($invalid, JSON_THROW_ON_ERROR)
++        );
++        $this->assertRejected(fn () => $this->isolation->inspectQueue($run['run_id'], $this->now));
++        $this->assertNotNull($this->table('jobs')->find($changedId));
++        Http::assertNothingSent();
++    }
++
++    /** Only inserts a mocked database queue row; it never runs the job. */
++    private function insertRawIsolationJob(string $queue, string $raw): int
++    {
++        return (int) $this->table('jobs')->insertGetId([
++            'queue' => $queue,
++            'payload' => $raw,
++            'attempts' => 0,
++            'reserved_at' => null,
++            'available_at' => $this->now->getTimestamp(),
++            'created_at' => $this->now->getTimestamp(),
++        ]);
++    }
++
+     public function test_queue_inspection_reports_reserved_and_delayed_state(): void
+     {
+         $run = $this->startRun();
+@@ -1266,6 +1331,9 @@
+ 
+             if ($isolation !== null) {
+                 $data['isolation'] = $isolation;
++                // The current worker requires a seal over these exact bytes.
++                $data['isolation_command_seal'] = $this->isolation
++                    ->sealReservedSerializedCommand($data['command'], $isolation);
+             }
+ 
+             return json_encode([

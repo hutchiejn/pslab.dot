@@ -1,0 +1,17 @@
+--- a/Application/tests/Feature/TradingBots/BotPositionOverviewCountServiceTest.php
++++ b/Application/tests/Feature/TradingBots/BotPositionOverviewCountServiceTest.php
+@@ -141,7 +141,13 @@
+     public function test_bot_details_distinguishes_all_page_totals_from_current_page_visibility(): void
+     {
+         $controller = file_get_contents(app_path('Http/Controllers/User/BotController.php'));
+-        $view = file_get_contents(resource_path('views/user/bots/show.blade.php'));
++        $showView = file_get_contents(resource_path('views/user/bots/show.blade.php'));
++        $positionExplorer = file_get_contents(resource_path('views/user/bots/partials/position-explorer.blade.php'));
++
++        // The shared fragment contains the position counts and filter controls.
++        // Check that Bot Details includes it before asserting against both sources.
++        $this->assertStringContainsString("@include('user.bots.partials.position-explorer')", $showView);
++        $view = $showView . "\n" . $positionExplorer;
+ 
+         $this->assertStringContainsString('BotPositionOverviewCountService::class', $controller);
+         $this->assertStringContainsString("'positionCounts',", $controller);

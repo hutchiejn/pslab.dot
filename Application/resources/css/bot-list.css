@@ -1,0 +1,113 @@
+/* My Bots only — preserve shared components and the existing dark palette. */
+.bot-ui .bot-list-metrics-context {
+    color: var(--bot-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+.bot-ui .bot-list-execution-targets,
+.bot-ui .bot-list-target-configurations {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+}
+.bot-ui .bot-list-target-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+.bot-ui .bot-list-exchange-logo,
+.bot-ui .bot-list-exchange-fallback {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    object-fit: contain;
+}
+.bot-ui .bot-list-exchange-fallback {
+    display: grid;
+    place-items: center;
+    background: rgba(119, 90, 185, 0.20);
+    font-size: 11px;
+    font-weight: 700;
+}
+.bot-ui .bot-list-target-description { min-width: 0; }
+.bot-ui .bot-list-target-description strong,
+.bot-ui .bot-list-target-description small { display: block; overflow-wrap: anywhere; }
+.bot-ui .bot-list-target-description strong { font-size: 12px; }
+.bot-ui .bot-list-target-description small { font-size: 11px; color: var(--bot-muted); }
+.bot-ui .bot-list-target-config { display: flex; flex-direction: column; min-height: 33px; justify-content: center; }
+.bot-ui .bot-list-target-config .bot-row-value { font-size: 12px; }
+.bot-ui .bot-list-target-config .bot-row-meta { font-size: 11px; }
+.bot-ui .bot-list-mobile-metrics { display: none; }
+@media (max-width: 767.98px) {
+    .bot-ui .bot-list-primary-metrics { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; }
+    .bot-ui .bot-list-primary-metrics .bot-metric { padding: 10px 8px; }
+    .bot-ui .bot-list-primary-metrics .bot-metric-label { font-size: 10px; }
+    .bot-ui .bot-list-primary-metrics .bot-metric-value { font-size: 12px; }
+    .bot-ui .bot-list-desktop-metrics { display: none; }
+    .bot-ui .bot-list-mobile-metrics { display: block; }
+    .bot-ui .bot-list-mobile-metrics summary {
+        cursor: pointer;
+        border: 1px solid var(--bot-border, rgba(255,255,255,.12));
+        border-radius: 6px;
+        padding: 11px 12px;
+        font-size: 12px;
+        font-weight: 650;
+        color: var(--bot-text);
+    }
+    .bot-ui .bot-list-mobile-metrics[open] summary { margin-bottom: 12px; }
+    .bot-ui .bot-list-mobile-metrics .bot-more-metrics-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+    .bot-ui .bot-list-mobile-metrics .bot-metric { padding: 10px; }
+    .bot-ui .bot-list-table tbody td { align-items: flex-start; }
+    .bot-ui .bot-list-table tbody td::before { flex: 0 0 78px; font-size: 10px; }
+    .bot-ui .bot-list-target-line { gap: 7px; }
+    .bot-ui .bot-list-target-description strong { font-size: 12px; }
+    .bot-ui .bot-list-target-description small { font-size: 10px; }
+}
+@media (max-width: 360px) {
+    .bot-ui .bot-list-primary-metrics .bot-metric { padding: 8px 6px; }
+    .bot-ui .bot-list-primary-metrics .bot-metric-value { font-size: 11px; }
+    .bot-ui .bot-list-mobile-metrics .bot-more-metrics-grid { grid-template-columns: 1fr; }
+}
+
+/* My Bots clarification: existing trade totals include zero/unavailable PnL. */
+.bot-ui .bot-list-outcome-note,
+.bot-ui .bot-list-symbol-context {
+    display: block;
+    margin-top: 5px;
+    font-size: 10px;
+    line-height: 1.4;
+    color: var(--bot-muted, #aab0c8);
+}
+.bot-ui .bot-list-outcome-alert { color: #efb366; }
+/* Display margin beside each exchange on mobile; keep original desktop column. */
+.bot-ui .bot-list-target-mobile-investment { display: none; }
+@media (max-width: 767.98px) {
+    .bot-ui .bot-list-execution-targets { gap: 8px; }
+    .bot-ui .bot-list-target-line {
+        flex-wrap: wrap;
+        align-items: start;
+        padding: 10px;
+        border: 1px solid var(--bot-border, rgba(255,255,255,.12));
+        border-radius: 8px;
+        background: rgba(127, 92, 195, .06);
+    }
+    .bot-ui .bot-list-target-description { flex: 1 1 calc(100% - 33px); }
+    .bot-ui .bot-list-target-mobile-investment {
+        display: flex;
+        flex: 0 0 100%;
+        flex-direction: column;
+        gap: 2px;
+        padding-left: 31px;
+        overflow-wrap: anywhere;
+    }
+    .bot-ui .bot-list-target-mobile-investment strong { font-size: 12px; }
+    .bot-ui .bot-list-target-mobile-investment small { color: var(--bot-muted, #aab0c8); font-size: 10px; }
+    /* Original margin cell is still present for desktop and accessibility but
+       its information is repeated in the corresponding mobile target card. */
+    .bot-ui .bot-list-table tbody td[data-label="Target investment"] { display: none; }
+    .bot-ui .bot-list-target-line > .bot-list-exchange-logo,
+    .bot-ui .bot-list-target-line > .bot-list-exchange-fallback { margin-top: 1px; }
+}

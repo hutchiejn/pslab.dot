@@ -1,0 +1,46 @@
+# PSLAB_PHASE1_CRITICAL_WEBROOT_HARDENING_V1
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+
+    # Private application/development trees must never be requested directly.
+    RewriteRule ^(?:Application|backup|output)(?:/|$) - [F,L,NC]
+
+    # Laravel uses only the root front controller. Block every other PHP file.
+    RewriteRule ^(?!index\.php$).*\.php$ - [F,L,NC]
+
+    # Deny hidden files except ACME/Let's Encrypt challenge paths.
+    RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F,L,NC]
+
+    # Deny common secret, dump, log, backup, patch and documentation artifacts.
+    RewriteRule \.(?:env|sql|pem|key|log|bak|ps1|bat|md)$ - [F,L,NC]
+    RewriteRule ^(?:composer\.(?:json|lock)|package(?:-lock)?\.json|phpunit\.xml|artisan)$ - [F,L,NC]
+
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Redirect Trailing Slashes If Not A Folder...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # Send Requests To Front Controller...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+# Defense in depth when a request maps directly to a sensitive basename.
+<FilesMatch "(?i)^(?:\.env(?:\..*)?|.*\.(?:sql|pem|key|log|bak|ps1|bat|md)|composer\.(?:json|lock)|package(?:-lock)?\.json|phpunit\.xml|artisan)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

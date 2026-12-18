@@ -1,0 +1,10 @@
+--- a/Application/resources/views/user/bots/show.blade.php
++++ b/Application/resources/views/user/bots/show.blade.php
+@@ -2131,6 +2131,7 @@
+ @push('scripts')
+     <script src="{{ asset('assets/vendor/libs/chartjs/chart.min.js') }}"></script>
+     @vite('resources/js/bot-show.js')
++    @include('user.bots.partials.positions-inline-navigation')
+     <script>
+         function copyShareLink(url, btn) {
+             var input = document.createElement('input');

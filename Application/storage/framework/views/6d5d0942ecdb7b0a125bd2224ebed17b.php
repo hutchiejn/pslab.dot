@@ -1,0 +1,1 @@
+<?php /**PATH C:\ProgramData\envkit\projects\pscriptlab\Application\resources\views\user\includes\bot-plan-notice.blade.php ENDPATH**/ ?>

@@ -1,0 +1,8 @@
+Source baseline: pscriptlab - for gpt(20261015-071727).zip
+ADD ONLY; no existing project files overwritten.
+
+README.md
+SHA256SUMS.txt
+app/Services/TradingBots/SlTpDemoAcceptanceOptions.php
+scripts/testing/RunAutomaticSlTpDemoAcceptance.php
+tests/Unit/TradingBots/SlTpDemoAcceptanceOptionsTest.php

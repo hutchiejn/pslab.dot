@@ -1,0 +1,6 @@
+/* Admin Bundle CSS Entry Point */
+/* Imports styles for admin dashboard and admin-only pages */
+
+@import '../../../assets/extra/css/colors.css';
+@import '../../../assets/vendor/admin/css/app.css';
+@import '../../../assets/extra/css/admin-log-viewer.css';

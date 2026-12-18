@@ -1,0 +1,48 @@
+Manifest section	Entry	Application manifest	security	bridge-platform	laravel11	laravel12	laravel12-no-date	laravel13-83	laravel13-83-no-date	laravel13-85	laravel13-85-no-date
+require	aws/aws-sdk-php	^3.298	^3.298	^3.298	^3.298	^3.298	^3.298	^3.298	^3.298	^3.298	^3.298
+require	bacon/bacon-qr-code	^3.0	^3.0	^3.0	^3.0	^3.0	^3.0	^3.0	^3.0	^3.0	^3.0
+require	cviebrock/eloquent-sluggable	^10.0	^10.0	^10.0	^11.0	^12.0	^12.0	^13.0	^13.0	^13.0	^13.0
+require	guzzlehttp/guzzle	^7.2	^7.2	^7.2	^7.2	^7.2	^7.2	^7.2	^7.2	^7.2	^7.2
+require	guzzlehttp/psr7	^2.4	^2.4	^2.4	^2.4	^2.4	^2.4	^2.4	^2.4	^2.4	^2.4
+require	hashids/hashids	^5.0	^5.0	^5.0	^5.0	^5.0	^5.0	^5.0	^5.0	^5.0	^5.0
+require	intervention/image	2.7	2.7	2.7	2.7	2.7	2.7	2.7	2.7	2.7	2.7
+require	jenssegers/date	^4.0	^4.0	^4.0	^4.0	^4.0		^4.0		^4.0	
+require	laravel/framework	^10.10	^10.10	^10.10	11.56.1	12.74.0	12.74.0	13.44.1	13.44.1	13.44.1	13.44.1
+require	laravel/sanctum	^3.2	^3.2	^3.2	^4.4	^4.4	^4.4	^4.4	^4.4	^4.4	^4.4
+require	laravel/socialite	^5.5	^5.5	^5.5	^5.5	^5.5	^5.5	^5.5	^5.5	^5.5	^5.5
+require	laravel/tinker	^2.8	^2.8	^2.8	^2.8	^2.8	^2.8	^3.0	^3.0	^3.0	^3.0
+require	laravel/ui	^4.2.2	^4.2.2	^4.2.2	^4.2.2	^4.2.2	^4.2.2	^4.2.2	^4.2.2	^4.2.2	^4.2.2
+require	league/flysystem-aws-s3-v3	^3.0	^3.0	^3.0	^3.0	^3.0	^3.0	^3.0	^3.0	^3.0	^3.0
+require	mcamara/laravel-localization	^2.0	^2.0	^2.0	^2.0	^2.0	^2.0	^2.4.2	^2.4.2	^2.4.2	^2.4.2
+require	mollie/laravel-mollie	^2.21	^2.21	^2.21	^3.0 || ^4.0 || ^5.0	^3.0 || ^4.0 || ^5.0	^3.0 || ^4.0 || ^5.0	^3.0 || ^4.0 || ^5.0	^3.0 || ^4.0 || ^5.0	^3.0 || ^4.0 || ^5.0	^3.0 || ^4.0 || ^5.0
+require	php	^8.1	^8.1	^8.1	~8.3.0 || ~8.4.0 || ~8.5.0	~8.3.0 || ~8.4.0 || ~8.5.0	~8.3.0 || ~8.4.0 || ~8.5.0	~8.3.0 || ~8.4.0 || ~8.5.0	~8.3.0 || ~8.4.0 || ~8.5.0	~8.3.0 || ~8.4.0 || ~8.5.0	~8.3.0 || ~8.4.0 || ~8.5.0
+require	phpoffice/phpspreadsheet	^5.4	^5.4	^5.4	^5.4	^5.4	^5.4	^5.4	^5.4	^5.4	^5.4
+require	pragmarx/google2fa-laravel	^2.2	^2.2	^2.2	^2.2	^2.2	^2.2	^3.0	^3.0	^3.0	^3.0
+require	razorpay/razorpay	^2.8	^2.8	^2.8	^2.8	^2.8	^2.8	^2.8	^2.8	^2.8	^2.8
+require	rosell-dk/webp-convert	^2.9	^2.9	^2.9	^2.9	^2.9	^2.9	^2.9	^2.9	^2.9	^2.9
+require	socialiteproviders/microsoft	^4.5	^4.5	^4.5	^4.5	^4.5	^4.5	^4.5	^4.5	^4.5	^4.5
+require	socialiteproviders/vkontakte	^5.0	^5.0	^5.0	^5.0	^5.0	^5.0	^5.0	^5.0	^5.0	^5.0
+require	spatie/laravel-sitemap	^7.2	^7.2	^7.2	^7.2	^7.2	^7.2	^7.2	^7.2	^7.2	^7.2
+require	stripe/stripe-php	^10.5	^10.5	^10.5	^10.5	^10.5	^10.5	^10.5	^10.5	^10.5	^10.5
+require	vironeer/toastr	^1.0	^1.0	^1.0	^1.0	^1.0	^1.0	^1.0	^1.0	^1.0	^1.0
+require-dev	barryvdh/laravel-debugbar	^3.16	^3.16	^3.16	^3.16	^3.16	^3.16				
+require-dev	fakerphp/faker	^1.9.1	^1.9.1	^1.9.1	^1.9.1	^1.9.1	^1.9.1	^1.9.1	^1.9.1	^1.9.1	^1.9.1
+require-dev	fruitcake/laravel-debugbar							^4.4	^4.4	^4.4	^4.4
+require-dev	laravel/pint	^1.0	^1.0	^1.0	^1.0	^1.0	^1.0	^1.0	^1.0	^1.0	^1.0
+require-dev	laravel/sail	^1.18	^1.18	^1.18	^1.18	^1.18	^1.18	^1.18	^1.18	^1.18	^1.18
+require-dev	laravel/telescope	^5.22	^5.22	^5.22	^5.22	^5.22	^5.22	^5.22	^5.22	^5.22	^5.22
+require-dev	mockery/mockery	^1.4.4	^1.4.4	^1.4.4	^1.4.4	^1.4.4	^1.4.4	^1.4.4	^1.4.4	^1.4.4	^1.4.4
+require-dev	nunomaduro/collision	^7.0	^7.0	^7.0	^8.1	^8.6	^8.6	^8.6	^8.6	^8.6	^8.6
+require-dev	phpunit/phpunit	^10.1	^10.1	^10.1	^10.5 || ^11.0	^11.5	^11.5	^12.0	^12.0	^12.0	^12.0
+require-dev	spatie/laravel-ignition	^2.0	^2.0	^2.0	^2.0	^2.0	^2.0	^2.12.1	^2.12.1	^2.12.1	^2.12.1
+config.platform	php	8.3.30	8.3.30	8.3.37	8.3.37	8.3.37	8.3.37	8.3.37	8.3.37	8.5.13	8.5.13
+named update target	laravel/framework		10.50.5								
+named update target	league/commonmark		2.10.2								
+named update target	phpoffice/phpspreadsheet		5.10.0								
+named update target	phpseclib/phpseclib		3.0.58								
+named update target	symfony/filesystem		7.4.23								
+named update target	symfony/http-foundation		6.4.50								
+named update target	symfony/http-kernel		6.4.50								
+named update target	symfony/mime		6.4.49								
+named update target	symfony/routing		6.4.50								
+named update target	symfony/yaml		7.4.23								

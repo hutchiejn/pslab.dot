@@ -1,0 +1,5 @@
+<nav class="affiliate-tabs mb-4" aria-label="Affiliate tools">
+    <a href="<?php echo e(route('user.settings.affiliate')); ?>" class="<?php echo e(request()->routeIs('user.settings.affiliate') ? 'active' : ''); ?>" <?php if(request()->routeIs('user.settings.affiliate')): ?> aria-current="page" <?php endif; ?>><i class="fa-solid fa-chart-line me-2" aria-hidden="true"></i>Affiliate Center</a>
+    <a href="<?php echo e(route('user.settings.affiliate.materials')); ?>" class="<?php echo e(request()->routeIs('user.settings.affiliate.materials') ? 'active' : ''); ?>" <?php if(request()->routeIs('user.settings.affiliate.materials')): ?> aria-current="page" <?php endif; ?>><i class="fa-regular fa-images me-2" aria-hidden="true"></i>Marketing Materials</a>
+</nav>
+<?php /**PATH C:\ProgramData\envkit\projects\pscriptlab\Application\resources\views\user\settings\partials\affiliate-tabs.blade.php ENDPATH**/ ?>

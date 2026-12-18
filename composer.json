@@ -1,0 +1,6 @@
+{
+    "require": {
+        "cviebrock/eloquent-sluggable": "^12.0",
+        "laravel/telescope": "^5.22"
+    }
+}

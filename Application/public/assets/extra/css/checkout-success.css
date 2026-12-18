@@ -1,0 +1,108 @@
+.checkout-result {
+    max-width: 1040px;
+    margin: 0 auto 32px;
+    overflow: hidden;
+}
+
+.checkout-result__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.checkout-result__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 32px;
+    padding: 32px;
+}
+
+.checkout-result__icon {
+    margin-bottom: 20px;
+    font-size: 40px;
+    line-height: 1;
+}
+
+.checkout-result__description {
+    max-width: 44ch;
+    line-height: 1.7;
+}
+
+.checkout-result__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.checkout-result__actions .btn {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+.checkout-result__receipt {
+    min-width: 0;
+    padding: 24px;
+    border-radius: 7px;
+}
+
+.checkout-result__amount {
+    display: grid;
+    gap: 8px;
+    margin: 24px 0;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.checkout-result__details {
+    display: grid;
+    gap: 16px;
+    margin: 0 0 24px;
+}
+
+.checkout-result__details > div {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: 20px;
+}
+
+.checkout-result__details dt {
+    font-weight: 400;
+}
+
+.checkout-result__details dd {
+    margin: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.checkout-result__history {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 1px solid var(--ui-border, var(--darkModeThirdColor));
+}
+
+.checkout-result a:focus-visible {
+    outline: 3px solid var(--primaryColor);
+    outline-offset: 4px;
+}
+
+@media (max-width: 767.98px) {
+    .checkout-result__body {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 24px;
+        gap: 28px;
+    }
+    .checkout-result__receipt { padding: 20px; }
+    .checkout-result__actions .btn { width: 100%; }
+}

@@ -1,0 +1,1176 @@
+/* Automation homepage layout. Colors intentionally inherit the existing ldp theme. */
+.psl-automation-home .tl-home {
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+    color: var(--ldp-text);
+}
+
+.psl-automation-home .tl-home .container {
+    max-width: 1180px;
+}
+
+.psl-automation-home .tl-hero {
+    padding: 82px 0 58px;
+    scroll-margin-top: 92px;
+}
+
+.psl-automation-home .tl-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+    align-items: center;
+    gap: 58px;
+}
+
+.psl-automation-home .tl-hero-copy {
+    min-width: 0;
+}
+
+.psl-automation-home .tl-eyebrow,
+.psl-automation-home .tl-running,
+.psl-automation-home .tl-overline,
+.psl-automation-home .tl-badge {
+    font-size: .75rem;
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.psl-automation-home .tl-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 11px;
+    border: 1px solid var(--ldp-stroke);
+    border-radius: 999px;
+    background: var(--ldp-card);
+    color: var(--ldp-accent);
+}
+
+.psl-automation-home .tl-status-dot,
+.psl-automation-home .tl-running > span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ldp-good);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--ldp-good) 14%, transparent);
+}
+
+.psl-automation-home .tl-hero h1 {
+    max-width: 700px;
+    margin: 18px 0;
+    color: var(--ldp-text);
+    font-size: clamp(2.75rem, 4.1vw, 3.625rem);
+    font-weight: 800;
+    letter-spacing: -.047em;
+    line-height: 1.03;
+    text-wrap: balance;
+}
+
+.psl-automation-home .tl-hero-copy > p {
+    max-width: 680px;
+    margin: 0 0 28px;
+    color: var(--ldp-muted);
+    font-size: 1.125rem;
+    line-height: 1.65;
+}
+
+.psl-automation-home .tl-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.psl-automation-home .tl-button {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 18px;
+    border-radius: calc(var(--ldp-radius) - 7px);
+    font-size: .875rem;
+    font-weight: 750;
+    line-height: 1.1;
+    text-decoration: none;
+}
+
+.psl-automation-home .tl-button:active {
+    transform: translateY(1px);
+}
+
+.psl-automation-home .tl-proof {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    margin-top: 24px;
+    color: var(--ldp-muted);
+    font-size: .8125rem;
+}
+
+.psl-automation-home .tl-proof span::before {
+    margin-right: 7px;
+    color: var(--ldp-good);
+    content: "✓";
+    font-weight: 900;
+}
+
+.psl-automation-home .tl-product-card {
+    padding: 18px;
+    border: 1px solid var(--ldp-stroke);
+    border-radius: calc(var(--ldp-radius) + 2px);
+    background: var(--ldp-card);
+    box-shadow: var(--ldp-shadow);
+}
+
+.psl-automation-home .tl-window {
+    overflow: hidden;
+    border: 1px solid var(--ldp-stroke);
+    border-radius: calc(var(--ldp-radius) - 2px);
+    background: var(--ldp-card2);
+}
+
+.psl-automation-home .tl-window-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--ldp-stroke);
+}
+
+.psl-automation-home .tl-window-top > div {
+    min-width: 0;
+}
+
+.psl-automation-home .tl-window-top strong,
+.psl-automation-home .tl-window-top .tl-overline {
+    display: block;
+}
+
+.psl-automation-home .tl-window-top strong {
+    margin-top: 3px;
+    color: var(--ldp-text);
+    font-size: .875rem;
+}
+
+.psl-automation-home .tl-overline {
+    color: var(--ldp-muted);
+    font-size: .625rem;
+}
+
+.psl-automation-home .tl-running {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex: 0 0 auto;
+    padding: 6px 9px;
+    border: 1px solid color-mix(in srgb, var(--ldp-good) 32%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ldp-good) 10%, transparent);
+    color: var(--ldp-good);
+    font-size: .625rem;
+}
+
+.psl-automation-home .tl-flow {
+    padding: 18px;
+}
+
+.psl-automation-home .tl-flow-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr) 24px minmax(0, 1fr);
+    align-items: center;
+    gap: 7px;
+}
+
+.psl-automation-home .tl-flow-box {
+    min-width: 0;
+    min-height: 124px;
+    padding: 14px;
+    border: 1px solid var(--ldp-stroke);
+    border-radius: calc(var(--ldp-radius) - 5px);
+    background: var(--ldp-card);
+}
+
+.psl-automation-home .tl-flow-icon,
+.psl-automation-home .tl-card-icon {
+    display: grid;
+    place-items: center;
+    background: color-mix(in srgb, var(--ldp-accent) 12%, transparent);
+    color: var(--ldp-accent);
+}
+
+.psl-automation-home .tl-flow-icon {
+    width: 30px;
+    height: 30px;
+    margin-bottom: 12px;
+    border-radius: calc(var(--ldp-radius) - 9px);
+    font-size: .75rem;
+}
+
+.psl-automation-home .tl-flow-box strong,
+.psl-automation-home .tl-flow-box small {
+    display: block;
+}
+
+.psl-automation-home .tl-flow-box strong {
+    overflow: hidden;
+    margin-bottom: 6px;
+    color: var(--ldp-text);
+    font-size: .75rem;
+    text-overflow: ellipsis;
+}
+
+.psl-automation-home .tl-flow-box small {
+    color: var(--ldp-muted);
+    font-size: .65rem;
+    line-height: 1.45;
+}
+
+.psl-automation-home .tl-arrow {
+    color: var(--ldp-muted);
+    font-size: 1.25rem;
+    text-align: center;
+}
+
+.psl-automation-home .tl-signal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+    padding: 14px;
+    border: 1px solid color-mix(in srgb, var(--ldp-accent) 20%, transparent);
+    border-radius: calc(var(--ldp-radius) - 5px);
+    background: color-mix(in srgb, var(--ldp-accent) 7%, transparent);
+}
+
+.psl-automation-home .tl-metric {
+    min-width: 0;
+    padding: 11px;
+    border: 1px solid var(--ldp-stroke);
+    border-radius: calc(var(--ldp-radius) - 7px);
+    background: var(--ldp-card);
+}
+
+.psl-automation-home .tl-metric small,
+.psl-automation-home .tl-metric strong {
+    display: block;
+}
+
+.psl-automation-home .tl-metric small {
+    color: var(--ldp-muted);
+    font-size: .625rem;
+}
+
+.psl-automation-home .tl-metric strong {
+    overflow: hidden;
+    margin-top: 3px;
+    color: var(--ldp-text);
+    font-size: .75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.psl-automation-home .tl-section {
+    position: relative;
+    padding: 86px 0;
+    scroll-margin-top: 92px;
+}
+
+.psl-automation-home .tl-section-soft {
+    border-top: 1px solid var(--ldp-stroke);
+    border-bottom: 1px solid var(--ldp-stroke);
+    background: color-mix(in srgb, var(--ldp-card2) 72%, transparent);
+}
+
+.psl-automation-home .tl-section-head {
+    max-width: 780px;
+    margin: 0 auto 46px;
+    text-align: center;
+}
+
+.psl-automation-home .tl-section-head-compact {
+    margin-bottom: 0;
+}
+
+.psl-automation-home .tl-badge {
+    color: var(--ldp-accent);
+}
+
+.psl-automation-home .tl-section-head h2,
+.psl-automation-home .tl-copy-content h2,
+.psl-automation-home .tl-cta-box h2 {
+    color: var(--ldp-text);
+    font-weight: 800;
+    letter-spacing: -.037em;
+    text-wrap: balance;
+}
+
+.psl-automation-home .tl-section-head h2,
+.psl-automation-home .tl-copy-content h2 {
+    margin: 10px 0 13px;
+    font-size: clamp(2rem, 3vw, 2.5rem);
+    line-height: 1.1;
+}
+
+.psl-automation-home .tl-section-head p,
+.psl-automation-home .tl-copy-content > p,
+.psl-automation-home .tl-cta-box p {
+    color: var(--ldp-muted);
+    line-height: 1.65;
+}
+
+.psl-automation-home .tl-section-head p {
+    max-width: 720px;
+    margin: 0 auto;
+    font-size: 1rem;
+}
+
+.psl-automation-home .tl-features {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.psl-automation-home .tl-feature-card,
+.psl-automation-home .tl-step-card {
+    border: 1px solid var(--ldp-stroke);
+    background: var(--ldp-card);
+}
+
+.psl-automation-home .tl-feature-card {
+    min-height: 220px;
+    padding: 24px;
+    border-radius: var(--ldp-radius);
+}
+
+.psl-automation-home .tl-card-icon {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 18px;
+    border-radius: calc(var(--ldp-radius) - 6px);
+}
+
+.psl-automation-home .tl-feature-card h3,
+.psl-automation-home .tl-step-card h3 {
+    color: var(--ldp-text);
+    font-weight: 750;
+}
+
+.psl-automation-home .tl-feature-card h3 {
+    margin: 0 0 8px;
+    font-size: 1.125rem;
+}
+
+.psl-automation-home .tl-feature-card p,
+.psl-automation-home .tl-step-card p {
+    margin: 0;
+    color: var(--ldp-muted);
+    font-size: .875rem;
+    line-height: 1.6;
+}
+
+.psl-automation-home .tl-steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.psl-automation-home .tl-step-card {
+    padding: 22px;
+    border-radius: calc(var(--ldp-radius) - 2px);
+}
+
+.psl-automation-home .tl-step-number {
+    display: grid;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    margin-bottom: 16px;
+    border-radius: calc(var(--ldp-radius) - 10px);
+    background: var(--ldp-accent);
+    color: #fff;
+    font-size: .75rem;
+    font-weight: 900;
+}
+
+.psl-automation-home .tl-step-card h3 {
+    margin: 0 0 8px;
+    font-size: 1rem;
+}
+
+.psl-automation-home .tl-copy-grid {
+    display: grid;
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: 48px;
+}
+
+.psl-automation-home .tl-copy-panel {
+    padding: 28px;
+    border: 1px solid var(--ldp-stroke);
+    border-radius: calc(var(--ldp-radius) + 4px);
+    background: var(--ldp-bg1);
+    box-shadow: var(--ldp-shadow);
+}
+
+.psl-automation-home .tl-copy-panel h2 {
+    margin: 8px 0 5px;
+    color: var(--ldp-text);
+    font-size: 1.5rem;
+    font-weight: 850;
+    letter-spacing: -.025em;
+}
+
+.psl-automation-home .tl-copy-panel > p {
+    margin: 0 0 14px;
+    color: var(--ldp-muted);
+    font-size: .8125rem;
+}
+
+.psl-automation-home .tl-copy-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--ldp-stroke);
+}
+
+.psl-automation-home .tl-copy-row:last-child {
+    border-bottom: 0;
+}
+
+.psl-automation-home .tl-copy-row > div:last-child {
+    text-align: right;
+}
+
+.psl-automation-home .tl-copy-row small,
+.psl-automation-home .tl-copy-row strong {
+    display: block;
+}
+
+.psl-automation-home .tl-copy-row small {
+    color: var(--ldp-muted);
+    font-size: .6875rem;
+}
+
+.psl-automation-home .tl-copy-row strong {
+    margin-top: 4px;
+    color: var(--ldp-text);
+    font-size: .8125rem;
+}
+
+.psl-automation-home .tl-copy-row .tl-positive {
+    color: var(--ldp-good);
+}
+
+.psl-automation-home .tl-copy-content > p {
+    margin: 0;
+}
+
+.psl-automation-home .tl-check-list {
+    display: grid;
+    gap: 10px;
+    margin: 22px 0 0;
+    padding: 0;
+    color: var(--ldp-text);
+    font-size: .875rem;
+    list-style: none;
+}
+
+.psl-automation-home .tl-check-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.psl-automation-home .tl-check-list span {
+    display: grid;
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+    place-items: center;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--ldp-good) 12%, transparent);
+    color: var(--ldp-good);
+    font-weight: 900;
+}
+
+.psl-automation-home .tl-exchanges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 26px;
+}
+
+.psl-automation-home .tl-exchanges span {
+    padding: 10px 16px;
+    border: 1px solid var(--ldp-stroke);
+    border-radius: 999px;
+    background: var(--ldp-card);
+    color: var(--ldp-text);
+    font-size: .8125rem;
+    font-weight: 800;
+}
+
+.psl-automation-home .tl-plan-switch-wrap {
+    display: flex;
+    justify-content: center;
+    margin: 0 0 46px;
+}
+
+.psl-automation-home .tl-pricing .container {
+    max-width: 1320px;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-switcher-item {
+    border: 0;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-outer {
+    padding-top: 13px;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-outer.has-popular-badge > .plan-popular-badge {
+    top: 13px;
+    padding: 5px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ldp-accent);
+    box-shadow: none;
+    color: #fff;
+    font-size: .625rem;
+    letter-spacing: .04em;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan {
+    min-height: 100%;
+    gap: 0;
+    padding: 26px;
+    overflow: visible;
+    border: 1px solid var(--ldp-stroke) !important;
+    border-radius: 18px;
+    background: var(--ldp-card) !important;
+    box-shadow: none;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan:hover {
+    transform: none;
+    border-color: color-mix(in srgb, var(--ldp-accent) 32%, var(--ldp-stroke)) !important;
+    background: var(--ldp-card) !important;
+    box-shadow: none;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan.pro,
+.psl-automation-home .tl-pricing .pricing-redesign .plan.is-featured {
+    border: 2px solid var(--ldp-accent) !important;
+    border-radius: 18px !important;
+    background: var(--ldp-card) !important;
+    box-shadow: none !important;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-title-row {
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-header {
+    gap: 0;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-header .pricing-plan-title {
+    color: var(--ldp-text) !important;
+    font-size: 1.3125rem !important;
+    font-weight: 800 !important;
+    letter-spacing: -.025em;
+    line-height: 1.2 !important;
+    overflow-wrap: anywhere;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-subtitle {
+    max-width: none;
+    margin: 8px 0 16px;
+    color: var(--ldp-muted);
+    font-size: .8125rem;
+    line-height: 1.5;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-body {
+    gap: 0;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-price {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 8px;
+    margin: 4px 0 18px;
+    padding: 16px 0;
+    border-top: 1px solid var(--ldp-stroke);
+    border-bottom: 1px solid var(--ldp-stroke);
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-price-main {
+    display: flex;
+    align-items: flex-end;
+    gap: .5rem;
+    width: 100%;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-price p,
+.psl-automation-home .tl-pricing .pricing-redesign .plan-price span.plan-price-currency,
+.psl-automation-home .tl-pricing .pricing-redesign .plan-price span.plan-price-amount,
+.psl-automation-home .tl-pricing .pricing-redesign .plan-price .plan-price-whole {
+    color: var(--ldp-text) !important;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-price-free,
+.psl-automation-home .tl-pricing .pricing-redesign .plan-price span.plan-price-amount,
+.psl-automation-home .tl-pricing .pricing-redesign .plan-price .plan-price-whole {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: clamp(2.375rem, 5vw, 3rem) !important;
+    font-weight: 700;
+    letter-spacing: -.04em;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-price span.plan-price-currency {
+    margin-top: .25rem;
+    font-size: 1.125rem !important;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-price .plan-price-cents {
+    color: var(--ldp-text);
+    font-size: .38em !important;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-price span.plan-price-period {
+    align-self: flex-end;
+    margin-bottom: .2rem;
+    color: var(--ldp-muted);
+    font-size: .8125rem !important;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-trial-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border: 1px solid color-mix(in srgb, var(--ldp-accent) 40%, transparent);
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--ldp-accent) 18%, transparent);
+    color: var(--ldp-text);
+    font-size: .75rem;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-trial-badge i {
+    color: var(--ldp-accent);
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-yearly-summary {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+    width: 100%;
+    margin-top: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-yearly-charge {
+    display: flex;
+    align-self: stretch;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .3rem;
+    min-width: 0;
+    color: var(--ldp-muted);
+    font-size: .8125rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: left;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-yearly-saving {
+    display: inline-flex;
+    align-self: flex-start;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 5px;
+    min-width: 0;
+    width: fit-content;
+    margin: 0;
+    padding: 4px 8px;
+    border: 1px solid color-mix(in srgb, var(--ldp-good) 34%, transparent);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--ldp-good) 12%, transparent);
+    color: var(--ldp-good);
+    font-size: .6875rem !important;
+    line-height: 1.35;
+    text-align: left;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-yearly-saving > * {
+    align-self: baseline;
+    font-size: inherit !important;
+    line-height: inherit;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-yearly-charge strong {
+    color: var(--ldp-text);
+    font-size: inherit;
+    font-weight: 700;
+    line-height: inherit;
+    white-space: nowrap;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-yearly-percentage {
+    color: inherit;
+    font-size: inherit;
+    font-weight: 700;
+    line-height: inherit;
+    white-space: nowrap;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-yearly-amount {
+    color: inherit;
+    font-size: inherit !important;
+    font-weight: 700;
+    line-height: inherit;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-script-list-shell {
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    border: 0 !important;
+    border-radius: 0;
+    background: transparent !important;
+    box-shadow: none;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-feature-list-shell .plan-script-list-title {
+    display: block;
+    margin-bottom: 8px;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-feature-list {
+    gap: 8px;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-script-item {
+    gap: 8px;
+    color: var(--ldp-muted);
+    font-size: .8125rem;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-feature-item .fa-check-circle {
+    color: var(--ldp-good);
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-limitations {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 8px 12px;
+    border: 1px solid var(--ldp-stroke);
+    border-radius: 8px;
+    background: var(--ldp-card2);
+    color: var(--ldp-muted);
+    font-size: .75rem;
+    line-height: 1.5;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-limitations i {
+    margin-top: 3px;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-limitations strong {
+    color: var(--ldp-text);
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-exchange-limit {
+    padding: 3px 8px;
+    border: 1px solid color-mix(in srgb, var(--ldp-accent) 34%, transparent);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--ldp-accent) 14%, transparent);
+    color: var(--ldp-text);
+    font-size: .75rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-exchange-access-shell {
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--ldp-stroke) !important;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-exchange-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-script-list-title {
+    color: var(--ldp-text);
+    font-size: .6875rem;
+    letter-spacing: .06em;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-exchange-summary {
+    color: var(--ldp-muted);
+    font-size: .625rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-exchange-group {
+    display: grid;
+    gap: 12px;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-exchange-group .plan-exchange-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-exchange-group .plan-exchange-item {
+    display: inline-flex;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+    padding: 5px 6px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--ldp-card) 78%, #07101f);
+    color: var(--ldp-text);
+    font-size: .6875rem;
+    font-weight: 600;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-exchange-name {
+    overflow-wrap: anywhere;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-exchange-chip {
+    flex: 0 0 14px;
+    width: 14px;
+    height: 14px;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent !important;
+    color: inherit;
+    box-shadow: none;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-exchange-chip img {
+    width: 14px;
+    height: 14px;
+    border-radius: 0;
+    object-fit: contain;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-exchange-market {
+    justify-self: start;
+    padding: 4px 7px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--ldp-accent) 28%, transparent);
+    color: color-mix(in srgb, var(--ldp-accent) 28%, #fff);
+    font-size: .6875rem;
+    font-weight: 750;
+    line-height: 1;
+}
+
+:is(html[data-theme="light"].psl-automation-home, html[data-theme="light"] .psl-automation-home) .tl-pricing .pricing-redesign .plan-exchange-access-shell {
+    border-top-color: #e2e4ea !important;
+}
+
+:is(html[data-theme="light"].psl-automation-home, html[data-theme="light"] .psl-automation-home) .tl-pricing .pricing-redesign .plan-exchange-heading .plan-script-list-title {
+    color: #182230;
+}
+
+:is(html[data-theme="light"].psl-automation-home, html[data-theme="light"] .psl-automation-home) .tl-pricing .pricing-redesign .plan-exchange-summary {
+    color: #667085;
+}
+
+:is(html[data-theme="light"].psl-automation-home, html[data-theme="light"] .psl-automation-home) .tl-pricing .pricing-redesign .plan-exchange-item {
+    border-color: transparent;
+    background: #fff !important;
+    color: #202939;
+    box-shadow: inset 0 1px 0 #fff;
+}
+
+:is(html[data-theme="light"].psl-automation-home, html[data-theme="light"] .psl-automation-home) .tl-pricing .pricing-redesign .plan-exchange-market {
+    border: 1px solid #ddd6fe;
+    background: #ede9fe;
+    color: #5b21b6;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-footer {
+    padding-top: 26px;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-footer .btn {
+    min-height: 44px;
+    border-radius: 11px;
+    font-size: .875rem;
+    font-weight: 750;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-footer .btn:not(:disabled) {
+    background: color-mix(in srgb, var(--ldp-accent) 82%, #171126) !important;
+    box-shadow: none;
+    color: #fff;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-footer .btn:not(:disabled):hover {
+    background: color-mix(in srgb, var(--ldp-accent) 70%, #171126) !important;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-footer .btn:not(:disabled):active {
+    background: color-mix(in srgb, var(--ldp-accent) 60%, #171126) !important;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-footer .btn:focus-visible {
+    outline: 2px solid var(--ldp-accent);
+    outline-offset: 3px;
+}
+
+.psl-automation-home .tl-pricing .pricing-redesign .plan-billing-note {
+    margin: 8px 0 0;
+    color: var(--ldp-muted);
+    font-size: .6875rem;
+    line-height: 1.5;
+    text-align: center;
+}
+
+@media (max-width: 575.98px) {
+    .psl-automation-home .tl-pricing .pricing-redesign .plan-outer > .plan,
+    .psl-automation-home .tl-pricing .pricing-redesign .plan-outer > .plan:is(.pro, .is-featured) {
+        padding: 16px !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .psl-automation-home .tl-pricing .pricing-redesign .plan,
+    .psl-automation-home .tl-pricing .pricing-redesign .plan-footer .btn {
+        transition: none;
+    }
+}
+
+.psl-automation-home .tl-empty-state {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 32px;
+    border: 1px solid var(--ldp-stroke);
+    border-radius: var(--ldp-radius);
+    background: var(--ldp-card);
+    color: var(--ldp-muted);
+    text-align: center;
+}
+
+.psl-automation-home .tl-faq {
+    display: grid;
+    max-width: 860px;
+    gap: 12px;
+    margin: 0 auto;
+}
+
+.psl-automation-home .tl-faq-item {
+    overflow: hidden;
+    border: 1px solid var(--ldp-stroke);
+    border-radius: calc(var(--ldp-radius) - 4px);
+    background: var(--ldp-card);
+}
+
+.psl-automation-home .tl-faq-item .accordion-button {
+    min-height: 58px;
+    padding: 16px 18px;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--ldp-text);
+    font-size: .875rem;
+    font-weight: 800;
+}
+
+.psl-automation-home .tl-faq-item .accordion-button:not(.collapsed) {
+    background: color-mix(in srgb, var(--ldp-accent) 7%, transparent);
+    color: var(--ldp-text);
+}
+
+.psl-automation-home .tl-faq-item .accordion-button::after {
+    filter: var(--ldp-accordion-icon-filter, none);
+}
+
+.psl-automation-home .tl-faq-item .accordion-body {
+    padding: 0 18px 18px;
+    color: var(--ldp-muted);
+    font-size: .875rem;
+    line-height: 1.65;
+}
+
+.psl-automation-home .tl-cta {
+    padding: 80px 0;
+}
+
+.psl-automation-home .tl-cta-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    padding: 48px;
+    border: 1px solid var(--ldp-stroke);
+    border-radius: calc(var(--ldp-radius) + 8px);
+    background: linear-gradient(135deg, var(--ldp-bg1), color-mix(in srgb, var(--ldp-accent) 28%, var(--ldp-bg1)));
+    box-shadow: var(--ldp-shadow);
+}
+
+.psl-automation-home .tl-cta-box h2 {
+    margin: 0 0 10px;
+    font-size: clamp(1.9rem, 3vw, 2.25rem);
+    line-height: 1.12;
+}
+
+.psl-automation-home .tl-cta-box p {
+    margin: 0;
+}
+
+.psl-automation-home .tl-cta-box .tl-button {
+    flex: 0 0 auto;
+}
+
+.psl-automation-home .tl-disclaimer {
+    margin: 18px 0 0;
+    color: var(--ldp-muted);
+    font-size: .75rem;
+    text-align: center;
+}
+
+@media (max-width: 980px) {
+    .psl-automation-home .tl-hero-grid,
+    .psl-automation-home .tl-copy-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .psl-automation-home .tl-features,
+    .psl-automation-home .tl-steps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .psl-automation-home .tl-product-card {
+        max-width: 720px;
+    }
+}
+
+@media (max-width: 640px) {
+    .psl-automation-home .tl-home .container {
+        padding-right: 18px;
+        padding-left: 18px;
+    }
+
+    .psl-automation-home .tl-hero {
+        padding: 56px 0 58px;
+    }
+
+    .psl-automation-home .tl-hero-grid {
+        gap: 38px;
+    }
+
+    .psl-automation-home .tl-hero h1 {
+        font-size: 2.4375rem;
+        letter-spacing: -.043em;
+    }
+
+    .psl-automation-home .tl-hero-copy > p {
+        font-size: 1rem;
+    }
+
+    .psl-automation-home .tl-actions,
+    .psl-automation-home .tl-actions .tl-button {
+        width: 100%;
+    }
+
+    .psl-automation-home .tl-flow-row {
+        grid-template-columns: 1fr;
+    }
+
+    .psl-automation-home .tl-flow-box {
+        min-height: 0;
+    }
+
+    .psl-automation-home .tl-arrow {
+        transform: rotate(90deg);
+    }
+
+    .psl-automation-home .tl-section {
+        padding: 66px 0;
+    }
+
+    .psl-automation-home .tl-section-head {
+        margin-bottom: 36px;
+    }
+
+    .psl-automation-home .tl-section-head-compact {
+        margin-bottom: 0;
+    }
+
+    .psl-automation-home .tl-section-head h2,
+    .psl-automation-home .tl-copy-content h2 {
+        font-size: 2rem;
+    }
+
+    .psl-automation-home .tl-features,
+    .psl-automation-home .tl-steps {
+        grid-template-columns: 1fr;
+    }
+
+    .psl-automation-home .tl-copy-panel {
+        padding: 24px;
+    }
+
+    .psl-automation-home .tl-copy-row {
+        gap: 12px;
+    }
+
+    .psl-automation-home .tl-cta {
+        padding: 66px 0 80px;
+    }
+
+    .psl-automation-home .tl-cta-box {
+        display: block;
+        padding: 32px 24px;
+    }
+
+    .psl-automation-home .tl-cta-box .tl-button {
+        width: 100%;
+        margin-top: 22px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .psl-automation-home .tl-home *,
+    .psl-automation-home .tl-home *::before,
+    .psl-automation-home .tl-home *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
+}

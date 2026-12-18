@@ -1,0 +1,2 @@
+<link rel="apple-touch-icon" href="https://tradeless.app/images/favicon.png">
+<?php /**PATH C:\ProgramData\envkit\projects\pscriptlab\Application\resources\views/global/apple-touch-icon.blade.php ENDPATH**/ ?>

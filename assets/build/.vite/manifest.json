@@ -1,0 +1,151 @@
+{
+  "_admin-shared-AEQSMp2n.min.js": {
+    "file": "admin-shared-AEQSMp2n.min.js",
+    "name": "admin-shared"
+  },
+  "_app-shared-9RKOFD2k.min.js": {
+    "file": "app-shared-9RKOFD2k.min.js",
+    "name": "app-shared"
+  },
+  "_auth-shared-Cd9LgK5s.min.js": {
+    "file": "auth-shared-Cd9LgK5s.min.js",
+    "name": "auth-shared"
+  },
+  "_legal-shared-Ctr5FQB8.min.js": {
+    "file": "legal-shared-Ctr5FQB8.min.js",
+    "name": "legal-shared"
+  },
+  "_main-shared-CFpdwCKo.min.js": {
+    "file": "main-shared-CFpdwCKo.min.js",
+    "name": "main-shared"
+  },
+  "_modal-reset-B3gC9MRM.min.js": {
+    "file": "modal-reset-B3gC9MRM.min.js",
+    "name": "modal-reset"
+  },
+  "_rich-select-portal-CD47O0kU.min.js": {
+    "file": "rich-select-portal-CD47O0kU.min.js",
+    "name": "rich-select-portal"
+  },
+  "_user-shared-!~{002}~.min.js": {
+    "file": "user-shared.min.css",
+    "src": "_user-shared-!~{002}~.min.js"
+  },
+  "_user-shared-CeBE0OVb.min.js": {
+    "file": "user-shared-CeBE0OVb.min.js",
+    "name": "user-shared",
+    "css": [
+      "user-shared.min.css"
+    ]
+  },
+  "resources/css/admin.css": {
+    "file": "admin.min.css",
+    "src": "resources/css/admin.css",
+    "isEntry": true
+  },
+  "resources/css/app.css": {
+    "file": "app.min.css",
+    "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/css/auth.css": {
+    "file": "auth.min.css",
+    "src": "resources/css/auth.css",
+    "isEntry": true
+  },
+  "resources/css/main.css": {
+    "file": "main.min.css",
+    "src": "resources/css/main.css",
+    "isEntry": true
+  },
+  "resources/js/admin.js": {
+    "file": "admin.min.js",
+    "name": "admin",
+    "src": "resources/js/admin.js",
+    "isEntry": true,
+    "imports": [
+      "_admin-shared-AEQSMp2n.min.js",
+      "_auth-shared-Cd9LgK5s.min.js",
+      "_legal-shared-Ctr5FQB8.min.js"
+    ]
+  },
+  "resources/js/app.js": {
+    "file": "app.min.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true,
+    "imports": [
+      "_user-shared-CeBE0OVb.min.js",
+      "_app-shared-9RKOFD2k.min.js",
+      "_modal-reset-B3gC9MRM.min.js"
+    ]
+  },
+  "resources/js/auth.js": {
+    "file": "auth.min.js",
+    "name": "auth",
+    "src": "resources/js/auth.js",
+    "isEntry": true,
+    "imports": [
+      "_auth-shared-Cd9LgK5s.min.js"
+    ]
+  },
+  "resources/js/bot-create.js": {
+    "file": "bot-create.min.js",
+    "name": "bot-create",
+    "src": "resources/js/bot-create.js",
+    "isEntry": true,
+    "imports": [
+      "_rich-select-portal-CD47O0kU.min.js"
+    ],
+    "css": [
+      "bot-create.min.css"
+    ]
+  },
+  "resources/js/bot-show.js": {
+    "file": "bot-show.min.js",
+    "name": "bot-show",
+    "src": "resources/js/bot-show.js",
+    "isEntry": true,
+    "imports": [
+      "_user-shared-CeBE0OVb.min.js"
+    ],
+    "css": [
+      "bot-show.min.css"
+    ]
+  },
+  "resources/js/checkout.js": {
+    "file": "checkout.min.js",
+    "name": "checkout",
+    "src": "resources/js/checkout.js",
+    "isEntry": true
+  },
+  "resources/js/legal.js": {
+    "file": "legal.min.js",
+    "name": "legal",
+    "src": "resources/js/legal.js",
+    "isEntry": true,
+    "imports": [
+      "_legal-shared-Ctr5FQB8.min.js"
+    ]
+  },
+  "resources/js/main.js": {
+    "file": "main.min.js",
+    "name": "main",
+    "src": "resources/js/main.js",
+    "isEntry": true,
+    "imports": [
+      "_main-shared-CFpdwCKo.min.js",
+      "_rich-select-portal-CD47O0kU.min.js",
+      "_modal-reset-B3gC9MRM.min.js"
+    ]
+  },
+  "resources/js/user.js": {
+    "file": "user.min.js",
+    "name": "user",
+    "src": "resources/js/user.js",
+    "isEntry": true,
+    "imports": [
+      "_user-shared-CeBE0OVb.min.js"
+    ]
+  }
+}

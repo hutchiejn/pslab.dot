@@ -1,0 +1,25 @@
+Project	Package	Advisory	CVE	Severity	Primary advisory link
+Application	laravel/framework	PKSA-yxbx-3c9s-cjt9	CVE-2026-128083	low	https://github.com/advisories/GHSA-63hm-g96r-2m2q
+Application	laravel/framework	PKSA-b41t-wbzk-9q51	CVE-2026-114509	critical	https://github.com/advisories/GHSA-f9x3-7vq9-cph6
+Application	laravel/framework	PKSA-d5tc-s1qs-h781	CVE-2026-102279	low	https://github.com/advisories/GHSA-jh5r-qr3c-85q8
+Application	laravel/framework	PKSA-m5cs-t1y6-qpcs		medium	https://github.com/advisories/GHSA-crmm-hgp2-wgrp
+Application	laravel/framework	PKSA-3r5d-mb8f-1qw9		high	https://github.com/advisories/GHSA-5vg9-5847-vvmq
+Application	laravel/framework	PKSA-mdq4-51ck-6kdq	CVE-2026-48019		https://github.com/laravel/framework/security/advisories/GHSA-5vg9-5847-vvmq
+Application	league/commonmark	PKSA-m2dq-1fhr-29b1		medium	https://github.com/advisories/GHSA-97jj-33gv-5xf9
+Application	league/commonmark	PKSA-m4t9-vsgq-8khn		high	https://github.com/advisories/GHSA-3q6v-r5mr-hxv8
+Application	phpoffice/phpspreadsheet	PKSA-r15m-kszr-8n8q	CVE-2026-108360	medium	https://github.com/advisories/GHSA-2phh-27fw-q4gc
+Application	phpoffice/phpspreadsheet	PKSA-dxd5-wy68-pq29	CVE-2026-108359	high	https://github.com/advisories/GHSA-j2w7-387v-m2rq
+Application	phpoffice/phpspreadsheet	PKSA-96jv-mtjg-g2v8	CVE-2026-108358	high	https://github.com/advisories/GHSA-3x94-m842-937c
+Application	phpoffice/phpspreadsheet	PKSA-zb3c-6qhx-m249	CVE-2026-108357	high	https://github.com/advisories/GHSA-rxj4-h86g-25gc
+Application	phpseclib/phpseclib	PKSA-h7cz-q7zq-mdkt			https://github.com/phpseclib/phpseclib/security/advisories/GHSA-w3p9-g4p2-h3rr
+Application	phpseclib/phpseclib	PKSA-12sz-bcny-pk4m	CVE-2026-84308	medium	https://github.com/advisories/GHSA-q97c-8qh3-fpc6
+Application	symfony/filesystem	PKSA-455j-x2ky-s2n8	CVE-2026-135803		https://symfony.com/cve-2026-135803
+Application	symfony/http-foundation	PKSA-qgp8-6q73-5w6n	CVE-2026-135802		https://symfony.com/cve-2026-135802
+Application	symfony/http-foundation	PKSA-mfk7-7n9q-vfyt	CVE-2026-135801		https://symfony.com/cve-2026-135801
+Application	symfony/http-foundation	PKSA-24ph-xkrh-y79j	CVE-2026-118514		https://symfony.com/cve-2026-118514
+Application	symfony/http-foundation	PKSA-xmwy-rmx5-m7h4	CVE-2026-108082	high	https://symfony.com/cve-2026-108082
+Application	symfony/http-kernel	PKSA-3gxv-7xhq-mgmz	CVE-2026-123339		https://github.com/symfony/symfony/security/advisories/GHSA-wg5q-m2ww-f3c9
+Application	symfony/mime	PKSA-wtxr-p26d-nn42	CVE-2026-45070	medium	https://symfony.com/cve-2026-45070
+Application	symfony/routing	PKSA-y8c5-1b7f-r1gj	CVE-2026-118516		https://symfony.com/cve-2026-118516
+Application	symfony/yaml	PKSA-nktx-f1n1-b4yd	CVE-2026-123792		https://github.com/symfony/symfony/security/advisories/GHSA-hwfg-qwvh-2wfx
+Application	symfony/yaml	PKSA-xz3r-9gp4-4m1z	CVE-2026-109413	high	https://symfony.com/cve-2026-109413

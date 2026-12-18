@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use App\Services\Impersonation\ImpersonationService;
+use Closure;
+use Illuminate\Http\Request;
+
+class BlockBotCreationForImpersonation
+{
+    public function __construct(private ImpersonationService $impersonationService)
+    {
+    }
+
+    public function handle(Request $request, Closure $next)
+    {
+        if (!$this->impersonationService->isImpersonating($request)) {
+            return $next($request);
+        }
+
+        toastr()->error('Bot creation is disabled while impersonating a user.');
+
+        return redirect()->route('user.bots.index');
+    }
+}
+

@@ -1,0 +1,71 @@
+{
+  "branch": "main",
+  "commit": "fdb9beed6e78c0254c71739712946a492eda4ba4",
+  "worktree_entries": {
+    "M": 257,
+    "D": 8,
+    "??": 8420
+  },
+  "php_baseline": "8.3.30",
+  "php_sha256": "cb9df1b2cd7095b41bcc782b63acaa99ab1f343d716518713a27dcc3f868c6a0",
+  "laravel_installed": "v10.50.3",
+  "qualified_receipt": {
+    "run_id": "2fc3f8d81e7a43228267e6f8187e91ee",
+    "checkpoint": "CP3B.3",
+    "archive_sha256": "ddb7d86461a30de58987d137881222076315c9401215f1137fb884350f474dce",
+    "receipt_sha256": "290638a24be3d16ec54d9200ca89efa371f66058be87ae3a4cbf4308f069d6ff"
+  },
+  "current_sha256": {
+    "Application/artisan": "dc2e8219c803170eea75082aa909ffe1f818ebd4b3c335045a141e24cbabfcf7",
+    "Application/phpunit.xml": "483b0c07a7d2992fae35ccf779a8f10fa15d8baa1960f50fd5b46db731ea4659",
+    "Application/composer.json": "bdd68ac6915c2e9c6fbdf4515dd538b3c009139165436ff6d7c4760497eefd40",
+    "Application/composer.lock": "000b368ffd1df3344024a83fac6b79c253c5ca3c217a29dbb3327763b5a233e0",
+    "Application/vendor/composer/installed.json": "0bd381c182e284a268ecd8f99bb95e5f78b4344714cf6fe9979b510a2ea38a7e",
+    "composer.json": "3b3bd639e4119bcafa8605392642a2b67af65a647ecbc8c62ce275cd587f4fb7",
+    "composer.lock": "976810b52bdb4ef2c9e1a44cb920bf156a4d17d5022a92e3161d92e03e9f41c1",
+    "vendor/composer/installed.json": "a7a0610e91dd3883b1eafc4aa1cae1c50695d718ea82ebb095aceaa247211cfc",
+    "Application/tests/CreatesApplication.php": "77716dcc17eed22618673459e2aa7eaa050a9b37989c73b9d6dff03433f5c597",
+    "Application/tests/Browser/TradingFixture.php": "fb90e0974d5bf15f3393b4cf4619c0047bb7172666564580f4b1321c19910058",
+    "Application/tests/Isolation/Run-SafetyChecks.ps1": "cd75471ca2fc60a37cb3c1c05651e604c14eac37b581d23647230169f9315ae3",
+    "Application/tests/Isolation/ResultReceipt.ps1": "ac58ecfb06e4cba7b3c9db6381c35f957e2805495607d3c6e726398dabfa1385",
+    "Application/tests/Isolation/stage-payload.py": "d3a460ac7736c3f397862674260388f512649fb4060266c99489351361bc0c85",
+    "Application/tests/Isolation/Verify-Sandbox.ps1": "c1239c97556ee7a43271a1ba0309819ded3e10670ccc01eb9fb93e8b73b19a1c",
+    "Application/tests/Isolation/Verify-Application.ps1": "bd841464d8aadee8d766c5bc0df3e86af4dff0ea910bc6a96c23c35ef640d4e0",
+    "Application/bootstrap/app.php": "c345a3aee9e90f8925e22fd7e7ec5126928797055da0ded6830b283e5cc992f8",
+    "Application/config/database.php": "32548f79ab08651ede4309d76ac3278f23d14bc376ebcb66ba3cbb1e12448dc5"
+  },
+  "qualified_archive_sha256": {
+    "Application/artisan": "dc2e8219c803170eea75082aa909ffe1f818ebd4b3c335045a141e24cbabfcf7",
+    "Application/phpunit.xml": "483b0c07a7d2992fae35ccf779a8f10fa15d8baa1960f50fd5b46db731ea4659",
+    "Application/composer.json": "bdd68ac6915c2e9c6fbdf4515dd538b3c009139165436ff6d7c4760497eefd40",
+    "Application/composer.lock": "000b368ffd1df3344024a83fac6b79c253c5ca3c217a29dbb3327763b5a233e0",
+    "Application/vendor/composer/installed.json": "0bd381c182e284a268ecd8f99bb95e5f78b4344714cf6fe9979b510a2ea38a7e",
+    "composer.json": null,
+    "composer.lock": null,
+    "vendor/composer/installed.json": null,
+    "Application/tests/CreatesApplication.php": "77716dcc17eed22618673459e2aa7eaa050a9b37989c73b9d6dff03433f5c597",
+    "Application/tests/Browser/TradingFixture.php": "fb90e0974d5bf15f3393b4cf4619c0047bb7172666564580f4b1321c19910058",
+    "Application/tests/Isolation/Run-SafetyChecks.ps1": "e85506e478bc0d035ebe215849e4ced5e033834c7061fcd1f8a9a5d1a0ed4b38",
+    "Application/tests/Isolation/ResultReceipt.ps1": "ac58ecfb06e4cba7b3c9db6381c35f957e2805495607d3c6e726398dabfa1385",
+    "Application/tests/Isolation/stage-payload.py": "d3a460ac7736c3f397862674260388f512649fb4060266c99489351361bc0c85",
+    "Application/tests/Isolation/Verify-Sandbox.ps1": "c1239c97556ee7a43271a1ba0309819ded3e10670ccc01eb9fb93e8b73b19a1c",
+    "Application/tests/Isolation/Verify-Application.ps1": "bd841464d8aadee8d766c5bc0df3e86af4dff0ea910bc6a96c23c35ef640d4e0",
+    "Application/bootstrap/app.php": "c345a3aee9e90f8925e22fd7e7ec5126928797055da0ded6830b283e5cc992f8",
+    "Application/config/database.php": "32548f79ab08651ede4309d76ac3278f23d14bc376ebcb66ba3cbb1e12448dc5"
+  },
+  "changed_qualified_anchor_paths": [
+    "Application/tests/Isolation/Run-SafetyChecks.ps1"
+  ],
+  "qualified_archive_to_host_bytes": {
+    "scope": "Existing archive entries from application source, tests and Application/vendor; no new guest run or guarantee for new files outside the archived allowlist.",
+    "matched": 16302,
+    "differences": {
+      "Application/tests/Isolation/Run-SafetyChecks.ps1": "different"
+    },
+    "excluded_sanitized_guest_files": [
+      "Application/database/seeders/AdminsTableSeeder.php",
+      "Application/database/seeders/PaymentGatewaysTableSeeder.php"
+    ],
+    "current_test_files_missing_from_manifest": []
+  }
+}

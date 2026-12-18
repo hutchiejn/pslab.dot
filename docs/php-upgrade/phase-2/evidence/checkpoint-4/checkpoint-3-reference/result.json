@@ -1,0 +1,757 @@
+{
+    "schema_version":  1,
+    "run_id":  "2fc3f8d81e7a43228267e6f8187e91ee",
+    "database_profile":  "mariadb",
+    "checkpoint":  "CP3B.3",
+    "php_version":  "8.3.30",
+    "started_at":  "2026-11-25T09:02:21.9422937+00:00",
+    "exit_code":  0,
+    "network":  {
+                    "active_adapters":  0,
+                    "default_routes":  0,
+                    "non_loopback_addresses":  0,
+                    "loopback":  true,
+                    "child_exit":  0
+                },
+    "runtime":  {
+                    "probe":  {
+                                  "exit":  0,
+                                  "output":  "[\"8.3.30\",8,1,false]",
+                                  "errors":  ""
+                              },
+                    "binary_sha256":  "CB9DF1B2CD7095B41BCC782B63ACAA99AB1F343D716518713A27DCC3F868C6A0",
+                    "installed_host_versions":  {
+                                                    "phpunit/phpunit":  "10.5.64",
+                                                    "laravel/framework":  "10.50.3"
+                                                }
+                },
+    "checks":  [
+                   {
+                       "id":  "Artisan refused test",
+                       "expected_exit":  1,
+                       "autoload":  false,
+                       "provider":  false,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  1,
+                                      "output":  "",
+                                      "errors":  "Test execution requires the approved Windows Sandbox runner. See docs/php-upgrade/phase-2/isolated-test-runner-guide.md.\n"
+                                  }
+                   },
+                   {
+                       "id":  "Artisan refused TeSt",
+                       "expected_exit":  1,
+                       "autoload":  false,
+                       "provider":  false,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  1,
+                                      "output":  "",
+                                      "errors":  "Test execution requires the approved Windows Sandbox runner. See docs/php-upgrade/phase-2/isolated-test-runner-guide.md.\n"
+                                  }
+                   },
+                   {
+                       "id":  "Artisan refused t",
+                       "expected_exit":  1,
+                       "autoload":  false,
+                       "provider":  false,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  1,
+                                      "output":  "",
+                                      "errors":  "Test execution requires the approved Windows Sandbox runner. See docs/php-upgrade/phase-2/isolated-test-runner-guide.md.\n"
+                                  }
+                   },
+                   {
+                       "id":  "Artisan refused te",
+                       "expected_exit":  1,
+                       "autoload":  false,
+                       "provider":  false,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  1,
+                                      "output":  "",
+                                      "errors":  "Test execution requires the approved Windows Sandbox runner. See docs/php-upgrade/phase-2/isolated-test-runner-guide.md.\n"
+                                  }
+                   },
+                   {
+                       "id":  "Artisan refused tes",
+                       "expected_exit":  1,
+                       "autoload":  false,
+                       "provider":  false,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  1,
+                                      "output":  "",
+                                      "errors":  "Test execution requires the approved Windows Sandbox runner. See docs/php-upgrade/phase-2/isolated-test-runner-guide.md.\n"
+                                  }
+                   },
+                   {
+                       "id":  "Artisan refused est",
+                       "expected_exit":  1,
+                       "autoload":  false,
+                       "provider":  false,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  1,
+                                      "output":  "",
+                                      "errors":  "Test execution requires the approved Windows Sandbox runner. See docs/php-upgrade/phase-2/isolated-test-runner-guide.md.\n"
+                                  }
+                   },
+                   {
+                       "id":  "Artisan refused testt",
+                       "expected_exit":  1,
+                       "autoload":  false,
+                       "provider":  false,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  1,
+                                      "output":  "",
+                                      "errors":  "Test execution requires the approved Windows Sandbox runner. See docs/php-upgrade/phase-2/isolated-test-runner-guide.md.\n"
+                                  }
+                   },
+                   {
+                       "id":  "Artisan refused --env=testing test",
+                       "expected_exit":  1,
+                       "autoload":  false,
+                       "provider":  false,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  1,
+                                      "output":  "",
+                                      "errors":  "Test execution requires the approved Windows Sandbox runner. See docs/php-upgrade/phase-2/isolated-test-runner-guide.md.\n"
+                                  }
+                   },
+                   {
+                       "id":  "Artisan refused --env testing test",
+                       "expected_exit":  1,
+                       "autoload":  false,
+                       "provider":  false,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  1,
+                                      "output":  "",
+                                      "errors":  "Test execution requires the approved Windows Sandbox runner. See docs/php-upgrade/phase-2/isolated-test-runner-guide.md.\n"
+                                  }
+                   },
+                   {
+                       "id":  "Artisan refused --env test --env=other",
+                       "expected_exit":  1,
+                       "autoload":  false,
+                       "provider":  false,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  1,
+                                      "output":  "",
+                                      "errors":  "Test execution requires the approved Windows Sandbox runner. See docs/php-upgrade/phase-2/isolated-test-runner-guide.md.\n"
+                                  }
+                   },
+                   {
+                       "id":  "Artisan refused --env other -- --env other test",
+                       "expected_exit":  1,
+                       "autoload":  false,
+                       "provider":  false,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  1,
+                                      "output":  "",
+                                      "errors":  "Test execution requires the approved Windows Sandbox runner. See docs/php-upgrade/phase-2/isolated-test-runner-guide.md.\n"
+                                  }
+                   },
+                   {
+                       "id":  "Artisan refused --unknown --env test",
+                       "expected_exit":  1,
+                       "autoload":  false,
+                       "provider":  false,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  1,
+                                      "output":  "",
+                                      "errors":  "Test execution requires the approved Windows Sandbox runner. See docs/php-upgrade/phase-2/isolated-test-runner-guide.md.\n"
+                                  }
+                   },
+                   {
+                       "id":  "Artisan refused -nvv test",
+                       "expected_exit":  1,
+                       "autoload":  false,
+                       "provider":  false,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  1,
+                                      "output":  "",
+                                      "errors":  "Test execution requires the approved Windows Sandbox runner. See docs/php-upgrade/phase-2/isolated-test-runner-guide.md.\n"
+                                  }
+                   },
+                   {
+                       "id":  "Artisan refused --no-ansi -- test",
+                       "expected_exit":  1,
+                       "autoload":  false,
+                       "provider":  false,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  1,
+                                      "output":  "",
+                                      "errors":  "Test execution requires the approved Windows Sandbox runner. See docs/php-upgrade/phase-2/isolated-test-runner-guide.md.\n"
+                                  }
+                   },
+                   {
+                       "id":  "Artisan refused --env= test",
+                       "expected_exit":  1,
+                       "autoload":  false,
+                       "provider":  false,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  1,
+                                      "output":  "",
+                                      "errors":  "Test execution requires the approved Windows Sandbox runner. See docs/php-upgrade/phase-2/isolated-test-runner-guide.md.\n"
+                                  }
+                   },
+                   {
+                       "id":  "Artisan refused test --filter=Synthetic",
+                       "expected_exit":  1,
+                       "autoload":  false,
+                       "provider":  false,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  1,
+                                      "output":  "",
+                                      "errors":  "Test execution requires the approved Windows Sandbox runner. See docs/php-upgrade/phase-2/isolated-test-runner-guide.md.\n"
+                                  }
+                   },
+                   {
+                       "id":  "Artisan refused --version test",
+                       "expected_exit":  1,
+                       "autoload":  false,
+                       "provider":  false,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  1,
+                                      "output":  "",
+                                      "errors":  "Test execution requires the approved Windows Sandbox runner. See docs/php-upgrade/phase-2/isolated-test-runner-guide.md.\n"
+                                  }
+                   },
+                   {
+                       "id":  "Configured PHPUnit bootstrap refused",
+                       "expected_exit":  1,
+                       "autoload":  false,
+                       "provider":  false,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  1,
+                                      "output":  "",
+                                      "errors":  "Test execution requires the approved Windows Sandbox runner. See docs/php-upgrade/phase-2/isolated-test-runner-guide.md.\n"
+                                  }
+                   },
+                   {
+                       "id":  "Direct Laravel test setup refused",
+                       "expected_exit":  1,
+                       "autoload":  false,
+                       "provider":  false,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  1,
+                                      "output":  "",
+                                      "errors":  "Test execution requires the approved Windows Sandbox runner. See docs/php-upgrade/phase-2/isolated-test-runner-guide.md.\n"
+                                  }
+                   },
+                   {
+                       "id":  "Browser/native PHP child fixture refused",
+                       "expected_exit":  1,
+                       "autoload":  false,
+                       "provider":  false,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  1,
+                                      "output":  "",
+                                      "errors":  "Test execution requires the approved Windows Sandbox runner. See docs/php-upgrade/phase-2/isolated-test-runner-guide.md.\n"
+                                  }
+                   },
+                   {
+                       "id":  "Authorization flag alone refused",
+                       "expected_exit":  1,
+                       "autoload":  false,
+                       "provider":  false,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  1,
+                                      "output":  "",
+                                      "errors":  "Test execution requires the approved Windows Sandbox runner. See docs/php-upgrade/phase-2/isolated-test-runner-guide.md.\n"
+                                  }
+                   },
+                   {
+                       "id":  "Ordinary Artisan migrate",
+                       "expected_exit":  42,
+                       "autoload":  true,
+                       "provider":  true,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  42,
+                                      "output":  "SYNTHETIC_AUTOLOAD\nSYNTHETIC_PROVIDER_BOOT\nARGS=artisan|migrate\n",
+                                      "errors":  ""
+                                  }
+                   },
+                   {
+                       "id":  "Ordinary Artisan migrate:status",
+                       "expected_exit":  42,
+                       "autoload":  true,
+                       "provider":  true,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  42,
+                                      "output":  "SYNTHETIC_AUTOLOAD\nSYNTHETIC_PROVIDER_BOOT\nARGS=artisan|migrate:status\n",
+                                      "errors":  ""
+                                  }
+                   },
+                   {
+                       "id":  "Ordinary Artisan serve",
+                       "expected_exit":  42,
+                       "autoload":  true,
+                       "provider":  true,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  42,
+                                      "output":  "SYNTHETIC_AUTOLOAD\nSYNTHETIC_PROVIDER_BOOT\nARGS=artisan|serve\n",
+                                      "errors":  ""
+                                  }
+                   },
+                   {
+                       "id":  "Ordinary Artisan queue:work",
+                       "expected_exit":  42,
+                       "autoload":  true,
+                       "provider":  true,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  42,
+                                      "output":  "SYNTHETIC_AUTOLOAD\nSYNTHETIC_PROVIDER_BOOT\nARGS=artisan|queue:work\n",
+                                      "errors":  ""
+                                  }
+                   },
+                   {
+                       "id":  "Ordinary Artisan queue:restart",
+                       "expected_exit":  42,
+                       "autoload":  true,
+                       "provider":  true,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  42,
+                                      "output":  "SYNTHETIC_AUTOLOAD\nSYNTHETIC_PROVIDER_BOOT\nARGS=artisan|queue:restart\n",
+                                      "errors":  ""
+                                  }
+                   },
+                   {
+                       "id":  "Ordinary Artisan schedule:run",
+                       "expected_exit":  42,
+                       "autoload":  true,
+                       "provider":  true,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  42,
+                                      "output":  "SYNTHETIC_AUTOLOAD\nSYNTHETIC_PROVIDER_BOOT\nARGS=artisan|schedule:run\n",
+                                      "errors":  ""
+                                  }
+                   },
+                   {
+                       "id":  "Ordinary Artisan schedule:work",
+                       "expected_exit":  42,
+                       "autoload":  true,
+                       "provider":  true,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  42,
+                                      "output":  "SYNTHETIC_AUTOLOAD\nSYNTHETIC_PROVIDER_BOOT\nARGS=artisan|schedule:work\n",
+                                      "errors":  ""
+                                  }
+                   },
+                   {
+                       "id":  "Ordinary Artisan config:cache",
+                       "expected_exit":  42,
+                       "autoload":  true,
+                       "provider":  true,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  42,
+                                      "output":  "SYNTHETIC_AUTOLOAD\nSYNTHETIC_PROVIDER_BOOT\nARGS=artisan|config:cache\n",
+                                      "errors":  ""
+                                  }
+                   },
+                   {
+                       "id":  "Ordinary Artisan config:clear",
+                       "expected_exit":  42,
+                       "autoload":  true,
+                       "provider":  true,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  42,
+                                      "output":  "SYNTHETIC_AUTOLOAD\nSYNTHETIC_PROVIDER_BOOT\nARGS=artisan|config:clear\n",
+                                      "errors":  ""
+                                  }
+                   },
+                   {
+                       "id":  "Ordinary Artisan cache:clear",
+                       "expected_exit":  42,
+                       "autoload":  true,
+                       "provider":  true,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  42,
+                                      "output":  "SYNTHETIC_AUTOLOAD\nSYNTHETIC_PROVIDER_BOOT\nARGS=artisan|cache:clear\n",
+                                      "errors":  ""
+                                  }
+                   },
+                   {
+                       "id":  "Ordinary Artisan route:list",
+                       "expected_exit":  42,
+                       "autoload":  true,
+                       "provider":  true,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  42,
+                                      "output":  "SYNTHETIC_AUTOLOAD\nSYNTHETIC_PROVIDER_BOOT\nARGS=artisan|route:list\n",
+                                      "errors":  ""
+                                  }
+                   },
+                   {
+                       "id":  "Ordinary Artisan tinker",
+                       "expected_exit":  42,
+                       "autoload":  true,
+                       "provider":  true,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  42,
+                                      "output":  "SYNTHETIC_AUTOLOAD\nSYNTHETIC_PROVIDER_BOOT\nARGS=artisan|tinker\n",
+                                      "errors":  ""
+                                  }
+                   },
+                   {
+                       "id":  "Ordinary Artisan bots:queue-scheduled-actions",
+                       "expected_exit":  42,
+                       "autoload":  true,
+                       "provider":  true,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  42,
+                                      "output":  "SYNTHETIC_AUTOLOAD\nSYNTHETIC_PROVIDER_BOOT\nARGS=artisan|bots:queue-scheduled-actions\n",
+                                      "errors":  ""
+                                  }
+                   },
+                   {
+                       "id":  "Ordinary Artisan help test",
+                       "expected_exit":  42,
+                       "autoload":  true,
+                       "provider":  true,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  42,
+                                      "output":  "SYNTHETIC_AUTOLOAD\nSYNTHETIC_PROVIDER_BOOT\nARGS=artisan|help|test\n",
+                                      "errors":  ""
+                                  }
+                   },
+                   {
+                       "id":  "Ordinary Artisan --env test route:list",
+                       "expected_exit":  42,
+                       "autoload":  true,
+                       "provider":  true,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  42,
+                                      "output":  "SYNTHETIC_AUTOLOAD\nSYNTHETIC_PROVIDER_BOOT\nARGS=artisan|--env|test|route:list\n",
+                                      "errors":  ""
+                                  }
+                   },
+                   {
+                       "id":  "Ordinary Artisan route:list --env test",
+                       "expected_exit":  42,
+                       "autoload":  true,
+                       "provider":  true,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  42,
+                                      "output":  "SYNTHETIC_AUTOLOAD\nSYNTHETIC_PROVIDER_BOOT\nARGS=artisan|route:list|--env|test\n",
+                                      "errors":  ""
+                                  }
+                   },
+                   {
+                       "id":  "Ordinary Artisan --env= testing test",
+                       "expected_exit":  42,
+                       "autoload":  true,
+                       "provider":  true,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  42,
+                                      "output":  "SYNTHETIC_AUTOLOAD\nSYNTHETIC_PROVIDER_BOOT\nARGS=artisan|--env=|testing|test\n",
+                                      "errors":  ""
+                                  }
+                   },
+                   {
+                       "id":  "Approved Artisan synthetic bootstrap",
+                       "expected_exit":  42,
+                       "autoload":  true,
+                       "provider":  true,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  42,
+                                      "output":  "SYNTHETIC_AUTOLOAD\nSYNTHETIC_PROVIDER_BOOT\nARGS=artisan|test|--filter=Synthetic\n",
+                                      "errors":  ""
+                                  }
+                   },
+                   {
+                       "id":  "Approved PHPUnit synthetic bootstrap",
+                       "expected_exit":  42,
+                       "autoload":  true,
+                       "provider":  true,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  42,
+                                      "output":  "SYNTHETIC_AUTOLOAD\nSYNTHETIC_PROVIDER_BOOT\nARGS=configured-test.php\n",
+                                      "errors":  ""
+                                  }
+                   },
+                   {
+                       "id":  "Invalid run ID refused",
+                       "expected_exit":  1,
+                       "autoload":  false,
+                       "provider":  false,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  1,
+                                      "output":  "",
+                                      "errors":  "Test execution requires the approved Windows Sandbox runner. See docs/php-upgrade/phase-2/isolated-test-runner-guide.md.\n"
+                                  }
+                   },
+                   {
+                       "id":  "Missing profile refused",
+                       "expected_exit":  1,
+                       "autoload":  false,
+                       "provider":  false,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  1,
+                                      "output":  "",
+                                      "errors":  "Test execution requires the approved Windows Sandbox runner. See docs/php-upgrade/phase-2/isolated-test-runner-guide.md.\n"
+                                  }
+                   },
+                   {
+                       "id":  "Invalid database refused",
+                       "expected_exit":  1,
+                       "autoload":  false,
+                       "provider":  false,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  1,
+                                      "output":  "",
+                                      "errors":  "Test execution requires the approved Windows Sandbox runner. See docs/php-upgrade/phase-2/isolated-test-runner-guide.md.\n"
+                                  }
+                   },
+                   {
+                       "id":  "Invalid alternate database URL refused",
+                       "expected_exit":  1,
+                       "autoload":  false,
+                       "provider":  false,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  1,
+                                      "output":  "",
+                                      "errors":  "Test execution requires the approved Windows Sandbox runner. See docs/php-upgrade/phase-2/isolated-test-runner-guide.md.\n"
+                                  }
+                   },
+                   {
+                       "id":  "Unexpected configuration cache override refused",
+                       "expected_exit":  1,
+                       "autoload":  false,
+                       "provider":  false,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  1,
+                                      "output":  "",
+                                      "errors":  "Test execution requires the approved Windows Sandbox runner. See docs/php-upgrade/phase-2/isolated-test-runner-guide.md.\n"
+                                  }
+                   },
+                   {
+                       "id":  "Unexpected default configuration cache refused",
+                       "expected_exit":  1,
+                       "autoload":  false,
+                       "provider":  false,
+                       "passed":  true,
+                       "result":  {
+                                      "exit":  1,
+                                      "output":  "",
+                                      "errors":  "Test execution requires the approved Windows Sandbox runner. See docs/php-upgrade/phase-2/isolated-test-runner-guide.md.\n"
+                                  }
+                   }
+               ],
+    "application_checks":  [
+                               {
+                                   "id":  "Archive integrity",
+                                   "passed":  true,
+                                   "details":  "DDB7D86461A30DE58987D137881222076315C9401215F1137FB884350F474DCE"
+                               },
+                               {
+                                   "id":  "Source, runtime and dependency file fingerprints",
+                                   "passed":  true,
+                                   "details":  {
+                                                   "checked":  [
+                                                                   "Application/artisan",
+                                                                   "Application/composer.json",
+                                                                   "Application/composer.lock",
+                                                                   "Application/phpunit.xml",
+                                                                   "Application/vendor/composer/installed.json",
+                                                                   "Application/bootstrap/app.php",
+                                                                   "Application/config/database.php",
+                                                                   "Application/tests/CreatesApplication.php",
+                                                                   "Application/tests/Isolation/preflight.php",
+                                                                   "Application/tests/Isolation/BoundaryProbeTest.php",
+                                                                   "Application/tests/Isolation/http-probe.php",
+                                                                   "Application/tests/Isolation/browser-probe.mjs",
+                                                                   "php/php.exe",
+                                                                   "node/node.exe",
+                                                                   "browser/headless_shell.exe"
+                                                               ],
+                                                   "payload_files":  17396,
+                                                   "mismatches":  [
+
+                                                                  ]
+                                               }
+                               },
+                               {
+                                   "id":  "Ordinary config and data paths absent",
+                                   "passed":  true,
+                                   "details":  [
+                                                   "Application/.env",
+                                                   "Application/.env.testing",
+                                                   "Application/bootstrap/cache/config.php",
+                                                   "Application/database/sql/data.sql",
+                                                   "Application/public/storage",
+                                                   "Application/public/files",
+                                                   "Application/storage/logs/laravel.log",
+                                                   "Application/storage/app",
+                                                   "Application/vendor/auth.json"
+                                               ]
+                               },
+                               {
+                                   "id":  "Staging share is read-only",
+                                   "passed":  true,
+                                   "details":  {
+                                                   "input_writable":  false
+                                               }
+                               },
+                               {
+                                   "id":  "Actual Laravel and PHPUnit use synthetic settings",
+                                   "passed":  true,
+                                   "details":  {
+                                                   "exit":  0,
+                                                   "output":  "PHPUnit 10.5.64 by Sebastian Bergmann and contributors.\r\n\r\nRuntime:       PHP 8.3.30\nConfiguration: C:\\pslab-test\\Application\\phpunit.xml\n\r\n.                                                                   1 / 1 (100%)\r\n\r\nTime: 00:00.243, Memory: 30.00 MB\r\n\r\nOK (1 test, 21 assertions)\r\n",
+                                                   "errors":  ""
+                                               }
+                               },
+                               {
+                                   "id":  "Project PHPUnit rejects invalid runner",
+                                   "passed":  true,
+                                   "details":  {
+                                                   "exit":  1,
+                                                   "output":  "",
+                                                   "errors":  "Test execution requires the approved Windows Sandbox runner. See docs/php-upgrade/phase-2/isolated-test-runner-guide.md.\n"
+                                               }
+                               },
+                               {
+                                   "id":  "Actual Laravel harness refuses unauthorised setup without XML",
+                                   "passed":  true,
+                                   "details":  {
+                                                   "exit":  1,
+                                                   "output":  "PHPUnit 10.5.64 by Sebastian Bergmann and contributors.\r\n\r\nRuntime:       PHP 8.3.30\n\r\n",
+                                                   "errors":  "Test execution requires the approved Windows Sandbox runner. See docs/php-upgrade/phase-2/isolated-test-runner-guide.md.\n"
+                                               }
+                               },
+                               {
+                                   "id":  "Browser, direct cURL and independent Guzzle within guest boundary",
+                                   "passed":  true,
+                                   "details":  {
+                                                   "exit":  0,
+                                                   "output":  "{\"curl_loopback\":true,\"curl_egress_denied\":true,\"guzzle_loopback\":true,\"guzzle_egress_denied\":true,\"chromium_loopback\":true,\"chromium_egress_denied\":true,\"chromium_profile_empty\":true,\"no_proxy_environment\":true,\"chromium_external_error\":\"ERR_INTERNET_DISCONNECTED\",\"chromium_external_status\":null}\n",
+                                                   "errors":  ""
+                                               }
+                               },
+                               {
+                                   "id":  "CP3B.2 rejects inherited DB host before the application",
+                                   "passed":  true,
+                                   "details":  {
+                                                   "exit":  1,
+                                                   "output":  "",
+                                                   "errors":  "Test execution requires the approved Windows Sandbox runner. See docs/php-upgrade/phase-2/isolated-test-runner-guide.md.\n"
+                                               }
+                               },
+                               {
+                                   "id":  "CP3B.2 rejects unsafe resolved database configuration before providers",
+                                   "passed":  true,
+                                   "details":  {
+                                                   "exit":  0,
+                                                   "output":  "PHPUnit 10.5.64 by Sebastian Bergmann and contributors.\r\n\r\nRuntime:       PHP 8.3.30\nConfiguration: C:\\pslab-test\\Application\\phpunit.xml\n\r\n........                                                            8 / 8 (100%)\r\n\r\nTime: 00:00.089, Memory: 14.00 MB\r\n\r\nOK (8 tests, 16 assertions)\r\n",
+                                                   "errors":  ""
+                                               }
+                               },
+                               {
+                                   "id":  "CP3B.3 refuses MariaDB without a provisioned profile",
+                                   "passed":  true,
+                                   "details":  {
+                                                   "exit":  2,
+                                                   "output":  "PHPUnit 10.5.64 by Sebastian Bergmann and contributors.\r\n\r\nRuntime:       PHP 8.3.30\nConfiguration: C:\\pslab-test\\Application\\phpunit.xml\n\r\nE                                                                   1 / 1 (100%)\r\n\r\nTime: 00:00.050, Memory: 16.00 MB\r\n\r\nThere was 1 error:\n\n1) Tests\\Isolation\\MariaBoundaryProbeTest::test_private_mariadb_profile_supports_required_database_semantics\nRuntimeException: The isolated test harness requires the guest-provisioned MariaDB profile.\n\r\nC:\\pslab-test\\Application\\tests\\Isolation\\DatabaseGuard.php:26\nC:\\pslab-test\\Application\\tests\\CreatesApplication.php:25\nC:\\pslab-test\\Application\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Testing\\TestCase.php:50\nC:\\pslab-test\\Application\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Testing\\Concerns\\InteractsWithTestCaseLifecycle.php:79\nC:\\pslab-test\\Application\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Testing\\TestCase.php:40\n\nERRORS!\r\nTests: 1, Assertions: 0, Errors: 1.\r\n",
+                                                   "errors":  ""
+                                               }
+                               },
+                               {
+                                   "id":  "CP3B.3 provisions a fresh MariaDB data directory",
+                                   "passed":  true,
+                                   "details":  {
+                                                   "output":  "Running bootstrap\nCreating my.ini file\nRemoving default user\nSetting root password\nCreation of the database was successful\n",
+                                                   "exit_code":  0,
+                                                   "errors":  "2026-11-25 17:03:09 0 [Warning] failed to retrieve the MAC address\n",
+                                                   "system_tables_present":  true,
+                                                   "data_directory":  "C:\\pslab-test\\tmp\\mariadb-data",
+                                                   "exited":  true
+                                               }
+                               },
+                               {
+                                   "id":  "CP3B.3 MariaDB listens only on the guest loopback",
+                                   "passed":  true,
+                                   "details":  {
+                                                   "guest_listener":  true,
+                                                   "server_exited":  false
+                                               }
+                               },
+                               {
+                                   "id":  "CP3B.3 verifies instance identity and provisions the restricted schema",
+                                   "passed":  true,
+                                   "details":  {
+                                                   "exit":  0,
+                                                   "output":  "{\"identity_verified\":true,\"version\":\"11.8.2-MariaDB\",\"restricted_schema_created\":true}",
+                                                   "errors":  ""
+                                               }
+                               },
+                               {
+                                   "id":  "CP3B.3 Laravel verifies MariaDB schema and isolation behavior",
+                                   "passed":  true,
+                                   "details":  {
+                                                   "exit":  0,
+                                                   "output":  "PHPUnit 10.5.64 by Sebastian Bergmann and contributors.\r\n\r\nRuntime:       PHP 8.3.30\nConfiguration: C:\\pslab-test\\Application\\phpunit.xml\n\r\n.                                                                   1 / 1 (100%)\r\n\r\nTime: 00:01.318, Memory: 34.00 MB\r\n\r\nOK (1 test, 9 assertions)\r\n",
+                                                   "errors":  ""
+                                               }
+                               }
+                           ],
+    "phpunit":  {
+                    "exit_code":  0,
+                    "tests":  1,
+                    "assertions":  9,
+                    "failures":  0,
+                    "errors":  0
+                },
+    "cleanup_status":  "completed",
+    "maria_startup_log":  "2026-11-25 17:03:10 0 [Warning] failed to retrieve the MAC address\n2026-11-25 17:03:10 0 [Note] Starting MariaDB 11.8.2-MariaDB source revision 8d36cafe4fc700e6e577d5a36650c58707e76b92 server_uid unknown as process 2064\n2026-11-25 17:03:10 0 [Note] InnoDB: Compressed tables use zlib 1.3.1\n2026-11-25 17:03:10 0 [Note] InnoDB: Number of transaction pools: 1\n2026-11-25 17:03:10 0 [Note] InnoDB: Using crc32 + pclmulqdq instructions\n2026-11-25 17:03:10 0 [Note] InnoDB: innodb_buffer_pool_size_max=128m, innodb_buffer_pool_size=128m\n2026-11-25 17:03:10 0 [Note] InnoDB: Completed initialization of buffer pool\n2026-11-25 17:03:10 0 [Note] InnoDB: File system buffers for log disabled (block size=4096 bytes)\n2026-11-25 17:03:10 0 [Note] InnoDB: End of log at LSN=47763\n2026-11-25 17:03:11 0 [Note] InnoDB: Opened 3 undo tablespaces\n2026-11-25 17:03:11 0 [Note] InnoDB: 128 rollback segments in 3 undo tablespaces are active.\n2026-11-25 17:03:11 0 [Note] InnoDB: Setting file \u0027./ibtmp1\u0027 size to 12.000MiB. Physically writing the file full; Please wait ...\n2026-11-25 17:03:11 0 [Note] InnoDB: File \u0027./ibtmp1\u0027 size is now 12.000MiB.\n2026-11-25 17:03:11 0 [Note] InnoDB: log sequence number 47763; transaction id 14\n2026-11-25 17:03:11 0 [Note] Plugin \u0027FEEDBACK\u0027 is disabled.\n2026-11-25 17:03:11 0 [Note] InnoDB: Loading buffer pool(s) from C:\\pslab-test\\tmp\\mariadb-data\\ib_buffer_pool\n2026-11-25 17:03:11 0 [Note] mariadbd.exe: SSPI: using principal name \u0027localhost\u0027, mech \u0027Negotiate\u0027\n2026-11-25 17:03:11 0 [Note] InnoDB: Buffer pool(s) load completed at 261125 17:03:11\n2026-11-25 17:03:11 0 [Note] Server socket created on IP: \u0027127.0.0.1\u0027.\n2026-11-25 17:03:11 0 [Note] mariadbd.exe: Event Scheduler: Loaded 0 events\n2026-11-25 17:03:11 0 [Note] C:\\pslab-test\\mariadb\\bin\\mariadbd.exe: ready for connections.\nVersion: \u002711.8.2-MariaDB\u0027  socket: \u0027\u0027  port: 49681  mariadb.org binary distribution\n",
+    "artifacts":  {
+                      "maria-phpunit.log":  "F5461EA04F1BD2F288BD7F1B7C0C913CBF2E94670755DE5A3B2E1F39F25C49CB",
+                      "maria-junit.xml":  "E94011F91EE6268A8E60B5CEF84F12CB1137084C8A9156F8A5365EE0B1B76C5F",
+                      "maria-events.txt":  "D588A764C03CCCF1BD4FAC646E49F28ECC38113E4C097CB53506D611AFDDD46F",
+                      "database-stage.txt":  "0CCA203FA1E61B1979D0FC4125BA988F2C8A483A199154702B0EC5C7BA4FAAE2"
+                  },
+    "seconds":  51.212,
+    "completed_at":  "2026-11-25T09:03:13.1762967+00:00",
+    "status":  "completed"
+}

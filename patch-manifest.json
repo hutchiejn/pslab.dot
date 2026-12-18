@@ -1,0 +1,768 @@
+{
+  "format": 1,
+  "source_archive_sha256": "7ad999b2bbf9a0baafd87fc07b27507ef8838ffd79deda548f5411227a369581",
+  "candidate_archive_sha256": "05ea364bdb48adb00354be998e4a6614556ca64b046be26456a4be5effd3e3fa",
+  "target": {
+    "php": "8.5.13",
+    "laravel": "13.44.1",
+    "carbon": "3.15.1"
+  },
+  "preserved_sanitized_seeders": [
+    "Application/database/seeders/AdminsTableSeeder.php",
+    "Application/database/seeders/EnginesTableSeeder.php",
+    "Application/database/seeders/PaymentGatewaysTableSeeder.php",
+    "Application/database/seeders/StorageProvidersTableSeeder.php",
+    "Application/database/seeders/UsersTableSeeder.php"
+  ],
+  "entries": [
+    {
+      "path": ".htaccess",
+      "baseline_sha256": "8076a3565df8f0c70cb0ffbf36731b7990ac25a7fc0036a6a5d9a10de0ee7dc1",
+      "target_sha256": "8f016caae8885d5435317214e633fe7638327e854f1be90c23c2d5a5e3b44994",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/.editorconfig",
+      "baseline_sha256": null,
+      "target_sha256": "3a81d54bf826a8e5893fe62236f966fd3a2cbdd0f42b6672bfdbd02954b32600",
+      "policy": "missing-only",
+      "kind": "not-in-working-archive"
+    },
+    {
+      "path": "Application/.env.example",
+      "baseline_sha256": null,
+      "target_sha256": "f0f90412a2cc03f329765fbb7114f987430ca51c6f4b17a1a1109ac0ccbc8253",
+      "policy": "missing-only",
+      "kind": "not-in-working-archive"
+    },
+    {
+      "path": "Application/.gitattributes",
+      "baseline_sha256": null,
+      "target_sha256": "c2bbf55af88931b3c32613715330fc78d6b7d0bfca7ec01afb729d1719ce9357",
+      "policy": "missing-only",
+      "kind": "not-in-working-archive"
+    },
+    {
+      "path": "Application/.gitignore",
+      "baseline_sha256": null,
+      "target_sha256": "56778de8dfd42794b2fc190be61846197a65fc688f8beffedd3e0e0195cf3dec",
+      "policy": "missing-only",
+      "kind": "not-in-working-archive"
+    },
+    {
+      "path": "Application/.styleci.yml",
+      "baseline_sha256": null,
+      "target_sha256": "9aa0fbc17d69fd1b302664ecff40de9f994fa01ebf6056bf5b30acdd96822425",
+      "policy": "missing-only",
+      "kind": "not-in-working-archive"
+    },
+    {
+      "path": "Application/app/Console/Commands/MaintainManualCoinDemo.php",
+      "baseline_sha256": "529024e58456c6b040e7a97bd46236fdb35a3f8207ce79fc102f1c1775cafad4",
+      "target_sha256": "fb8310d17d4ce78871e2041cff1a224ae72a6533d3cd3155bbacba16b22e635a",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/app/Engines/ModelsLabSDEngine.php",
+      "baseline_sha256": "9860654e846a20e5f4a5da5d05f6cbf53abee14d54d90b2a34940605e5de2af1",
+      "target_sha256": "4f3fda151a4a026ea900b68b81dc241c0fd1b4557f6ed7e4710264e43fd41fd2",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/app/Engines/OpenAIDalle2Engine.php",
+      "baseline_sha256": "556e408f9fbfd88e3df2336b5aace5c7cd3271dd7c9315a0716e34ce16ac0203",
+      "target_sha256": "0bd02e03093d7b35ba4fb5d3d4165bea42df2e873a6d9426f70c67fd750ea483",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/app/Engines/OpenAIDalle3Engine.php",
+      "baseline_sha256": "ab3a30339237043896b00fe569a38eb0bccb48abf009350aa583081d15ab079d",
+      "target_sha256": "e73749675b695cfa4ee445bdca3d4606a0e478120d81d5bed0501882fa8b31ea",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/app/Engines/ReplicateFluxEngine.php",
+      "baseline_sha256": "8c3fd667c6a234aa090c8bd1867ca84464631f7193c8e9998c601e3cc07971ac",
+      "target_sha256": "522cba54b079e0f824615c77be485a4e8f50a399bc743b5e59ca54252c01bec9",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/app/Engines/StabilityAiEngine.php",
+      "baseline_sha256": "6756b7320a17740e3c01aea0c25754ebb437f659866a5f3a5d3d0f6124e05786",
+      "target_sha256": "ab25a5ee7bcf7adeead586423fc5374c5e7ae320bdd2c550d1cde1941b09b314",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/app/Engines/StableImageCoreEngine.php",
+      "baseline_sha256": "4ae95cc06394d95286d24c06525c0693f2cb1bc47051b755f14019d7bf430510",
+      "target_sha256": "d14f15ba2825faf92e4276646ef2d70e3b71c2d705b68483a519a5464bf96d95",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/app/Engines/StableImageSD3Engine.php",
+      "baseline_sha256": "6bac99796183f4034659870bd0acc62afe2eb8be16fdb92ab96ac5e6d98bc9ac",
+      "target_sha256": "5d98dc9f24ab29879b72c484fda0ec2e1cdc95cfbbc96d5205f021436fff668d",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/app/Engines/StableImageUltraEngine.php",
+      "baseline_sha256": "6483020fddc179bb51ae5c3b6e765bc56ef5c6d374af61745304ac596a7ff061",
+      "target_sha256": "a1e02646a62647960a5dbb89fcbb37b4676da655c68b7bd3006cfdbbb64f11c7",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/app/Helpers/Helper.php",
+      "baseline_sha256": "ad9e2490eeb406e6416de65eada69364c01146d7475fe1f7e6e7dd9795f74028",
+      "target_sha256": "a942b90b642a952a53f2d9f58504d022e7784f948960a72a192d5619076f200e",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/app/Http/Controllers/Admin/CKEditorController.php",
+      "baseline_sha256": "03ad113425e2a335e3e2db35be52dc0038c6311d2489571cf51715c542d03b76",
+      "target_sha256": "9122d1400b576461aa2b924e818b3b96c945c0e46647156c4e9cc4fefd2b3055",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/app/Http/Controllers/Admin/Scripts/FileController.php",
+      "baseline_sha256": "f42cc8a34f4dfb2ea311af00a55a6863b3cefb22161149b8fe4ea4f3c93cd18d",
+      "target_sha256": "6b90467ec2ebf84de0243579a3700143ea465266df60b74d13f2b1c624459047",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/app/Http/Controllers/Admin/ToolUsageController.php",
+      "baseline_sha256": "c0bb6bd8b5ae003767c2e4e907c77b6e68c84860c91030aaa482b5857451865e",
+      "target_sha256": "f03e20abea3a10160b2c5c23265b28637f9f958e1743b8c5922eab7a3b2826b3",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/app/Http/Controllers/Gateways/MollieController.php",
+      "baseline_sha256": "349c73196820d4a5c0d4941021f9a0ad38df7dc057eb5c2e8377e80eca479cfb",
+      "target_sha256": "225c21ba1e3de3587876dff1512d7227b8d089b4f27f790f954a069556e08a6e",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/app/Http/Controllers/GlobalController.php",
+      "baseline_sha256": "f9a4d8ebaabe4d27aa08cd50c4fb6c386051a730732e181fcc41c4100e1bdd49",
+      "target_sha256": "8c95397720749946a97243559abcb3bcc3627355e98a225890737e27dd2ecf8d",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/app/Http/Middleware/VerifyCsrfToken.php",
+      "baseline_sha256": "e08db82cca45fd11cdd18caf77be29b7da4c765bc6bc9217bb08cef08e0803a0",
+      "target_sha256": "04c2d142da2038c87dc858d6bf6f210976b47e11154cc92b59adc067a75d4117",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/app/Methods/ImageToWebp.php",
+      "baseline_sha256": "69fbb1e0878a230d8abe4ee64ba2d3b3976b0c32ddb82b70d33f4c505e1d4f8f",
+      "target_sha256": "3ec9ed04ce65b88c7341d1f6ddb22cb6a80b1eea649113314dd426029d38fad1",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/app/Methods/UnicodeModel.php",
+      "baseline_sha256": "84e93117e74f38e4481b02373cfe052bf34c237783cc8ccce380319636cbecc4",
+      "target_sha256": "23ce49dfa0aae01a8bf3af8a121353b8e6c61de52bffae25a69966dbbce4d33d",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/app/Models/BotCopier.php",
+      "baseline_sha256": "e2c86cf8ef2daf85a2c980a5e810116084ee921e4d34d3f682d7593d2cb05353",
+      "target_sha256": "8cf1db79c081733f50b083871191a6234d9613e6b697d1d0f14d154af637aef3",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/app/Models/BrowserFingerprint.php",
+      "baseline_sha256": "538c96e957a7aa69c65c61f3e885cf4e35d489bfaf85647e756245429bc69b8c",
+      "target_sha256": "1b704933be9f4a8e09849a756254bd62dca0db10a87b62f410dee0fd92907736",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/app/Models/Script.php",
+      "baseline_sha256": "b82b8103ba9be2261cc84e6071d6bef8e59a8f8ebe85e8b981e43a12901e1017",
+      "target_sha256": "0aa393cb593f8a365cc3c7d3b9849a9dee9df3b2d213fc7e9af23c14e3853758",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/app/Models/Subscription.php",
+      "baseline_sha256": "307ea5f3f35914a02a3739b86e6023199e228654688396067aac58971d0ba290",
+      "target_sha256": "dbfe5d1974c5b6b8c4713785a70e8e7e290e49426e115de6c4176f1de276ec88",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/app/Providers/AppServiceProvider.php",
+      "baseline_sha256": "651c9da630304f99e5e1bfbea5b58deeefb45b8e8b2f5e78f5449224c024d0e5",
+      "target_sha256": "86f58c3bb39d6659d6bf883f1fe10885f96b1394c2872792ad60ee45cbe2db37",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/app/Services/Exchanges/ExchangeSettingsService.php",
+      "baseline_sha256": "e926d8dfded498c2929b881d86d44336b2d81369ad38b1474e33da59aa1a0737",
+      "target_sha256": "910f949d4d10bd62b357efc082b92da3c13d1bd15d281050a4974a7c742d6022",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/app/Services/StripeBillingService.php",
+      "baseline_sha256": "c62d79c5b2d97c85a1af5ebf03824da8e210e47f587527b7bf9c8d56970fbb20",
+      "target_sha256": "9967b2168af2e71ed046791c8bbd4c61d98ffdb4e2011b7da633216c53f59eb1",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/app/Services/System/SystemOperationsMonitorService.php",
+      "baseline_sha256": "acb7ccd2f81504d40cc93f92b0f5964752ba92af019d100e6fbb344d0d9481af",
+      "target_sha256": "5883dceec930c9f082a74ab314a644bce462a57f6a622071576f2141daa02d6f",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/app/Services/Trading/DTOs/PerformanceMetrics.php",
+      "baseline_sha256": "4c967b496976aa9c097125635e8336d461d4b0848227b9c73383dad1d6555f06",
+      "target_sha256": "7b3031a95bd9ffc728dac352f086dcd82d87f0695696d3e9c14efad90156d413",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/app/Services/Trading/ExcelFileParserService.php",
+      "baseline_sha256": "1c43396014064c25d73a4b1f6f32898ba69a555291bc61c98d047da497625934",
+      "target_sha256": "e1879eb44f66f3432a21857c92ccb881318777d3d7a8ba2ef79bff44ba5b7778",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/app/Services/Trading/StrategyPerformanceTableService.php",
+      "baseline_sha256": "21ca7dddc1ac689e7000435c810b199ed5d13e9f558d0bda3835ff107deb93c2",
+      "target_sha256": "72f6e74742bea05f5281b78d93bd66a7f5865d469876555a5e14dd313d96bc87",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/app/Services/TradingBots/BotOrderExecutionService.php",
+      "baseline_sha256": "2afe9282687c6cede1842aa7a5f4d652e9f0107d6193915167322fa21b1b0034",
+      "target_sha256": "4ebd697f22be21c1b84d4bd60fc6997003cdc398ee35e3785d5980ab894a94be",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/app/Services/TradingBots/BotTradingDaysService.php",
+      "baseline_sha256": "dac90ce9eb23b588b419750f4707e0103d3f73233fcd41b01ef3a25ab7aeb5ac",
+      "target_sha256": "57904292af848cdaaee8116d5331ddd81263f6018f2de77fa0920e67423fcb60",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/app/Services/TradingBots/TradingViewBotHistoryImportService.php",
+      "baseline_sha256": "3eb2ad925619fb0c96121efc82a2d08bb6ec261bf53ad28e77b1b93a79daa4b3",
+      "target_sha256": "011c1ba3a2819fe3f3069f5bfee9fb5ed3bf2ddf75f7b937f8a3813432926bcc",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/app/Services/UserTimezoneService.php",
+      "baseline_sha256": "3e32ce880b6fe58a2e90e21ef414884b29d3f9a404dd7c13b9f9560a3dd8eb7d",
+      "target_sha256": "4b3cb76f565a2cbdd912e60a247530b59ad8973c793e3cb67f0cb51f598e8fd1",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/app/Traits/InteractWithImageGeneration.php",
+      "baseline_sha256": "13953578018f02a462dbfd3728f1f074a2a6f312697f0e5fc7cd14893f787877",
+      "target_sha256": "e905b2caaf428bf893e28f59215c68d4827128055cde3a590f4616c85f46c6d9",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/artisan",
+      "baseline_sha256": null,
+      "target_sha256": "dc2e8219c803170eea75082aa909ffe1f818ebd4b3c335045a141e24cbabfcf7",
+      "policy": "required",
+      "kind": "not-in-working-archive"
+    },
+    {
+      "path": "Application/bootstrap/app.php",
+      "baseline_sha256": "c345a3aee9e90f8925e22fd7e7ec5126928797055da0ded6830b283e5cc992f8",
+      "target_sha256": "773b8926d3152d3326b1047282f71ffffe3a9ad19e9f2b5bacd30b94217c21da",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/composer.json",
+      "baseline_sha256": null,
+      "target_sha256": "b2b517fcf1e718d63e5d4afabd07ba487f3cfe5323895f3d219c240b4d8e2e11",
+      "policy": "required",
+      "kind": "not-in-working-archive"
+    },
+    {
+      "path": "Application/composer.lock",
+      "baseline_sha256": null,
+      "target_sha256": "d68146d3f924a37d944bd68989d64c94bcdcaeb59e9bea1478b5b8712ce136a9",
+      "policy": "required",
+      "kind": "not-in-working-archive"
+    },
+    {
+      "path": "Application/config/app.php",
+      "baseline_sha256": "a8269640e03a5f4edb19f25240d9afe0c2ceec11fbf0ebcf95148d1d05dbba81",
+      "target_sha256": "6939be11f5c16cf88af3b000e050f6773011a759ecc48171b2ba6f4c1ec7c399",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/config/database.php",
+      "baseline_sha256": "32548f79ab08651ede4309d76ac3278f23d14bc376ebcb66ba3cbb1e12448dc5",
+      "target_sha256": "0f21cfa003c525e6cda23ec920abed66f3d4899e183595b379eec7246ce8d402",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/config/sanctum.php",
+      "baseline_sha256": "27996d6eeff252195adb62f27061a159963970da13c7efa828b64a59a253d9cf",
+      "target_sha256": "04db098b9a8e26b72217b422ef56c35574058b5ffd389d736344fe2ddbe3687a",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/database/migrations/2019_12_14_000001_create_personal_access_tokens_table.php",
+      "baseline_sha256": null,
+      "target_sha256": "5a9c64d94d29ec6c435625b8a4d0d3c898b9bad042b5a3ac64f11d39c2b3610f",
+      "policy": "required",
+      "kind": "not-in-working-archive"
+    },
+    {
+      "path": "Application/database/migrations/2022_01_08_213840_create_payment_gateways_table.php",
+      "baseline_sha256": "dc52244156606e759a740ea3f7df417b3825bb111dc79d0043aba202380ba5ec",
+      "target_sha256": "e61ed8eefc1c0deafc3abc9ed6deb97f9eeeb2454fa9d4326fbf46169d9514f2",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/database/migrations/2022_06_04_000000_create_plans_table.php",
+      "baseline_sha256": "3a37f13d7ccffcc86e9e9b7ec296f9c9ba1df357effc8dee8073bf49fa618fae",
+      "target_sha256": "14dca002f77548779d853efac9c4925f6d0ff6fbc619238bfcb6221040683438",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/database/migrations/2023_02_07_162343_create_transactions_table.php",
+      "baseline_sha256": "89ffc5274b6ff59b82e863a875fa2fb28be1bd33345968d865a76ceec824a4c2",
+      "target_sha256": "3e3f393c3148721e04e575f04ef3db44a3615c4b3510df5d40cf47ae8d9ae5af",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/database/migrations/2026_04_14_053227_update_symbols_table_with_metadata_and_logo.php",
+      "baseline_sha256": "4614f13ea6ae0b744a2634a9e509d4d311253c44bc87a0356e970f8b38454c6b",
+      "target_sha256": "d5bfe9ff72110231ad9d5aafd8ad60c7704391dd798a255075ff6209e7204404",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/package-lock.json",
+      "baseline_sha256": null,
+      "target_sha256": "fdd26c7dc7e516e22059d2413cc84a3d37e130c3c9205063d3762a7d4cca9eb5",
+      "policy": "missing-only",
+      "kind": "not-in-working-archive"
+    },
+    {
+      "path": "Application/package.json",
+      "baseline_sha256": null,
+      "target_sha256": "ee74e5540d6c8957232e4fb2bd4fb675066cbe6a180e02aa293db4181b2d812f",
+      "policy": "missing-only",
+      "kind": "not-in-working-archive"
+    },
+    {
+      "path": "Application/phpunit.xml",
+      "baseline_sha256": null,
+      "target_sha256": "fa600a52a23ad72d7fef306373e40ab11d4fdaf074089df6ae9f5e026a9891a6",
+      "policy": "required",
+      "kind": "not-in-working-archive"
+    },
+    {
+      "path": "Application/playwright-workflow.mjs",
+      "baseline_sha256": null,
+      "target_sha256": "05df34b322d6cc8d7707780843a67f0c831cafc65578d9407ea8dc859ee72b55",
+      "policy": "missing-only",
+      "kind": "not-in-working-archive"
+    },
+    {
+      "path": "Application/server.php",
+      "baseline_sha256": null,
+      "target_sha256": "c20dfc5dc7007ab54c2255b26273f77e86723ca75a91c96521aa5a5909e7b43e",
+      "policy": "missing-only",
+      "kind": "not-in-working-archive"
+    },
+    {
+      "path": "Application/tests/Concerns/UsesMinimalTradingBotSchema.php",
+      "baseline_sha256": "84930a58aa31b4f3245b38f1453d0010150173cba9e5a845dc6141d570ca226c",
+      "target_sha256": "246166e0f7abc840636a7ae2e1968edcbfe1b3366bc5c6601cafbe5d5d58e874",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/tests/Feature/Admin/ManualMultiCoinAdminAuthorizationTest.php",
+      "baseline_sha256": "a72e82cfbbbea9ba3a77bea88f01afd3ecebc628c683a8843c96ea98197bcd3c",
+      "target_sha256": "b2291e5c78cc46cb2f39464d76dec0ee3a4f5563558614992ba824337fdac38d",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/tests/Feature/ScriptPlanIndicatorTest.php",
+      "baseline_sha256": "a0e33889e22e75e2ee4d346895580d51f6e62ea9594ef7f3e0146eb2790613b3",
+      "target_sha256": "615e5ac1df8890f80cdeed59ce7f300cc70baf3961fcabdd199ddd0fb83bf3db",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/tests/Feature/TradingBots/Phase13MultiExchangeExecutionTest.php",
+      "baseline_sha256": "278eeb32b52f37b6882cea23bb85f5d3ba41d9a965704f2ce4b5cf98e42a7a1d",
+      "target_sha256": "29a07ce2526f600e2f522f2a2bae5c7994d7315c9ef5b1612154eda25c4f2176",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/tests/Feature/TradingBots/UpdateBotPositionsPnlCommandTest.php",
+      "baseline_sha256": "b0593c3b3d17954e0106637638f15c8e5eabf7fa6573798adbf269ba72fa6020",
+      "target_sha256": "b7eb3954e639551c177bb645984fc07d47faefb53596f2f69f60e7d5f50af73e",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/tests/Isolation/BoundaryProbeTest.php",
+      "baseline_sha256": "be1174f030e8c47101966a5b059812e599c70130cb1f2062b9adb2175aed4428",
+      "target_sha256": "2460dca7f41d94d9bab3714546bd2406d7f4bc0547a5d2e65f283e92210b1a1e",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/tests/Isolation/ExternalBoundaryProbeTest.php",
+      "baseline_sha256": "0ec5eb69be376e5d895a88d176426b4bbd88705e3a8a610b3d16ff16d7c244d9",
+      "target_sha256": "d01366ec6ee82d13533197884934e00d31e9f848fbc8e74f529d1609ba30269c",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/tests/Isolation/Laravel11CompatibilityTest.php",
+      "baseline_sha256": null,
+      "target_sha256": "55ca3f145d48addd78bd1f000c3b67b0fd1b55bf0bb50caff2993e7dbe2e8af7",
+      "policy": "required",
+      "kind": "not-in-working-archive"
+    },
+    {
+      "path": "Application/tests/Isolation/Run-SafetyChecks.ps1",
+      "baseline_sha256": "cc4cdbc62e3012338b769e561b65b4c82e241b2ee7093886837c67691bb585c2",
+      "target_sha256": "af7df556c36e0b8ee1a0435dfa39f04ec97f599dfa7ad6a80d7e0bdeb2d9092f",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/tests/Isolation/UpgradeCompatibilityTest.php",
+      "baseline_sha256": null,
+      "target_sha256": "c43c2dca8a7fe0334f5a1e6a32572549a1603e737bbb38a63913a1a7ee4f4b73",
+      "policy": "required",
+      "kind": "not-in-working-archive"
+    },
+    {
+      "path": "Application/tests/Isolation/preflight.php",
+      "baseline_sha256": "4130d63ceea1e5e7e6467e4dcf7d17f1e57f6f77826d4316cd02278bb1ab017f",
+      "target_sha256": "c839903a88e9a1fa26f605867d24842fec4e07fb39a148212e7bf27f1f2e38c9",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/tests/Unit/Notifications/BotPlanNotificationTemplateTest.php",
+      "baseline_sha256": "a79db11ee3f925a65fcda496e034a6f190fce7eb7f1344864c8692f381f09f36",
+      "target_sha256": "642e5304ba10e12b5822ecd6c3f39e53b33bb3305e422cfb6bb9c90487956985",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/tests/Unit/Notifications/SubscriptionNotificationTimezoneTest.php",
+      "baseline_sha256": "d41346603d6bf1b1a6a6ab84cb7410861ce8b987063eb2209aa89f452f711b78",
+      "target_sha256": "15d4dc878c28604133915d922b8a68aefaa88b76eeee663d99e2798c83642e66",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/tests/Unit/PerformanceMetricsCalculatorServiceTest.php",
+      "baseline_sha256": "c3249385b845172e295e14318c1c0ab513728e5cdef83438a4e07685db075f9f",
+      "target_sha256": "5ff1440936e35535130082ea2a0a671d71f80fa7fe8000c4f46a712dc68cab01",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/tests/Unit/PlanButtonTest.php",
+      "baseline_sha256": "eff4ac41053d4d265eac965bc1a8f03fa376ab682d6d3ed843a83aac92ce03a9",
+      "target_sha256": "967d9eff69428d5f6bb301a2d1be16f7778637a8c9c2a8209133cad278b27e53",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/tests/Unit/PlanDisplayServiceTest.php",
+      "baseline_sha256": "f3318aab92a7ce15f776de7db4446030773aba8ecb6258dd92397d7e6c52d7f0",
+      "target_sha256": "5d2cce4e24e5ce0855be567748fc52fdc5d55fe7787043115b9f2914c968f621",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/tests/Unit/ScriptMetricsUpdaterTest.php",
+      "baseline_sha256": "955af1f5a4fc7b10110190659029ce9d032e6f1c0628cbb49a229f1dcd0996c5",
+      "target_sha256": "73dbed11887f660990dc30edfa1369dd746d5b2323398de0f2a1b8b99756249d",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/tests/Unit/Services/SubscriptionLifecycleReminderServiceTest.php",
+      "baseline_sha256": "8bb5616af0ebc569480f34110f77d2a95ee693567b6edb98911cb29798bcf940",
+      "target_sha256": "35b053b2e1e44d0630ecd053636f39b35a673cefaeae5f8943cf42883545a011",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/tests/Unit/Services/Trading/StrategyPerformanceTableServiceTest.php",
+      "baseline_sha256": "47a076cf1a2e82b0491b604b173e6f7eb18e067366e270b6fa378d5e478c8fc5",
+      "target_sha256": "1fef24e112d947e655703024c1fff17a09ec1b01c280f9c405bb0a197a099ce5",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/tests/Unit/Trading/ExcelFileParserServiceCsvTest.php",
+      "baseline_sha256": "ab43ea9c2c4c61ced1b555a8229c93fbe351bbd2712d2af28c9c2e571cdea233",
+      "target_sha256": "7145bfdad6fdefb8034b911baf47cd8a30acc299795b31209fb045633acf5726",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/tests/Unit/TradingBots/BotCloseOrderIdempotencyTest.php",
+      "baseline_sha256": "719445a26445101ddd038ec272f72b9e5e67450b727e94dad1864a93e76c19bb",
+      "target_sha256": "88b9f15253e8d2c399e22eb104fd96c073931b37f6ef27e1f4efc39335314b8b",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/tests/Unit/TradingBots/BotOpenOrderIdempotencyTest.php",
+      "baseline_sha256": "b2d4a19c8654ecb0b36e03b3ee1c9b43900a9ace7ba654c9f751e0415705cba5",
+      "target_sha256": "b153cc6606ad23b51b0721914a47a63e4e9e6df708a2d4ae0bd7d01a755b7aae",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/tests/Unit/TradingBots/BotOrderExecutionServiceTest.php",
+      "baseline_sha256": "a41b228b0aaa71b5bb7be7ed61c6e5c63e36b4f6daf33964125bfee62674be1b",
+      "target_sha256": "075fc1fce923cbec0232ac38834cc3018e5703e5c825dcac3683fae9095a5d3b",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/tests/Unit/TradingBots/BotPositionCloseSyncHistoryTest.php",
+      "baseline_sha256": "a7a62256ee07a32dd24dc87b50865e2f2d5cdc2b3419fb4de9fa7727c651f7b9",
+      "target_sha256": "dab9255ff4b0542a5e31b5985aa6242d0c1ed54515eb01ff459b853f137e3b12",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/tests/Unit/TradingBots/BotScheduledActionCloseSchedulingTest.php",
+      "baseline_sha256": "1bc9a00a37b0b06a023b1be6b8034993b2283fd0b26495d69cd7e4f7d6fa6be5",
+      "target_sha256": "e9c089e5a893348b2032ee1b19545b26a60835f4e8e1c66762ccc30af254a790",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/tests/Unit/TradingBots/BotScheduledActionCopyTradingCompatibilityTest.php",
+      "baseline_sha256": "c4bf8c4a1f0c8000f3a2aabe6a1ed585686a8c0b46f93436075e4613d5bda464",
+      "target_sha256": "a00b54d751dd37ddb45708caa900ffbaf1af79e3aebcb00ef964bb403d0f8bf6",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/tests/Unit/TradingBots/BotScheduledActionTimezoneTest.php",
+      "baseline_sha256": "8239b73a7c214149e35292f342618fa7ed7b9c280335cfaf909234d5a44ba15e",
+      "target_sha256": "dccf52a563daed6d6c3aaac0173c9681a9335c667a5e1b1325e858500de55336",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/tests/Unit/TradingBots/BotScheduledActionTriggerBindingTest.php",
+      "baseline_sha256": "7013d5b4b989b8aded260b02fae10116ef028618de750d48487bb73ac97ff56c",
+      "target_sha256": "5d34cdb400931f73368383db1ea673236de4790e41230370fc909bd888b423ba",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/tests/Unit/TradingBots/ExchangeOrderRulesServiceTest.php",
+      "baseline_sha256": "6fb016b1a94e029f3ac91a92ede844e01affb170f4e84d7405b113dfd24fc169",
+      "target_sha256": "21d7d6087214e790404702b97c36d4a4528ee590cabee10180d10e32c57d1d2a",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/tests/Unit/TradingBots/ManualCoinPhase3PricePolicyTest.php",
+      "baseline_sha256": "5eb8d229dbdeb28ace60d70210ed5d526666c73a136d0a83939d50c47fd06529",
+      "target_sha256": "adf9d161404bacc30906a6b5820ab3b04defa3ca1d6cf88926f5e1bc1f2f0b45",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/tests/Unit/TradingBots/ManualCoinPhase3ReversalEvidenceTest.php",
+      "baseline_sha256": "3980873f48bcd4b630b592b1bc9e43fbe983da4a55535b3e51d18617e4444a5e",
+      "target_sha256": "f63d57dd8fe0686349cd10c0be4cc33da3411a68f6cebc4a4a0810d376a25b35",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/tests/Unit/TradingBots/ReconcileBotPositionCommandTest.php",
+      "baseline_sha256": "02dfea836eca8bf5de008b39716eff0113a03e6b670acb826b4833ee7918e25f",
+      "target_sha256": "746bc08344b3fcf6704a0af35db6620e8c14f1abf95df324ea249977a7881ff1",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/tests/Unit/TradingBots/RegisteredExchangeScaleInMatrixTest.php",
+      "baseline_sha256": "96ffa56d06ecb88778d32c62e4d21bc89145d5b0ad8634a6d7f5479a378381e9",
+      "target_sha256": "38192e0dce45fce913115f0ae7d9bb0f8f65017aa4c4ce8bc7b13a010f3b222f",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/tests/Unit/TradingBots/ScaleInProtectionRecoveryTest.php",
+      "baseline_sha256": "c44cc43e0ff6ed78d605b44b6ca67ce96a1d9f877ab786693d6c0c9715848a86",
+      "target_sha256": "6da19a74741ff89898e67b2503dc9556040a155f9de81511fd700d427657f06d",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/tests/Unit/TradingBots/SlTpDemoAcceptanceOptionsTest.php",
+      "baseline_sha256": "510ef871f03a386c2eeee4ffd8e28c137d792b8756bf6429aa18b06a41b9f417",
+      "target_sha256": "3fe5fcedb8ab7e21dc5e4476211633954c4bac2259db4a7e417b6d87a18d3bab",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/vironeer/Paypal/Cache/AuthorizationCache.php",
+      "baseline_sha256": "57b8b81c9b556744b0719e7060c9cac961cddba4b0d3658f1c7f37062044e772",
+      "target_sha256": "f67008be202d09f83a63697a40606f71c487bee5c6e874d6e7aad106d75dd91b",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/vironeer/Paypal/Core/PayPalConfigManager.php",
+      "baseline_sha256": "2288741cb5df5291bc9d0ab88f7d2b81ea339786f19c41fecf8e0222f9c1cd40",
+      "target_sha256": "ded8902e810e91cc57abeeddfdb4c574919694e5e55e6916527c5f1eb30c0793",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/vironeer/Paypal/Core/PayPalCredentialManager.php",
+      "baseline_sha256": "af1febf22e9df8df0e6828956b642a96daede9c92da2586d80ab141f3b27c552",
+      "target_sha256": "5f4bd0e8e515259175731cf292de04a0022ad8da250f61a2366333908f37c99b",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/vironeer/Paypal/Core/PayPalHttpConfig.php",
+      "baseline_sha256": "6410f3720d5623612796ee573e49d0c349b6f01a69156e8245e7704615aea914",
+      "target_sha256": "13dd200c1ca04711b1567332192fc1a98468e4f6fa2ef295b6a7024673b14cae",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/vironeer/Paypal/Core/PayPalHttpConnection.php",
+      "baseline_sha256": "c6f6a8d97edf5f56b8dec8a6604250c095a26e451a1c732d3bdb5199aa3f7937",
+      "target_sha256": "76e2bbb39b71d964d188db3a02d5d7308840eae6fb507613fab93bea950e4376",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/vironeer/Paypal/Transport/PayPalRestCall.php",
+      "baseline_sha256": "6f9beef32ba4839e67d8fd54f8ee773f6757a0e2982e2e8c051b5f2ee93ff65b",
+      "target_sha256": "0509cdb570d0f074851470eed7828fada6e670c4ca5ef64f0fffd1260703d3a2",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/vironeer/chunk-upload/Exceptions/ChunkInvalidValueException.php",
+      "baseline_sha256": "90c397cc51483125a6102c1a9666bf5a84f78e02b97abd7d96605d3037d4c153",
+      "target_sha256": "b215145b2233fffe0306c3259166c73c518bcb0abaa80d3479259f6e5b4f2aea",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/vironeer/chunk-upload/Exceptions/ContentRangeValueToLargeException.php",
+      "baseline_sha256": "09f7a45fb4319f5c0ec73357e9bac863496012ef325f218a6e386c932ab1879b",
+      "target_sha256": "60a8003ef59cb0f7ccd640bc3445067e689cb1ffba20339db754d14bfb4e89a7",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/vironeer/chunk-upload/Exceptions/MissingChunkFilesException.php",
+      "baseline_sha256": "ec68435f2f27bab2871c693fc5618ece326a888e0b97f882c571d9913d723f0b",
+      "target_sha256": "db567e8085827f5bab161987c08fe6d7d27a65b9a480ad08edf73b9c2dfece50",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/vironeer/chunk-upload/Exceptions/UploadFailedException.php",
+      "baseline_sha256": "f8c5532e3752f88e9eb2c2b29f1634f9dfd8331dad77c9dfa41a91e1416b08da",
+      "target_sha256": "8a007a18917558d2d525198e597b61cab514bc7e2c2d9dc2f04d76e419d5345b",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/vironeer/chunk-upload/Exceptions/UploadMissingFileException.php",
+      "baseline_sha256": "caadaff46a06e98ce8147aca6b4bd921f025e110d47af1823b4defb8681656ad",
+      "target_sha256": "ceef3cffda5e9c69a7feebb3b31e998d39e2e0f40ea3161f8d059f1ceaf1fb7f",
+      "policy": "required",
+      "kind": "modified"
+    },
+    {
+      "path": "Application/vite.config.js",
+      "baseline_sha256": null,
+      "target_sha256": "373e7ebc08fb36f14a75285c73b47dcbc3420343971e23de703e6249c34b21bb",
+      "policy": "missing-only",
+      "kind": "not-in-working-archive"
+    },
+    {
+      "path": "assets/vendor/admin/js/blog-article-editor.js",
+      "baseline_sha256": null,
+      "target_sha256": "faa647eeb1b5ff741d15c0823fbb2d1593848fe6568bb3b87d6c72d1aedfd0f2",
+      "policy": "missing-only",
+      "kind": "not-in-working-archive"
+    },
+    {
+      "path": "manifest.json",
+      "baseline_sha256": null,
+      "target_sha256": "1678de12318041b9b797840450b346e6ef02d969f27dd7166766877e4edf6802",
+      "policy": "missing-only",
+      "kind": "not-in-working-archive"
+    },
+    {
+      "path": "web.config",
+      "baseline_sha256": "47e9c9bf5870956b5d5c1b41774410d1a10cf4afa0b001059809860ce5d832b0",
+      "target_sha256": "bd5d2592e74df537dec63c54c63615e836904800fca5f9de9342844095c60c3f",
+      "policy": "required",
+      "kind": "modified"
+    }
+  ]
+}

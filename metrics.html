@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Strategy Metrics Dashboard</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg0:#070912;
+      --bg1:#0B0F1D;
+      --card:#0C1022;
+      --card2:#0A0E1B;
+      --stroke:rgba(255,255,255,.10);
+      --stroke2:rgba(255,255,255,.06);
+      --text:rgba(255,255,255,.88);
+      --muted:rgba(255,255,255,.60);
+      --muted2:rgba(255,255,255,.44);
+
+      --good:#22c55e;
+      --bad:#ef4444;
+      --warn:#f59e0b;
+      --info:#38bdf8;
+      --violet:#8b5cf6;
+
+      --radius:16px;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+
+    body{
+      background:
+        radial-gradient(1200px 700px at 15% 0%, rgba(139,92,246,.18), transparent 55%),
+        radial-gradient(900px 600px at 85% 10%, rgba(56,189,248,.12), transparent 55%),
+        radial-gradient(1000px 700px at 50% 110%, rgba(34,197,94,.10), transparent 60%),
+        linear-gradient(180deg, var(--bg0), var(--bg1) 60%, var(--bg0));
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .wrap{
+      max-width: 1120px;
+    }
+
+    /* Section header */
+    .section-head{
+      display:flex;
+      gap:.75rem;
+      align-items:flex-start;
+      margin: 18px 0 12px;
+    }
+    .section-icon{
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(139,92,246,.22), rgba(56,189,248,.12));
+      border: 1px solid var(--stroke2);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      box-shadow: 0 8px 20px rgba(0,0,0,.25);
+      flex: 0 0 auto;
+    }
+    .section-title{
+      font-weight: 700;
+      letter-spacing: .2px;
+      margin: 0;
+      line-height: 1.2;
+      font-size: 1.05rem;
+    }
+    .section-sub{
+      margin: .15rem 0 0;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    /* Metric cards */
+    .metric-card{
+      height: 100%;
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,.04), transparent 35%), var(--card);
+      border: 1px solid var(--stroke2);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+    .metric-card::before{
+      content:"";
+      position:absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: rgba(255,255,255,.08);
+    }
+    .metric-card[data-tone="good"]::before{ background: linear-gradient(90deg, var(--good), transparent); }
+    .metric-card[data-tone="bad"]::before{ background: linear-gradient(90deg, var(--bad), transparent); }
+    .metric-card[data-tone="warn"]::before{ background: linear-gradient(90deg, var(--warn), transparent); }
+    .metric-card[data-tone="info"]::before{ background: linear-gradient(90deg, var(--info), transparent); }
+    .metric-card[data-tone="violet"]::before{ background: linear-gradient(90deg, var(--violet), transparent); }
+
+    .metric-body{
+      padding: 14px 14px 12px;
+      display:flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 110px; /* fixes inconsistent sizing */
+    }
+
+    .metric-label{
+      font-size: .84rem;
+      color: var(--muted);
+      letter-spacing: .15px;
+      line-height: 1.2;
+    }
+
+    .metric-value{
+      display:flex;
+      align-items: baseline;
+      gap: .45rem;
+      flex-wrap: wrap;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .metric-number{
+      font-weight: 800;
+      font-size: 1.55rem;
+      letter-spacing: .2px;
+    }
+
+    /* Units: USDT, %, day */
+    .metric-unit{
+      font-size: .78rem;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--muted2);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--stroke2);
+      background: rgba(255,255,255,.03);
+      transform: translateY(-2px);
+    }
+
+    .metric-meta{
+      margin-top: auto;
+      color: var(--muted2);
+      font-size: .82rem;
+      line-height: 1.25;
+    }
+
+    .tone-good{ color: var(--good); }
+    .tone-bad{ color: var(--bad); }
+    .tone-warn{ color: var(--warn); }
+    .tone-info{ color: var(--info); }
+    .tone-violet{ color: var(--violet); }
+
+    /* Header chip */
+    .range-chip{
+      display:inline-flex;
+      gap:.5rem;
+      align-items:center;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--stroke2);
+      background: rgba(255,255,255,.03);
+      color: var(--muted);
+      font-size: .9rem;
+    }
+    .dot{
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--info);
+      box-shadow: 0 0 0 3px rgba(56,189,248,.12);
+    }
+
+    /* Optional density toggle */
+    .density-compact .metric-body{ min-height: 98px; padding: 12px; }
+    .density-compact .metric-number{ font-size: 1.42rem; }
+    .density-compact .metric-unit{ font-size: .74rem; }
+    .density-compact .metric-label{ font-size: .82rem; }
+  </style>
+</head>
+
+<body>
+  <div class="container wrap py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+      <div>
+        <h1 class="h4 fw-bold mb-1">Strategy Metrics</h1>
+        <div class="range-chip">
+          <span class="dot"></span>
+          <span id="rangeText">Based on backtests from — to —</span>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <button id="densityBtn" class="btn btn-sm btn-outline-light" type="button" style="border-color: rgba(255,255,255,.16);">
+          Compact view
+        </button>
+      </div>
+    </div>
+
+    <!-- Sections render here -->
+    <div id="metricsRoot"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // ====== Data (replace these with your real values) ======
+    const dashboard = {
+      range: { from: "Nov 04, 2024", to: "Feb 13, 2026" },
+      sections: [
+        {
+          title: "Basic Information",
+          subtitle: "Core backtest configuration",
+          icon: "i",
+          cols: { lg: 4, md: 2, sm: 1 },
+          items: [
+            { label: "Rows processed", value: 399, type: "int", tone: "info" },
+            { label: "Order Size", value: 400.00, type: "money", unit: "USDT", tone: "violet" },
+            { label: "Leverage", value: 10, type: "mult", unit: "x", tone: "warn" },
+            { label: "Position Size", value: 4000.00, type: "money", unit: "USDT", tone: "info" },
+          ],
+        },
+        {
+          title: "Trade Statistics",
+          subtitle: "Win/loss and holding behavior",
+          icon: "Σ",
+          cols: { lg: 4, md: 2, sm: 1 },
+          items: [
+            { label: "Total Trades", value: 399, type: "int", tone: "info" },
+            { label: "Wins", value: 96, type: "int", tone: "good" },
+            { label: "Losses", value: 303, type: "int", tone: "bad" },
+            { label: "Win Rate", value: 24.06, type: "percent", unit: "%", tone: "warn" },
+
+            { label: "Avg. Trade Duration", value: 0.26, type: "duration", unit: "day", tone: "info" },
+            {
+              label: "Highest Holding Position",
+              value: 5.00,
+              type: "duration",
+              unit: "days",
+              tone: "warn",
+              meta: "Nov 26, 2024 → Dec 01, 2024"
+            },
+            {
+              label: "Lowest Holding Position",
+              value: 0.00,
+              type: "duration",
+              unit: "day",
+              tone: "info",
+              meta: "Nov 04, 2024 → Nov 05, 2024"
+            },
+          ],
+        },
+        {
+          title: "Profit/Loss Summary",
+          subtitle: "Performance highlights and risk",
+          icon: "$",
+          cols: { lg: 3, md: 2, sm: 1 },
+          items: [
+            { label: "Total Cumulative Profit", value: 21142.00, type: "money", unit: "USDT", tone: "good" },
+            { label: "All-Time High Profit", value: 22072.40, type: "money", unit: "USDT", tone: "good" },
+            { label: "Highest Profit at New Peak (day)", value: 5809.20, type: "money", unit: "USDT", tone: "good", meta: "Dec 01, 2024" },
+
+            { label: "Highest Cumulative Drawdown", value: -1314.40, type: "money", unit: "USDT", tone: "bad", meta: "Dec 29, 2025" },
+            { label: "Avg Raw P&L / Day", value: 45.27, type: "money", unit: "USDT", tone: "info", meta: "467 days" },
+            { label: "Best Year (Raw P&L)", value: 10671.60, type: "money", unit: "USDT", tone: "good", meta: "2025" },
+
+            { label: "Worst Year (Raw P&L)", value: 1631.60, type: "money", unit: "USDT", tone: "bad", meta: "2026" },
+            { label: "Highest Profit (1 trade, Raw P&L)", value: 6461.60, type: "money", unit: "USDT", tone: "good", meta: "Dec 01, 2024" },
+            { label: "Highest Loss (1 trade)", value: -236.00, type: "money", unit: "USDT", tone: "bad", meta: "Feb 12, 2025" },
+          ],
+        },
+        {
+          title: "Capital Analysis",
+          subtitle: "Survival buffer for drawdown",
+          icon: "₿",
+          cols: { lg: 3, md: 2, sm: 1 },
+          items: [
+            { label: "Capital Needed", value: 2514.40, type: "money", unit: "USDT", tone: "info", meta: "Survival Buffer" },
+          ],
+        },
+      ],
+    };
+
+    // ====== Formatting helpers ======
+    const nf2 = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const nf0 = new Intl.NumberFormat("en-US");
+
+    function formatValue(item){
+      const v = item.value;
+
+      if (item.type === "money") return nf2.format(v);
+      if (item.type === "percent") return nf2.format(v);
+      if (item.type === "duration") return nf2.format(v);
+      if (item.type === "mult") return nf0.format(v);
+      return nf0.format(v);
+    }
+
+    function unitText(item){
+      // Clean unit display: USDT / % / day(s) / x
+      if (!item.unit) return "";
+      if (item.type === "mult") return "×";
+      return item.unit;
+    }
+
+    function numberToneClass(item){
+      // Auto-color negative money values even if tone wasn't set
+      if (item.type === "money" && typeof item.value === "number" && item.value < 0) return "tone-bad";
+      const tone = item.tone || "info";
+      return `tone-${tone}`;
+    }
+
+    // ====== Render ======
+    const root = document.getElementById("metricsRoot");
+    document.getElementById("rangeText").textContent =
+      `Based on backtests from ${dashboard.range.from} to ${dashboard.range.to}`;
+
+    function colClass(section){
+      // Responsive columns per section
+      const lg = section.cols?.lg ?? 4;
+      const md = section.cols?.md ?? 2;
+      const sm = section.cols?.sm ?? 1;
+      // Bootstrap 5: cols are 12-based
+      const lgSpan = Math.max(1, Math.floor(12 / lg));
+      const mdSpan = Math.max(1, Math.floor(12 / md));
+      const smSpan = Math.max(12, Math.floor(12 / sm)); // sm=1 => 12
+      return `col-12 col-md-${mdSpan} col-lg-${lgSpan}`;
+    }
+
+    function iconSvg(text){
+      // Simple icon bubble (no external icon libs needed)
+      return `<span class="fw-bold" style="color: rgba(255,255,255,.8)">${text}</span>`;
+    }
+
+    function render(){
+      root.innerHTML = "";
+
+      dashboard.sections.forEach(section => {
+        const head = document.createElement("div");
+        head.className = "section-head";
+        head.innerHTML = `
+          <div class="section-icon">${iconSvg(section.icon || "•")}</div>
+          <div>
+            <p class="section-title">${section.title}</p>
+            <p class="section-sub">${section.subtitle || ""}</p>
+          </div>
+        `;
+        root.appendChild(head);
+
+        const row = document.createElement("div");
+        row.className = "row g-3";
+
+        section.items.forEach(item => {
+          const col = document.createElement("div");
+          col.className = colClass(section);
+
+          const tone = item.tone || (item.type === "money" && item.value < 0 ? "bad" : "info");
+          const unit = unitText(item);
+          const formatted = formatValue(item);
+
+          col.innerHTML = `
+            <div class="metric-card" data-tone="${tone}">
+              <div class="metric-body">
+                <div class="metric-label">${item.label}</div>
+
+                <div class="metric-value">
+                  <span class="metric-number ${numberToneClass(item)}">${formatted}</span>
+                  ${unit ? `<span class="metric-unit">${unit}</span>` : ``}
+                </div>
+
+                ${item.meta ? `<div class="metric-meta">${item.meta}</div>` : `<div class="metric-meta">&nbsp;</div>`}
+              </div>
+            </div>
+          `;
+          row.appendChild(col);
+        });
+
+        root.appendChild(row);
+      });
+    }
+
+    render();
+
+    // ====== Optional: compact / comfortable sizes toggle ======
+    const densityBtn = document.getElementById("densityBtn");
+    densityBtn.addEventListener("click", () => {
+      document.body.classList.toggle("density-compact");
+      densityBtn.textContent = document.body.classList.contains("density-compact")
+        ? "Comfortable view"
+        : "Compact view";
+    });
+  </script>
+</body>
+</html>

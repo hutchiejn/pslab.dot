@@ -1,0 +1,131 @@
+/* Admin Scripts Table Styling */
+
+/* Balanced table styling */
+#scripts-table {
+    font-size: 0.875rem;
+}
+
+#scripts-table th,
+#scripts-table td {
+    padding: 0.6rem 0.5rem;
+    vertical-align: middle;
+}
+
+#scripts-table .btn-sm {
+    font-size: 0.8rem;
+    padding: 0.3rem 0.6rem;
+}
+
+#scripts-table .badge {
+    font-size: 0.75rem;
+    padding: 0.3rem 0.6rem;
+}
+
+#scripts-table small {
+    font-size: 0.8rem;
+}
+
+/* Purple button styling */
+.btn-purple {
+    background-color: #8b5cf6;
+    color: #ffffff;
+    border: none;
+    font-size: 0.8rem;
+    padding: 0.3rem 0.6rem;
+    transition: all 0.3s ease;
+}
+
+.btn-purple:hover {
+    background-color: #7c3aed;
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+}
+
+/* Popover styling */
+.plans-popover-wrapper {
+    max-width: 400px;
+}
+
+.plans-popover-wrapper .popover-body {
+    padding: 0;
+}
+
+.plans-popover,
+.data-popover {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 8px;
+    padding: 12px;
+    min-width: 200px;
+}
+
+.plan-item,
+.data-item {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    transition: all 0.2s ease;
+}
+
+.plan-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.data-item {
+    text-align: center;
+    font-weight: 600;
+    color: #1f2937;
+    font-size: 0.9rem;
+}
+
+.plan-item:last-child,
+.data-item:last-child {
+    margin-bottom: 0;
+}
+
+.plan-item:hover,
+.data-item:hover {
+    background: rgba(255, 255, 255, 1);
+    transform: translateX(4px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.plan-name {
+    font-weight: 600;
+    color: #1f2937;
+    font-size: 0.9rem;
+}
+
+.plan-price {
+    color: #6b7280;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+/* Dark theme support */
+.dark .plans-popover,
+.dark .data-popover {
+    background: linear-gradient(135deg, #4c1d95 0%, #5b21b6 100%);
+}
+
+.dark .plan-item,
+.dark .data-item {
+    background: rgba(31, 41, 55, 0.95);
+}
+
+.dark .plan-item:hover,
+.dark .data-item:hover {
+    background: rgba(31, 41, 55, 1);
+}
+
+.dark .plan-name,
+.dark .data-item {
+    color: #f9fafb;
+}
+
+.dark .plan-price {
+    color: #d1d5db;
+}

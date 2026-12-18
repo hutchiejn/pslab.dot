@@ -1,0 +1,30 @@
+- main [ref=f1e2]:
+  - generic [ref=f1e3]:
+    - heading "Performance overview" [level=2] [ref=f1e4]
+    - generic [ref=f1e6]:
+      - heading "Add an exchange account to this bot" [level=3] [ref=f1e7]
+      - paragraph [ref=f1e8]: "The bot must be paused, with all positions and orders settled. The added account starts with execution OFF and will not place an order until enabled separately. Available: verified futures exchanges, matching live/demo environment and BTCUSDT symbol."
+      - generic [ref=f1e9]: Pause this bot and finish closing/reconciling its positions before adding an exchange.
+      - alert [ref=f1e10]: Select a compatible exchange account.
+      - generic [ref=f1e12]:
+        - generic [ref=f1e13]:
+          - generic [ref=f1e14]: Connected exchange account
+          - combobox "Connected exchange account" [ref=f1e15]:
+            - option "Select account..." [selected]
+        - generic [ref=f1e16]:
+          - generic [ref=f1e17]: Investment
+          - combobox "Investment" [ref=f1e18]:
+            - option "Fixed" [selected]
+            - option "Compounding"
+        - generic [ref=f1e19]:
+          - generic [ref=f1e20]: Initial margin (USDT)
+          - spinbutton "Initial margin (USDT)" [ref=f1e21]
+        - generic [ref=f1e22]:
+          - generic [ref=f1e23]: Leverage
+          - spinbutton "Leverage" [ref=f1e24]: "1"
+        - generic [ref=f1e25]:
+          - generic [ref=f1e26]: Compound (%)
+          - spinbutton "Compound (%)" [ref=f1e27]: "100"
+        - generic [ref=f1e28]:
+          - button "Add Account (Execution OFF)" [disabled]
+          - generic [ref=f1e29]: Maximum 6 accounts on your plan. Existing allocations will not change.

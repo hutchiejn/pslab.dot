@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Isolation\MariaBoundaryProbeTest" file="C:\pslab-test\Application\tests\Isolation\MariaBoundaryProbeTest.php" tests="1" assertions="9" errors="0" failures="0" skipped="0" time="1.287055">
+    <testcase name="test_private_mariadb_profile_supports_required_database_semantics" file="C:\pslab-test\Application\tests\Isolation\MariaBoundaryProbeTest.php" line="10" class="Tests\Isolation\MariaBoundaryProbeTest" classname="Tests.Isolation.MariaBoundaryProbeTest" assertions="9" time="1.287055"/>
+  </testsuite>
+</testsuites>

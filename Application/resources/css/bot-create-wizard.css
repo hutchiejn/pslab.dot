@@ -1,0 +1,172 @@
+/* PScriptLab Bot Creation Wizard — isolated, additive layout refinements.
+   Does not modify shared bot detail, listing or global theme assets. */
+.bot-ui .bot-creation-explainer {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 18px;
+    border-radius: 12px;
+    border: 1px solid var(--bot-border);
+    background: var(--bot-surface);
+    color: var(--bot-text);
+}
+.bot-ui .bot-creation-explainer > i { margin-top: 4px; color: var(--bot-accent); font-size: 18px; }
+.bot-ui .bot-creation-explainer strong { display: block; margin-bottom: 4px; }
+.bot-ui .bot-creation-explainer p { font-size: 13px; line-height: 1.65; color: var(--bot-muted); }
+.bot-ui .bot-target-picker-title,
+.bot-ui .bot-target-config-name { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bot-ui .bot-target-icon { width: 24px; height: 24px; object-fit: contain; border-radius: 6px; background: rgba(255,255,255,.92); padding: 2px; }
+.bot-ui .bot-target-count { font-size: 13px; line-height: 1.5; color: var(--bot-muted); }
+.bot-ui .bot-target-count strong { color: var(--bot-text); }
+.bot-ui .bot-target-config-heading { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 10px; }
+.bot-ui .bot-target-config-heading small { color: var(--bot-muted); }
+.bot-ui .bot-target-entry-preview { color: var(--bot-muted); font-size: 12px; }
+.bot-ui .bot-target-entry-preview strong { color: var(--bot-text); }
+.bot-ui .bot-allocation-overview { border: 1px solid var(--bot-border); border-radius: 12px; padding: 16px 18px; background: var(--bot-surface); }
+.bot-ui .bot-allocation-overview-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.bot-ui .bot-allocation-overview-heading strong { font-weight: 700; color: var(--bot-text); }
+.bot-ui .bot-allocation-overview-heading > span { color: var(--bot-muted); font-size: 12px; }
+.bot-ui .bot-allocation-overview-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; margin-bottom: 10px; }
+.bot-ui .bot-allocation-overview-grid > div { background: var(--bot-surface-strong); border-radius: 8px; padding: 13px; min-width: 0; }
+.bot-ui .bot-allocation-overview-grid span { display: block; color: var(--bot-muted); font-size: 12px; line-height: 1.45; margin-bottom: 4px; }
+.bot-ui .bot-allocation-overview-grid strong { display: block; color: var(--bot-text); font-size: 17px; overflow-wrap: anywhere; }
+.bot-ui .bot-review-heading { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.bot-ui .bot-review-heading small { color: var(--bot-muted); }
+.bot-ui .bot-review-target { min-width: 0; }
+.bot-ui .bot-step-link[aria-current="step"] { box-shadow: inset 0 0 0 1px var(--bot-accent); }
+@media (max-width: 767.98px) {
+    .bot-ui .bot-step-strip { overflow: visible; }
+    .bot-ui .bot-step-strip .bot-step-nav { width: 100%; min-width: 0; display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); grid-auto-flow: row; gap: 4px; padding: 8px !important; }
+    .bot-ui .bot-step-link { min-height: 68px; padding: 8px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; text-align: center; }
+    .bot-ui .bot-step-link span { width: 26px; height: 26px; font-size: 12px; flex: 0 0 auto; }
+    .bot-ui .bot-step-link > div { display: block; font-size: 10px; line-height: 1.2; overflow-wrap: anywhere; }
+    .bot-ui .bot-step-link small { display: none; }
+    .bot-ui .bot-allocation-overview-grid { grid-template-columns: 1fr; }
+    .bot-ui .bot-creation-explainer { padding: 14px; }
+    .bot-ui .bot-wizard-actions { position: sticky; bottom: 0; z-index: 4; background: var(--bot-surface); border-radius: 10px; padding: 14px 10px; box-shadow: 0 -4px 22px rgba(0,0,0,.18); }
+}
+@media (max-width: 380px) {
+    .bot-ui .bot-step-link > div { font-size: 9px; }
+    .bot-ui .bot-step-link span { width: 23px; height: 23px; }
+}
+
+/* Phase 3 refinement: compact allocations and scan-friendly final review.
+   This is page-scoped; legacy selectors/field names and backend contracts are preserved. */
+.bot-ui .bot-allocation-header,
+.bot-ui .bot-review-accounts-header { display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap; }
+.bot-ui .bot-allocation-eyebrow { font-size:10px; letter-spacing:.12em; font-weight:800; color:var(--bot-accent); display:block; margin-bottom:5px; }
+.bot-ui .bot-allocation-header h6,
+.bot-ui .bot-review-intro h6,
+.bot-ui .bot-review-accounts-header h6 { color:var(--bot-text); font-size:16px; font-weight:700; }
+.bot-ui .bot-allocation-account-pill { font-size:12px; color:var(--bot-text); background:var(--bot-surface-strong); border:1px solid var(--bot-border); border-radius:999px; padding:7px 12px; font-weight:600; white-space:nowrap; }
+.bot-ui .bot-allocation-summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0; background:var(--bot-surface); border:1px solid var(--bot-border); border-radius:12px; padding:0; overflow:hidden; }
+.bot-ui .bot-allocation-summary-stat { padding:19px 22px; min-width:0; }
+.bot-ui .bot-allocation-summary-stat + .bot-allocation-summary-stat { border-left:1px solid var(--bot-border); }
+.bot-ui .bot-allocation-summary-stat > span { display:block; margin-bottom:5px; color:var(--bot-muted); font-size:12px; line-height:1.45; }
+.bot-ui .bot-allocation-summary-stat > strong { display:block; color:var(--bot-text); font-size:22px; font-weight:750; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.bot-ui .bot-allocation-summary-footnote { grid-column:1/-1; padding:10px 22px 12px; color:var(--bot-muted); font-size:11px; line-height:1.55; border-top:1px solid var(--bot-border); }
+.bot-ui .bot-investment-list-item { padding-top:0; }
+.bot-ui .bot-investment-account { border:1px solid var(--bot-border); border-radius:12px; background:var(--bot-surface); padding:20px 22px; }
+.bot-ui .bot-investment-account-heading { padding-bottom:13px; border-bottom:1px solid var(--bot-border); }
+.bot-ui .bot-target-config-name { font-size:14px; color:var(--bot-text); }
+.bot-ui .bot-investment-account-meta { border:1px solid var(--bot-border); color:var(--bot-muted); border-radius:999px; padding:5px 9px; font-size:11px; white-space:nowrap; }
+.bot-ui .bot-investment-account .bot-target-entry-preview { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 14px; border-radius:8px; background:var(--bot-surface-strong); font-size:12px; }
+.bot-ui .bot-investment-account .bot-target-entry-preview strong { font-size:13px; font-variant-numeric:tabular-nums; }
+.bot-ui .bot-investment-account .form-label { font-size:12px; margin-bottom:7px; }
+.bot-ui .bot-investment-account .row.g-3 { --bs-gutter-y:0.85rem; }
+.bot-ui .bot-allocation-edit-notice { display:flex; gap:10px; align-items:start; padding:11px 14px; border:1px solid rgba(245,158,11,.28); background:rgba(245,158,11,.07); color:var(--bot-muted); border-radius:9px; font-size:12px; line-height:1.6; }
+.bot-ui .bot-allocation-edit-notice i { color:#fbbf24; margin-top:3px; }
+.bot-ui .bot-allocation-edit-notice strong { color:var(--bot-text); }
+.bot-ui .bot-review-intro { margin-bottom:18px; }
+.bot-ui .bot-review-identity { display:flex; align-items:stretch; gap:0; background:var(--bot-surface); border:1px solid var(--bot-border); border-radius:12px; overflow:hidden; }
+.bot-ui .bot-review-identity-main { flex:1.2; display:flex; flex-direction:column; padding:19px 22px; min-width:0; }
+.bot-ui .bot-review-identity-main > span,
+.bot-ui .bot-review-identity-attributes span { font-size:11px; color:var(--bot-muted); }
+.bot-ui .bot-review-identity-main strong { font-size:21px; color:var(--bot-text); line-height:1.35; margin:3px 0; overflow-wrap:anywhere; }
+.bot-ui .bot-review-identity-main small { color:var(--bot-muted); }
+.bot-ui .bot-review-identity-attributes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); flex:1.6; border-left:1px solid var(--bot-border); }
+.bot-ui .bot-review-identity-attributes > div { display:flex; flex-direction:column; justify-content:center; gap:4px; padding:14px 20px; min-width:0; }
+.bot-ui .bot-review-identity-attributes > div + div { border-left:1px solid var(--bot-border); }
+.bot-ui .bot-review-identity-attributes strong { font-size:14px; color:var(--bot-text); overflow-wrap:anywhere; }
+.bot-ui .bot-review-accounts-table-wrap { border:1px solid var(--bot-border); border-radius:12px; overflow:hidden; }
+.bot-ui .bot-review-accounts-table { width:100%; table-layout:fixed; border-collapse:collapse; font-size:13px; }
+.bot-ui .bot-review-accounts-table th { color:var(--bot-muted); padding:12px 15px; text-align:left; font-size:11px; font-weight:650; background:var(--bot-surface-strong); border-bottom:1px solid var(--bot-border); }
+.bot-ui .bot-review-accounts-table th:first-child { width:35%; }
+.bot-ui .bot-review-accounts-table td { color:var(--bot-text); padding:15px; vertical-align:middle; overflow-wrap:anywhere; }
+.bot-ui .bot-review-accounts-table tr + tr td { border-top:1px solid var(--bot-border); }
+.bot-ui .bot-review-accounts-table td strong { display:block; font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; }
+.bot-ui .bot-review-accounts-table td small { display:block; color:var(--bot-muted); font-size:11px; margin-top:4px; }
+.bot-ui .bot-review-confirmation { display:flex; gap:12px; align-items:flex-start; border-radius:10px; border:1px solid var(--bot-border); padding:14px 17px; background:var(--bot-surface); color:var(--bot-muted); }
+.bot-ui .bot-review-confirmation i { color:var(--bot-accent); margin-top:4px; }
+.bot-ui .bot-review-confirmation strong { display:block; color:var(--bot-text); margin-bottom:3px; }
+.bot-ui .bot-review-confirmation p { font-size:12px; line-height:1.6; }
+.bot-ui .bot-review-confirmation-edit { border-color:rgba(245,158,11,.35); }
+.bot-ui .bot-review-confirmation-edit i { color:#fbbf24; }
+@media (max-width:767.98px) {
+    .bot-ui .bot-allocation-summary { grid-template-columns:1fr; }
+    .bot-ui .bot-allocation-summary-stat { padding:13px 16px; }
+    .bot-ui .bot-allocation-summary-stat + .bot-allocation-summary-stat { border-left:none; border-top:1px solid var(--bot-border); }
+    .bot-ui .bot-allocation-summary-stat > strong { font-size:19px; }
+    .bot-ui .bot-allocation-summary-footnote { padding:10px 16px; }
+    .bot-ui .bot-investment-account { padding:15px; }
+    .bot-ui .bot-investment-account-heading { align-items:flex-start; }
+    .bot-ui .bot-investment-account-meta { white-space:normal; }
+    .bot-ui .bot-review-identity { flex-direction:column; }
+    .bot-ui .bot-review-identity-main { padding:14px 16px; }
+    .bot-ui .bot-review-identity-attributes { border-left:0; border-top:1px solid var(--bot-border); }
+    .bot-ui .bot-review-identity-attributes > div { padding:12px 16px; }
+    .bot-ui .bot-review-accounts-table-wrap { border:0; overflow:visible; }
+    .bot-ui .bot-review-accounts-table, .bot-ui .bot-review-accounts-table tbody { display:block; }
+    .bot-ui .bot-review-accounts-table thead { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    .bot-ui .bot-review-accounts-table tr { display:grid; gap:0; padding:5px 14px; border:1px solid var(--bot-border); border-radius:11px; background:var(--bot-surface); margin-bottom:10px; }
+    .bot-ui .bot-review-accounts-table td { display:flex; justify-content:space-between; gap:12px; padding:10px 0; align-items:start; }
+    .bot-ui .bot-review-accounts-table td + td { border-top:1px solid var(--bot-border); }
+    .bot-ui .bot-review-accounts-table td::before { content:attr(data-label); color:var(--bot-muted); font-size:11px; min-width:95px; margin-top:2px; }
+    .bot-ui .bot-review-accounts-table td strong, .bot-ui .bot-review-accounts-table td small { text-align:right; }
+    .bot-ui .bot-review-accounts-table td:first-child { display:block; }
+    .bot-ui .bot-review-accounts-table td:first-child::before { display:none; }
+    .bot-ui .bot-review-accounts-table td:first-child strong, .bot-ui .bot-review-accounts-table td:first-child small { text-align:left; }
+    .bot-ui .bot-review-accounts-table td:first-child strong { font-size:14px; }
+}
+
+/* Phase 3 final presentation and Phase 4 save-accuracy clarification. */
+.bot-ui .bot-step-panel.active .phase34-summary { display: grid !important; visibility: visible; opacity: 1; }
+.bot-ui .phase34-summary { border-color: var(--bot-border); margin-top: 8px; }
+.bot-ui .bot-review-summary { margin-top: 14px; }
+.bot-ui .bot-review-confirmation-edit { border-color: var(--bot-border); background: var(--bot-surface); }
+.bot-ui .bot-review-confirmation-edit i { color: var(--bot-accent); }
+@media (max-width:767.98px) {
+ .bot-ui .bot-step-panel.active .phase34-summary { grid-template-columns: 1fr !important; }
+ .bot-ui .bot-review-identity { flex-direction: column; }
+ .bot-ui .bot-review-identity-attributes { border-left: 0; border-top: 1px solid var(--bot-border); }
+ .bot-ui .bot-review-identity-main { padding: 12px 15px; }
+ .bot-ui .bot-review-identity-attributes > div { padding: 10px 14px; }
+ .bot-ui .bot-allocation-edit-notice { padding: 10px 12px; }
+}
+
+
+/* Edit mode: show every saved execution target; do not expose add/remove controls. */
+.bot-ui .bot-saved-targets { margin-top: 15px; }
+.bot-ui .bot-saved-targets-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+.bot-ui .bot-saved-targets-heading h6 { color:var(--bot-text); font-weight:700; font-size:14px; }
+.bot-ui .bot-saved-target { display:flex; flex-direction:column; justify-content:space-between; gap:12px; border:1px solid var(--bot-border); border-radius:10px; background:var(--bot-surface); padding:15px 16px; }
+.bot-ui .bot-saved-target-main { display:flex; align-items:flex-start; gap:10px; }
+.bot-ui .bot-saved-target-identity { min-width:0; }
+.bot-ui .bot-saved-target-identity strong { display:block; color:var(--bot-text); font-weight:650; font-size:13px; overflow-wrap:anywhere; }
+.bot-ui .bot-saved-target-identity small { display:block; color:var(--bot-muted); margin-top:4px; font-size:11px; line-height:1.4; }
+.bot-ui .bot-saved-target-fallback-icon { color:var(--bot-accent); font-size:18px; padding:3px; }
+.bot-ui .bot-saved-target-meta { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.bot-ui .bot-saved-target-meta span { display:inline-flex; align-items:center; padding:4px 9px; border:1px solid var(--bot-border); border-radius:999px; color:var(--bot-muted); font-size:11px; font-weight:650; }
+.bot-ui .bot-saved-target-meta .bot-saved-target-role { color:var(--bot-text); background:var(--bot-surface-strong); }
+.bot-ui .bot-edit-membership-explainer { display:flex; align-items:flex-start; gap:11px; border:1px solid var(--bot-border); border-radius:10px; background:var(--bot-surface-strong); padding:14px 16px; }
+.bot-ui .bot-edit-membership-explainer > i { color:var(--bot-accent); margin-top:4px; }
+.bot-ui .bot-edit-membership-explainer strong { color:var(--bot-text); display:block; margin-bottom:5px; font-size:13px; }
+.bot-ui .bot-edit-membership-explainer p { color:var(--bot-muted); font-size:12px; line-height:1.65; }
+/* Suppress the tiny purple input hover/focus box. Keep a visible keyboard focus
+   indicator on the full card so navigation remains accessible. */
+.bot-ui .bot-choice > input:is([type="checkbox"],[type="radio"]):is(:hover,:focus,:active) { outline:none !important; box-shadow:none !important; }
+.bot-ui .bot-choice:has(> input:is([type="checkbox"],[type="radio"]):focus-visible) { outline:2px solid var(--bot-accent); outline-offset:3px; }
+@media (max-width:767.98px) {
+  .bot-ui .bot-saved-targets-heading { align-items:flex-start; }
+  .bot-ui .bot-saved-target { padding:13px 14px; }
+}

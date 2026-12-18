@@ -1,0 +1,15 @@
+Project	Package	Advisory	CVE	Severity	Primary advisory link
+Root	laravel/framework	PKSA-yxbx-3c9s-cjt9	CVE-2026-128083	low	https://github.com/advisories/GHSA-63hm-g96r-2m2q
+Root	laravel/framework	PKSA-b41t-wbzk-9q51	CVE-2026-114509	critical	https://github.com/advisories/GHSA-f9x3-7vq9-cph6
+Root	laravel/framework	PKSA-4hy6-m98j-dz9f	CVE-2026-114508	medium	https://github.com/advisories/GHSA-5wcm-3v2w-8362
+Root	laravel/framework	PKSA-d5tc-s1qs-h781	CVE-2026-102279	low	https://github.com/advisories/GHSA-jh5r-qr3c-85q8
+Root	league/commonmark	PKSA-m2dq-1fhr-29b1		medium	https://github.com/advisories/GHSA-97jj-33gv-5xf9
+Root	league/commonmark	PKSA-m4t9-vsgq-8khn		high	https://github.com/advisories/GHSA-3q6v-r5mr-hxv8
+Root	symfony/http-foundation	PKSA-nxjs-s6hn-vb6m	CVE-2026-121619		https://github.com/symfony/symfony/security/advisories/GHSA-xg2q-4rrq-657q
+Root	symfony/http-foundation	PKSA-qgp8-6q73-5w6n	CVE-2026-135802		https://symfony.com/cve-2026-135802
+Root	symfony/http-foundation	PKSA-mfk7-7n9q-vfyt	CVE-2026-135801		https://symfony.com/cve-2026-135801
+Root	symfony/http-foundation	PKSA-24ph-xkrh-y79j	CVE-2026-118514		https://symfony.com/cve-2026-118514
+Root	symfony/http-foundation	PKSA-xmwy-rmx5-m7h4	CVE-2026-108082	high	https://symfony.com/cve-2026-108082
+Root	symfony/http-kernel	PKSA-3gxv-7xhq-mgmz	CVE-2026-123339		https://github.com/symfony/symfony/security/advisories/GHSA-wg5q-m2ww-f3c9
+Root	symfony/mime	PKSA-wtxr-p26d-nn42	CVE-2026-45070	medium	https://symfony.com/cve-2026-45070
+Root	symfony/routing	PKSA-y8c5-1b7f-r1gj	CVE-2026-118516		https://symfony.com/cve-2026-118516

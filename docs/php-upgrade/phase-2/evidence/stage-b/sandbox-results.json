@@ -1,0 +1,80 @@
+{
+  "run_id": "bb8ebb14244243539eb073a775355cfa",
+  "checkpoint": "CP3B.3",
+  "php": "8.3.37",
+  "framework": "10.50.5",
+  "exit_code": 0,
+  "archive_sha256": "b2cfa2f9e6e2305249bb6dd402ab0a1ddf9418193979821ce6109726e5f8a0de",
+  "hardware_and_network": {
+    "active_adapters": 0,
+    "default_routes": 0,
+    "non_loopback_addresses": 0,
+    "loopback": true,
+    "child_exit": 0
+  },
+  "sentinels_passed": 46,
+  "passed_application_checks": [
+    "Archive integrity",
+    "Source, runtime and dependency file fingerprints",
+    "Ordinary config and data paths absent",
+    "Staging share is read-only",
+    "Actual Laravel and PHPUnit use synthetic settings",
+    "Project PHPUnit rejects invalid runner",
+    "Actual Laravel harness refuses unauthorised setup without XML",
+    "Browser, direct cURL and independent Guzzle within guest boundary",
+    "CP3B.2 rejects inherited DB host before the application",
+    "CP3B.2 rejects unsafe resolved database configuration before providers",
+    "CP3B.3 refuses MariaDB without a provisioned profile",
+    "CP3B.3 provisions a fresh MariaDB data directory",
+    "CP3B.3 MariaDB listens only on the guest loopback",
+    "CP3B.3 verifies instance identity and provisions the restricted schema",
+    "CP3B.3 Laravel verifies MariaDB schema and isolation behavior",
+    "Stage A TradingView workbook import",
+    "Stage A synthetic TradingView request and dispatch",
+    "Stage A synthetic Stripe checkout and plan changes",
+    "Stage B transport doubles",
+    "Stage B Artisan route bootstrap",
+    "Stage B Blade compilation",
+    "Stage B SQL queue and database scheduler mutex",
+    "Stage B scheduler registration only"
+  ],
+  "phpunit_test_and_assertion_counts": {
+    "Actual Laravel and PHPUnit use synthetic settings": [
+      1,
+      21
+    ],
+    "CP3B.2 rejects unsafe resolved database configuration before providers": [
+      8,
+      16
+    ],
+    "CP3B.3 Laravel verifies MariaDB schema and isolation behavior": [
+      1,
+      9
+    ],
+    "Stage A TradingView workbook import": [
+      8,
+      65
+    ],
+    "Stage A synthetic TradingView request and dispatch": [
+      1,
+      12
+    ],
+    "Stage A synthetic Stripe checkout and plan changes": [
+      2,
+      7
+    ],
+    "Stage B transport doubles": [
+      3,
+      24
+    ],
+    "Stage B SQL queue and database scheduler mutex": [
+      1,
+      20
+    ]
+  },
+  "stage_a_replay": {
+    "tests": 11,
+    "assertions": 84
+  },
+  "mariadb_cleanup": "completed"
+}

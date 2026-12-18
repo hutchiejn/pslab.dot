@@ -1,0 +1,180 @@
+/* Authenticated theme fixes. */
+
+body.dash,
+body.dash * {
+    text-shadow: none !important;
+}
+
+html[data-theme="light"] .bot-ui .dropdown-menu-dark {
+    --bs-dropdown-color: var(--color-text, #0f172a);
+    --bs-dropdown-bg: var(--color-surface, #ffffff);
+    --bs-dropdown-border-color: var(--color-border, #e2e8f0);
+    --bs-dropdown-link-color: var(--color-text, #0f172a);
+    --bs-dropdown-link-hover-color: var(--color-primary-strong, #641bc0);
+    --bs-dropdown-link-hover-bg: var(--color-primary-soft, #ede9fe);
+    background-color: var(--color-surface, #ffffff) !important;
+    border-color: var(--color-border, #e2e8f0) !important;
+    box-shadow: var(--shadow-lg, 0 18px 45px rgba(15, 23, 42, 0.10)) !important;
+}
+
+html[data-theme="light"] .bot-ui .dropdown-menu-dark .dropdown-item {
+    color: var(--color-text, #0f172a) !important;
+}
+
+html[data-theme="light"] .bot-ui .dropdown-menu-dark .dropdown-item:hover,
+html[data-theme="light"] .bot-ui .dropdown-menu-dark .dropdown-item:focus {
+    background: var(--color-primary-soft, #ede9fe) !important;
+    color: var(--color-primary-strong, #641bc0) !important;
+}
+
+html[data-theme="light"] .bot-ui .btn-bot-details {
+    background: var(--color-primary-soft, #ede9fe) !important;
+    border-color: rgba(143, 55, 255, 0.28) !important;
+    color: var(--color-primary-strong, #641bc0) !important;
+}
+
+html[data-theme="light"] .bot-ui .btn-bot-details:hover,
+html[data-theme="light"] .bot-ui .btn-bot-details:focus {
+    background: var(--primaryColor, #8f37ff) !important;
+    border-color: var(--primaryColor, #8f37ff) !important;
+    color: #ffffff !important;
+}
+
+#tradingviewUsernameModal .modal-footer .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 108px;
+    height: 48px;
+    padding: 0 1.25rem;
+}
+
+
+/* Shared authenticated modal theme. */
+body.dash .modal {
+    --dashboard-modal-surface: var(--darkModePrimaryColor, #0f0b1d);
+    --dashboard-modal-header: var(--darkModeSecondaryColor, #1e1439);
+    --dashboard-modal-text: #ffffff;
+    --dashboard-modal-muted: #9ca3af;
+    --dashboard-modal-border: var(--darkModeThirdColor, #2a1b45);
+    --dashboard-modal-close-filter: invert(1) grayscale(100%) brightness(200%);
+    --dashboard-modal-secondary-bg: rgba(255, 255, 255, 0.08);
+    --dashboard-modal-secondary-hover: rgba(255, 255, 255, 0.14);
+    --dashboard-modal-secondary-border: rgba(255, 255, 255, 0.18);
+    --dashboard-modal-secondary-text: #f8fafc;
+}
+
+html[data-theme="light"] body.dash .modal {
+    --dashboard-modal-surface: var(--color-surface, #faf9f6);
+    --dashboard-modal-header: var(--color-bg-soft, #ecebe7);
+    --dashboard-modal-text: var(--color-text, #111827);
+    --dashboard-modal-muted: var(--color-text-muted, #374151);
+    --dashboard-modal-border: var(--color-border, #deddd8);
+    --dashboard-modal-close-filter: none;
+    --dashboard-modal-secondary-bg: var(--color-bg-soft, #ecebe7);
+    --dashboard-modal-secondary-hover: var(--color-border, #deddd8);
+    --dashboard-modal-secondary-border: var(--color-border, #deddd8);
+    --dashboard-modal-secondary-text: var(--color-text, #111827);
+}
+
+body.dash .modal .modal-content {
+    background: var(--dashboard-modal-surface) !important;
+    border: 1px solid var(--dashboard-modal-border) !important;
+    color: var(--dashboard-modal-text) !important;
+    overflow: hidden;
+}
+
+body.dash .modal .modal-header {
+    background: var(--dashboard-modal-header) !important;
+    border-bottom-color: var(--dashboard-modal-border) !important;
+}
+
+body.dash .modal .modal-footer,
+body.dash .modal .modal-content > .border-top,
+body.dash .modal .modal-content > form > .border-top {
+    background: var(--dashboard-modal-surface) !important;
+    border-color: var(--dashboard-modal-border) !important;
+}
+
+body.dash .modal .modal-title,
+body.dash .modal .modal-body,
+body.dash .modal .bot-panel-body,
+body.dash .modal .form-label,
+body.dash .modal .text-white {
+    color: var(--dashboard-modal-text) !important;
+}
+
+body.dash .modal .text-muted,
+body.dash .modal .bot-muted,
+body.dash .modal .form-text {
+    color: var(--dashboard-modal-muted) !important;
+}
+
+body.dash .modal .btn-close {
+    background-color: transparent !important;
+    filter: var(--dashboard-modal-close-filter);
+    opacity: 0.65;
+}
+
+body.dash .modal .btn-close:hover,
+body.dash .modal .btn-close:focus {
+    background-color: transparent !important;
+    opacity: 1;
+}
+
+body.dash .modal .modal-footer .btn-secondary,
+body.dash .modal .btn-secondary[data-bs-dismiss="modal"] {
+    background: var(--dashboard-modal-secondary-bg) !important;
+    border-color: var(--dashboard-modal-secondary-border) !important;
+    color: var(--dashboard-modal-secondary-text) !important;
+    box-shadow: none !important;
+}
+
+body.dash .modal .modal-footer .btn-secondary:hover:not(:disabled),
+body.dash .modal .modal-footer .btn-secondary:focus-visible:not(:disabled),
+body.dash .modal .btn-secondary[data-bs-dismiss="modal"]:hover:not(:disabled),
+body.dash .modal .btn-secondary[data-bs-dismiss="modal"]:focus-visible:not(:disabled) {
+    background: var(--dashboard-modal-secondary-hover) !important;
+    border-color: var(--dashboard-modal-secondary-border) !important;
+    color: var(--dashboard-modal-secondary-text) !important;
+    box-shadow: none !important;
+}
+
+/* Telegram settings dark-mode readability. */
+html[data-theme="dark"] body.dash .telegram-settings,
+body.dark.dash .telegram-settings {
+    --telegram-settings-text: #f8fafc;
+    --telegram-settings-muted: #cbd5e1;
+    --telegram-settings-border: #3a2a58;
+    --telegram-settings-panel: rgba(255, 255, 255, 0.025);
+}
+
+html[data-theme="dark"] body.dash .telegram-settings .settings-box-header h6,
+html[data-theme="dark"] body.dash .telegram-settings .fw-semibold,
+html[data-theme="dark"] body.dash .telegram-settings .telegram-preference-title,
+html[data-theme="dark"] body.dash .telegram-settings .telegram-preference-label,
+body.dark.dash .telegram-settings .settings-box-header h6,
+body.dark.dash .telegram-settings .fw-semibold,
+body.dark.dash .telegram-settings .telegram-preference-title,
+body.dark.dash .telegram-settings .telegram-preference-label {
+    color: var(--telegram-settings-text) !important;
+    opacity: 1 !important;
+}
+
+html[data-theme="dark"] body.dash .telegram-settings .text-muted,
+body.dark.dash .telegram-settings .text-muted {
+    color: var(--telegram-settings-muted) !important;
+    opacity: 1 !important;
+}
+
+html[data-theme="dark"] body.dash .telegram-settings .telegram-preferences-panel,
+html[data-theme="dark"] body.dash .telegram-settings .telegram-preference-card,
+body.dark.dash .telegram-settings .telegram-preferences-panel,
+body.dark.dash .telegram-settings .telegram-preference-card {
+    border-color: var(--telegram-settings-border) !important;
+}
+
+html[data-theme="dark"] body.dash .telegram-settings .telegram-preference-card,
+body.dark.dash .telegram-settings .telegram-preference-card {
+    background: var(--telegram-settings-panel);
+}

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Price Collection Flow</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  body { font-family: sans-serif; background: #0f0b1d; color: #e0dce8; padding: 2rem; margin: 0; }
+  h1 { text-align: center; font-size: 1.4rem; margin-bottom: 2rem; color: #fff; }
+  .diagram { background: #1a1333; border: 1px solid #2a1b45; border-radius: 12px; padding: 2rem; max-width: 900px; margin: 0 auto 2rem; }
+  .diagram h2 { font-size: 1rem; color: #c4b5fd; margin-bottom: 1rem; }
+  .mermaid { display: flex; justify-content: center; }
+</style>
+</head>
+<body>
+<h1>Simple Price Collection Flow</h1>
+
+<div class="diagram">
+  <h2>prices:collect (every 1 min)</h2>
+  <div class="mermaid">
+graph TD
+    A["prices:collect"] --> B["Find active bots<br/>(bots WHERE status=1)"]
+    B --> C["Group by<br/>exchange + symbol"]
+    C --> D["Call exchange API<br/>GET /ticker/price"]
+    D --> E["Save to<br/>symbol_prices table"]
+
+    style A fill:#312e81,stroke:#818cf8,color:#e0dce8
+    style E fill:#1e1439,stroke:#818cf8,color:#818cf8
+  </div>
+</div>
+
+<div class="diagram">
+  <h2>bots:queue-sl-tp (every 1 min)</h2>
+  <div class="mermaid">
+graph TD
+    A["bots:queue-sl-tp"] --> B["Find bots with<br/>SL/TP configured"]
+    B --> C["Read price from<br/>symbol_prices"]
+    C --> D{"Price hit<br/>SL or TP?"}
+    D -- No --> E["Place SL/TP<br/>orders on exchange"]
+    D -- Yes --> F["Close position<br/>via exchange API"]
+    F --> G["Update bots +<br/>bot_positions"]
+
+    style A fill:#064e3b,stroke:#34d399,color:#e0dce8
+    style G fill:#1e1439,stroke:#34d399,color:#34d399
+    style F fill:#3f0d12,stroke:#f87171,color:#f87171
+  </div>
+</div>
+
+<div class="diagram">
+  <h2>queue:work (always running)</h2>
+  <div class="mermaid">
+graph TD
+    A["queue:work"] --> B["Read job from<br/>jobs table"]
+    B --> C{"Job type?"}
+    C --> D["Webhook event<br/>-> open/close"]
+    C --> E["SL/TP evaluation<br/>-> close if triggered"]
+    C --> F["Position sync<br/>-> reconcile PnL"]
+    C --> G["Copy trade<br/>-> mirror to child"]
+
+    style A fill:#78350f,stroke:#fbbf24,color:#e0dce8
+  </div>
+</div>
+
+<div class="diagram">
+  <h2>How they connect</h2>
+  <div class="mermaid">
+graph LR
+    A["prices:collect"] -->|"saves price"| B[(symbol_prices)]
+    B -->|"reads price"| C["bots:queue-sl-tp"]
+    C -->|"dispatches jobs"| D[(jobs)]
+    D -->|"consumes jobs"| E["queue:work"]
+    E -->|"calls"| F[(Exchange APIs)]
+
+    style A fill:#312e81,stroke:#818cf8,color:#e0dce8
+    style C fill:#064e3b,stroke:#34d399,color:#e0dce8
+    style E fill:#78350f,stroke:#fbbf24,color:#e0dce8
+    style F fill:#3f0d12,stroke:#f87171,color:#f87171
+  </div>
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    themeVariables: {
+      primaryColor: '#1e1439',
+      primaryTextColor: '#e0dce8',
+      primaryBorderColor: '#818cf8',
+      lineColor: '#818cf8',
+      fontFamily: 'sans-serif',
+      fontSize: '13px'
+    },
+    flowchart: { curve: 'basis', padding: 16 }
+  });
+</script>
+</body>
+</html>
