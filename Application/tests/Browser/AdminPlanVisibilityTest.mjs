@@ -358,6 +358,12 @@ try {
                         assert.ok(spacing.gaps.length >= 4 && spacing.gaps.every(gap => Math.abs(gap - 4) < 1), 'Equal compact link spacing: ' + JSON.stringify(spacing));
                         assert.equal(spacing.border, '0px', 'Original navbar has no framed navigation rail');
                         assert.ok(spacing.dividerGap >= 14 && spacing.dividerGap <= 15, 'Extra space between More and divider: ' + JSON.stringify(spacing));
+                        // Returning from the mobile drawer or changing theme animates border-color.
+                        // Inspect the settled desktop style, not the previous mobile border mid-transition.
+                        await publicPage.waitForFunction(() => {
+                            const button = document.querySelector('[data-shared-navigation="public"] .nav-bar-auth .ldp-signin-btn');
+                            return getComputedStyle(button).borderTopColor === 'rgba(152, 86, 236, 0.55)';
+                        }, null, { timeout: 3000 });
                         const authSpacing = await navbar.evaluate(root => {
                             const signin = root.querySelector('.nav-bar-auth .ldp-signin-btn');
                             const signup = root.querySelector('.nav-bar-auth .ldp-btn-gradient');
