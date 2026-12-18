@@ -32,7 +32,7 @@
                         </div>
                         <span class="tl-map-status"><i class="fas fa-check" aria-hidden="true"></i> Received</span>
                     </div>
-                    <div class="tl-map-connector tl-map-inbound">Webhook payload <i class="fas fa-arrow-down" aria-hidden="true"></i></div>
+                    <div class="tl-map-connector tl-map-inbound"><span class="tl-map-packet" aria-hidden="true"></span>Webhook payload <i class="fas fa-arrow-down" aria-hidden="true"></i></div>
                     <div class="tl-map-node tl-map-engine">
                         <span class="tl-map-icon"><i class="fas fa-bolt" aria-hidden="true"></i></span>
                         <div class="tl-map-copy">
@@ -47,7 +47,7 @@
                             <span><i class="fas fa-lock" aria-hidden="true"></i> Risk controls</span>
                         </div>
                     </div>
-                    <div class="tl-map-connector tl-map-outbound">Order intent <i class="fas fa-arrow-down" aria-hidden="true"></i></div>
+                    <div class="tl-map-connector tl-map-outbound"><span class="tl-map-packet" aria-hidden="true"></span>Order intent <i class="fas fa-arrow-down" aria-hidden="true"></i></div>
                     <div class="tl-map-node tl-map-destination">
                         <img class="tl-map-exchange" src="{{ asset('assets/landing/exchange-logos/bybit.png') }}" alt="" width="42" height="42">
                         <div class="tl-map-copy">

@@ -156,6 +156,21 @@
     
     <!-- Main app scripts (required for navbar) -->
     @vite('resources/js/main.js')
+    <script>
+        (() => {
+            const preview = document.querySelector('.tl-signal-map');
+            if (!preview) return;
+            const play = () => preview.classList.add('tl-map-playing');
+            if (!('IntersectionObserver' in window)) return play();
+            const observer = new IntersectionObserver(entries => {
+                if (entries.some(entry => entry.isIntersecting)) {
+                    play();
+                    observer.disconnect();
+                }
+            }, { threshold: 0.2 });
+            observer.observe(preview);
+        })();
+    </script>
     
 
     {{-- App bundle already loaded in global/scripts.blade.php --}}
