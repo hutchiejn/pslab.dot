@@ -5931,6 +5931,15 @@ html[data-theme="dark"] .nav-bar[data-nav-design="026c"] .nav-account-panel .dro
     .public-site-navbar[data-shared-navigation="public"][data-nav-design="026c"] .nav-bar-auth .btn {
         padding-inline: 10px;
     }
+    .public-site-navbar[data-shared-navigation="public"][data-nav-design="026c"] .nav-bar-theme .theme-toggle {
+        width: 36px;
+        min-width: 36px;
+    }
+    .public-site-navbar[data-shared-navigation="public"][data-nav-design="026c"] .nav-bar-auth .ldp-signin-btn {
+        /* The global extra.css Sign In rule uses 36px !important padding. */
+        padding-inline: 6px !important;
+        min-width: 0;
+    }
 }
 /* Dark panels in both themes; variables stay local to dropdown content. */
 .nav-bar[data-nav-design="026c"][data-nav-mobile="026d"] .drop-down > .drop-down-menu {
