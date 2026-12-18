@@ -5937,8 +5937,8 @@ html[data-theme="dark"] .nav-bar[data-nav-design="026c"] .nav-account-panel .dro
         padding-inline: 10px;
     }
     .public-site-navbar[data-shared-navigation="public"][data-nav-design="026c"] .nav-bar-theme .theme-toggle {
-        width: 32px;
-        min-width: 32px;
+        width: 40px;
+        min-width: 40px;
     }
     .public-site-navbar[data-shared-navigation="public"][data-nav-design="026c"] .nav-bar-auth .ldp-signin-btn {
         /* The global extra.css Sign In rule uses 36px !important padding. */
