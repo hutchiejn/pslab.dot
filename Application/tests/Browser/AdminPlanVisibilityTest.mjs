@@ -337,7 +337,7 @@ try {
                         document.documentElement.classList.toggle('dark', value === 'dark');
                         document.documentElement.classList.toggle('light', value === 'light');
                     }, theme);
-                    for (const width of [1440, 1200]) {
+                    for (const width of [1920, 1440, 1200]) {
                         await publicPage.setViewportSize({ width, height: 900 });
                         await primaryNav.waitFor();
                         const rail = await primaryNav.boundingBox();
@@ -354,6 +354,25 @@ try {
                         assert.deepEqual(spacing.groups, ['4px', '4px', '4px', '4px']);
                         assert.ok(spacing.gaps.length >= 4 && spacing.gaps.every(gap => Math.abs(gap - 4) < 1), 'Equal compact link spacing: ' + JSON.stringify(spacing));
                         assert.equal(spacing.border, '0px', 'Original navbar has no framed navigation rail');
+                        const authSpacing = await navbar.evaluate(root => {
+                            const signin = root.querySelector('.nav-bar-auth .ldp-signin-btn');
+                            const signup = root.querySelector('.nav-bar-auth .ldp-btn-gradient');
+                            const toggle = root.querySelector('.nav-bar-theme .theme-toggle');
+                            const icon = [...toggle.querySelectorAll('.theme-toggle__icon')].find(el => el.getClientRects().length);
+                            const text = document.createRange();
+                            text.selectNodeContents(signin);
+                            const label = text.getBoundingClientRect();
+                            const style = getComputedStyle(signin);
+                            return {
+                                padding: [style.paddingLeft, style.paddingRight],
+                                themeWidth: toggle.getBoundingClientRect().width,
+                                themeToSignIn: label.left - icon.getBoundingClientRect().right,
+                                signInToSignUp: signup.getBoundingClientRect().left - label.right,
+                            };
+                        });
+                        assert.deepEqual(authSpacing.padding, ['6px', '6px'], 'Global !important padding must not make Sign In oversized');
+                        assert.equal(authSpacing.themeWidth, 32);
+                        assert.ok(authSpacing.themeToSignIn >= 0 && authSpacing.themeToSignIn <= 25 && authSpacing.signInToSignUp >= 0 && authSpacing.signInToSignUp <= 15, 'Visible gaps around Sign In are compact: ' + JSON.stringify(authSpacing));
                         for (const trigger of [navTools, navLearn, navMore]) {
                             await trigger.click();
                             assert.equal(await trigger.getAttribute('aria-expanded'), 'true');
