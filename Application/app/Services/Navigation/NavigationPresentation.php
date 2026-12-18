@@ -76,6 +76,10 @@ final class NavigationPresentation
             $out[] = $known['marketplace'];
             unset($known['marketplace']);
         }
+        if (!$signedIn && isset($known['pricing'])) {
+            $out[] = $known['pricing'];
+            unset($known['pricing']);
+        }
         if (isset($known['tools'])) {
             $groups = [];
             foreach ($tools as $tool) {
@@ -99,10 +103,6 @@ final class NavigationPresentation
             $learn['groups'] = [['label' => $labels['learning'], 'items' => $learning]];
             $out[] = $learn;
             unset($known['learn']);
-        }
-        if (!$signedIn && isset($known['pricing'])) {
-            $out[] = $known['pricing'];
-            unset($known['pricing']);
         }
         if ($known !== []) {
             array_unshift($extra, ['label' => $labels['product'], 'items' => array_values($known)]);

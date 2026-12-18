@@ -237,6 +237,8 @@ try {
                         assert.equal((await go(publicPage, path)).status(), 200);
                         assert.equal(await footerMarketplace.count(), enabled ? 1 : 0, 'Footer Marketplace link follows the actual synthetic admin setting');
                         assert.equal(await publicPage.locator('.tl-hero').getByRole('link', { name: 'Browse Marketplace', exact: true }).count(), enabled ? 1 : 0);
+                        const menuLabels = await publicPage.locator('.nav-bar-primary > .link .link-title > span, .nav-bar-primary > .nav-section-dropdown > button > span').allTextContents();
+                        assert.deepEqual(menuLabels, ['Copy Trading', ...(enabled ? ['Marketplace'] : []), 'Pricing', 'Tools', 'Learn', 'More'], 'Pricing follows Marketplace without exposing a disabled Marketplace');
                     }
                 } finally {
                     await fixture('homepage-marketplace', { enabled: set.previous });
@@ -349,11 +351,19 @@ try {
                             const groups = selectors.map(selector => getComputedStyle(root.querySelector(selector)).columnGap);
                             const nav = root.querySelector('.nav-bar-primary');
                             const items = [...nav.children].filter(el => el.matches('.link, .drop-down')).map(el => el.getBoundingClientRect());
-                            return { groups, gaps: items.slice(1).map((item, i) => item.left - items[i].right), border: getComputedStyle(nav).borderTopWidth };
+                            const divider = root.querySelector('.nav-bar-utilities').getBoundingClientRect();
+                            return { groups, gaps: items.slice(1).map((item, i) => item.left - items[i].right), border: getComputedStyle(nav).borderTopWidth, dividerGap: divider.left - items.at(-1).right };
                         });
                         assert.deepEqual(spacing.groups, ['4px', '4px', '4px', '4px']);
                         assert.ok(spacing.gaps.length >= 4 && spacing.gaps.every(gap => Math.abs(gap - 4) < 1), 'Equal compact link spacing: ' + JSON.stringify(spacing));
                         assert.equal(spacing.border, '0px', 'Original navbar has no framed navigation rail');
+                        assert.ok(spacing.dividerGap >= 14 && spacing.dividerGap <= 15, 'Extra space between More and divider: ' + JSON.stringify(spacing));
+                        // Returning from the mobile drawer or changing theme animates border-color.
+                        // Inspect the settled desktop style, not the previous mobile border mid-transition.
+                        await publicPage.waitForFunction(() => {
+                            const button = document.querySelector('[data-shared-navigation="public"] .nav-bar-auth .ldp-signin-btn');
+                            return getComputedStyle(button).borderTopColor === 'rgba(152, 86, 236, 0.55)';
+                        }, null, { timeout: 3000 });
                         const authSpacing = await navbar.evaluate(root => {
                             const signin = root.querySelector('.nav-bar-auth .ldp-signin-btn');
                             const signup = root.querySelector('.nav-bar-auth .ldp-btn-gradient');
@@ -365,6 +375,7 @@ try {
                             const style = getComputedStyle(signin);
                             return {
                                 padding: [style.paddingLeft, style.paddingRight],
+                                outline: [style.borderTopWidth, style.borderTopStyle, style.borderTopColor],
                                 themeWidth: toggle.getBoundingClientRect().width,
                                 themeToSignIn: label.left - icon.getBoundingClientRect().right,
                                 signInToSignUp: signup.getBoundingClientRect().left - label.right,
@@ -372,6 +383,7 @@ try {
                         });
                         assert.deepEqual(authSpacing.padding, ['6px', '6px'], 'Global !important padding must not make Sign In oversized');
                         assert.equal(authSpacing.themeWidth, 32);
+                        assert.deepEqual(authSpacing.outline, ['3px', 'solid', 'rgba(152, 86, 236, 0.55)'], 'Sign In outline is visibly restored in both themes');
                         assert.ok(authSpacing.themeToSignIn >= 0 && authSpacing.themeToSignIn <= 25 && authSpacing.signInToSignUp >= 0 && authSpacing.signInToSignUp <= 15, 'Visible gaps around Sign In are compact: ' + JSON.stringify(authSpacing));
                         for (const trigger of [navTools, navLearn, navMore]) {
                             await trigger.click();

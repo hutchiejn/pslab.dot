@@ -5948,6 +5948,7 @@ html[data-theme="dark"] .nav-bar[data-nav-design="026c"] .nav-account-panel .dro
         gap: 4px;
     }
     .public-site-navbar[data-shared-navigation="public"][data-nav-design="026c"] .nav-bar-utilities {
+        margin-left: 10px;
         padding-left: 4px;
     }
     .public-site-navbar[data-shared-navigation="public"][data-nav-design="026c"] .nav-bar-primary > .link,
@@ -5965,6 +5966,7 @@ html[data-theme="dark"] .nav-bar[data-nav-design="026c"] .nav-account-panel .dro
         /* The global extra.css Sign In rule uses 36px !important padding. */
         padding-inline: 6px !important;
         min-width: 0;
+        border: 3px solid rgb(152 86 236 / 55%) !important;
     }
 }
 /* Dark panels in both themes; variables stay local to dropdown content. */
