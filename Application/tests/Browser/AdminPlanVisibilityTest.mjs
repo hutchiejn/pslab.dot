@@ -321,7 +321,77 @@ try {
                 assert.doesNotMatch(await main.innerText(), /Hidden homepage|Unrelated homepage article/);
                 assert.equal(await main.locator('.tl-calculator-grid a').count(), 4);
                 assert.equal(await main.locator('.tl-calculator-grid a').first().getAttribute('href'), origin + '/tools/crypto-profit-calculator');
-                assert.equal(await publicPage.locator('[data-shared-navigation="public"]').count(), 1);
+                const navbar = publicPage.locator('[data-shared-navigation="public"]');
+                assert.equal(await navbar.count(), 1);
+                const primaryNav = navbar.getByRole('navigation', { name: 'Primary navigation' });
+                const navTools = navbar.locator('[data-nav-section="tools"] > button');
+                const navLearn = navbar.locator('[data-nav-section="learn"] > button');
+                const navMore = navbar.locator('[data-nav-section="more"] > button');
+                const pricingLink = primaryNav.getByRole('link', { name: 'Pricing', exact: true });
+                const menuToggle = navbar.locator('button.nav-bar-menu-btn');
+                assert.equal(await navbar.locator('[data-theme-toggle]').count(), 1);
+                assert.equal(new URL(await pricingLink.getAttribute('href'), origin).href, origin + '/pricing');
+                for (const theme of ['light', 'dark']) {
+                    await publicPage.evaluate(value => {
+                        document.documentElement.dataset.theme = value;
+                        document.documentElement.classList.toggle('dark', value === 'dark');
+                        document.documentElement.classList.toggle('light', value === 'light');
+                    }, theme);
+                    for (const width of [1440, 1200]) {
+                        await publicPage.setViewportSize({ width, height: 900 });
+                        await primaryNav.waitFor();
+                        const rail = await primaryNav.boundingBox();
+                        const logo = await navbar.locator('.logo').boundingBox();
+                        const auth = await navbar.locator('.nav-bar-auth').boundingBox();
+                        assert.ok(rail && logo && auth && logo.x + logo.width <= rail.x && rail.x + rail.width <= auth.x && auth.x + auth.width <= width + 1, 'Desktop navbar fits: ' + JSON.stringify({ width, rail, logo, auth }));
+                        assert.equal(await primaryNav.evaluate(el => getComputedStyle(el).borderRadius), '14px');
+                        for (const trigger of [navTools, navLearn, navMore]) {
+                            await trigger.click();
+                            assert.equal(await trigger.getAttribute('aria-expanded'), 'true');
+                            const panel = navbar.locator('#' + await trigger.getAttribute('aria-controls'));
+                            await panel.waitFor();
+                            const bounds = await panel.boundingBox();
+                            assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= width + 1, 'Dropdown fits viewport');
+                            assert.ok(await panel.getByRole('link').count() > 0);
+                            await publicPage.keyboard.press('ArrowDown');
+                            await publicPage.waitForFunction(id => document.getElementById(id).contains(document.activeElement), await panel.getAttribute('id'));
+                            await publicPage.keyboard.press('Escape');
+                            assert.equal(await trigger.getAttribute('aria-expanded'), 'false');
+                            assert.ok(await trigger.evaluate(el => document.activeElement === el));
+                        }
+                    }
+                    await publicPage.setViewportSize({ width: 390, height: 900 });
+                    await menuToggle.click();
+                    const drawer = navbar.getByRole('dialog');
+                    await drawer.waitFor();
+                    assert.equal(await menuToggle.getAttribute('aria-expanded'), 'true');
+                    assert.equal(await drawer.getAttribute('aria-modal'), 'true');
+                    assert.ok(await main.evaluate(el => el.inert || !!el.closest('[inert]')), 'Drawer isolates background');
+                    assert.ok(await drawer.locator('.nav-mobile-icon').first().evaluate(el => el.getBoundingClientRect().width === 34));
+                    // The drawer slides in; measure the paired actions only after it is in place.
+                    await publicPage.waitForFunction(() => {
+                        const panel = document.getElementById('navbar-drawer-panel');
+                        return panel.getBoundingClientRect().right <= innerWidth + 1;
+                    });
+                    const signin = await drawer.getByRole('link', { name: 'Sign In', exact: true }).boundingBox();
+                    const signup = await drawer.getByRole('link', { name: 'Sign Up', exact: true }).boundingBox();
+                    assert.ok(signin && signup && Math.abs(signin.y - signup.y) < 2 && signup.x >= signin.x + signin.width, 'Mobile account actions share a row: ' + JSON.stringify({ signin, signup }));
+                    await navTools.click();
+                    assert.equal(await navTools.getAttribute('aria-expanded'), 'true');
+                    const mobileTools = navbar.locator('#' + await navTools.getAttribute('aria-controls'));
+                    assert.ok(await mobileTools.getByRole('link').count() > 0);
+                    await publicPage.keyboard.press('Escape');
+                    assert.equal(await navTools.getAttribute('aria-expanded'), 'false');
+                    await publicPage.keyboard.press('Escape');
+                    assert.equal(await menuToggle.getAttribute('aria-expanded'), 'false');
+                    await publicPage.waitForFunction(() => document.activeElement === document.querySelector('.nav-bar-menu-btn'));
+                }
+                // Follow the actual shared navigation to the existing pricing page.
+                await publicPage.setViewportSize({ width: 1440, height: 900 });
+                await pricingLink.click();
+                await publicPage.waitForURL(origin + '/pricing');
+                assert.equal(await navbar.getByRole('link', { name: 'Pricing', exact: true }).getAttribute('aria-current'), 'page');
+                assert.equal((await go(publicPage, path)).status(), 200);
                 assert.equal(await publicPage.locator('footer .tl-home-footer').count(), 1);
                 const footer = publicPage.locator('footer.ldp-footer-container');
                 for (const [group, links] of [

@@ -264,6 +264,18 @@ if ($command === 'seed') {
                 'control' => $control->name,
             ];
             if (!$blogSilo && getenv('PSLAB_ADMIN_FORMS_CI') === '1') {
+                Settings::updateSettings('actions', ['registration_status' => 1], true);
+                foreach ([
+                    'Copy Trading' => 'copy-trading',
+                    'Tools' => 'tools',
+                    'Learn' => 'learn.index',
+                    'Pricing' => 'pricing',
+                    'About Us' => 'about',
+                ] as $label => $route) {
+                    DB::table('navbar_menu')->insert([
+                        'lang' => 'en', 'name' => $label, 'link' => route($route, absolute: false),
+                    ]);
+                }
                 // Minimal synthetic editorial projection for the public homepage.
                 Schema::create('blog_articles', function (Blueprint $table) {
                     $table->id();
