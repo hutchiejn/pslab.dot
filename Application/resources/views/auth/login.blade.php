@@ -4,23 +4,27 @@
     @php
         $resolvedReturnTo = old('return_to', $returnTo ?? request()->query('return_to'));
     @endphp
-    <div class="sign-box">
-        <h4>{{ lang('Sign In', 'auth') }}</h4>
-        <p class="text-muted fw-light mb-4">{{ lang('Sign in to your account to continue', 'auth') }}</p>
+    <div class="sign-box auth-entry-card">
+        <div class="auth-entry-heading">
+            <h1>{{ lang('Sign In', 'auth') }}</h1>
+            <p>{{ lang('Sign in to your account to continue', 'auth') }}</p>
+        </div>
         <form action="{{ route('login') }}" method="POST">
             @csrf
             @if (!empty($resolvedReturnTo))
                 <input type="hidden" name="return_to" value="{{ $resolvedReturnTo }}">
             @endif
             <div class="mb-3">
-                <label class="form-label">{{ lang('Email address', 'forms') }}</label>
-                <input type="email" name="email" class="form-control form-control-md"
-                    placeholder="{{ lang('Email address', 'forms') }}" value="{{ old('email') }}" required />
+                <label class="form-label" for="login-email">{{ lang('Email address', 'forms') }}</label>
+                <input id="login-email" type="email" name="email" class="form-control form-control-md"
+                    autocomplete="email" placeholder="{{ lang('Email address', 'forms') }}" value="{{ old('email') }}"
+                    @error('email') aria-invalid="true" aria-describedby="login-email-error" @enderror required />
+                @error('email') <p id="login-email-error" class="auth-entry-error" role="alert">{{ $message }}</p> @enderror
             </div>
             <div class="mb-3">
                 <div class="row row-cols-auto justify-content-between flex-nowrap g-2">
                     <div class="col">
-                        <label class="form-label">{{ lang('Password', 'forms') }}</label>
+                        <label class="form-label" for="login-password">{{ lang('Password', 'forms') }}</label>
                     </div>
                     <div class="col">
                         <a href="{{ route('password.request') }}" class="link link-primary">
@@ -28,8 +32,10 @@
                         </a>
                     </div>
                 </div>
-                <input type="password" name="password" class="form-control form-control-md"
-                    placeholder="{{ lang('Password', 'forms') }}" required />
+                <input id="login-password" type="password" name="password" class="form-control form-control-md"
+                    autocomplete="current-password" placeholder="{{ lang('Password', 'forms') }}"
+                    @error('password') aria-invalid="true" aria-describedby="login-password-error" @enderror required />
+                @error('password') <p id="login-password-error" class="auth-entry-error" role="alert">{{ $message }}</p> @enderror
             </div>
             <div class="mb-3">
                 <div class="form-check">
@@ -43,5 +49,8 @@
             <button class="btn btn-primary ldp-btn-gradient btn-md w-100">{{ lang('Sign In', 'auth') }}</button>
         </form>
         <x-oauth-buttons />
+        @if (data_get($settings ?? null, 'actions.registration_status', true))
+            <p class="auth-entry-switch">{{ __("Don't have an account?") }} <a href="{{ route('register', $resolvedReturnTo ? ['return_to' => $resolvedReturnTo] : []) }}">{{ lang('Sign Up', 'auth') }}</a></p>
+        @endif
     </div>
 @endsection
