@@ -4,11 +4,7 @@
     @php
         $resolvedReturnTo = old('return_to', $returnTo ?? request()->query('return_to'));
     @endphp
-    <div class="sign-box auth-entry-card">
-        <nav class="auth-entry-switch" aria-label="{{ __('Account access') }}">
-            <a href="{{ route('login', $resolvedReturnTo ? ['return_to' => $resolvedReturnTo] : []) }}">{{ lang('Sign In', 'auth') }}</a>
-            <span aria-current="page">{{ lang('Sign Up', 'auth') }}</span>
-        </nav>
+    <div class="auth-entry-form">
         <div class="auth-entry-heading">
             <h1>{{ lang('Sign Up', 'auth') }}</h1>
             <p>{{ lang('Enter your details to create an account.', 'auth') }}</p>
@@ -67,5 +63,8 @@
             <button class="btn btn-primary ldp-btn-gradient btn-md w-100">{{ lang('Sign Up', 'auth') }}</button>
         </form>
         <x-oauth-buttons />
+        <p class="auth-entry-switch">{{ __('Already have an account?') }}
+            <a href="{{ route('login', $resolvedReturnTo ? ['return_to' => $resolvedReturnTo] : []) }}">{{ lang('Sign In', 'auth') }}</a>
+        </p>
     </div>
 @endsection

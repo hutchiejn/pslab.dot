@@ -901,7 +901,7 @@ try {
                 assert.equal(await authPage.locator('input[name="return_to"]').inputValue(), returnTo);
                 async function assertAuthLayout(title) {
                     await authPage.getByRole('heading', { level: 1, name: title, exact: true }).waitFor();
-                    const form = authPage.locator('.auth-entry-card');
+                    const form = authPage.locator('.auth-entry-form');
                     const nav = authPage.locator('.sign-nav-entry');
                     const submitButton = form.getByRole('button', { name: title, exact: true });
                     assert.equal(await form.locator('.login-with .btn-social').count(), 1, 'Enabled synthetic OAuth link remains visible');
@@ -911,7 +911,7 @@ try {
                         for (const width of [1440, 390, 320]) {
                             await authPage.setViewportSize({ width, height: 900 });
                             const bounds = await form.boundingBox();
-                            assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= width + 1, 'Auth card fits: ' + JSON.stringify({ width, bounds }));
+                            assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= width + 1, 'Auth form fits: ' + JSON.stringify({ width, bounds }));
                             assert.ok(await submitButton.evaluate(el => el.getBoundingClientRect().height >= 44));
                             assert.ok(await authPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Auth page must not scroll sideways');
                             const navAction = nav.locator('.auth-nav-action');
@@ -930,7 +930,12 @@ try {
                     }
                     assert.ok(await form.locator('[name="email"]').evaluate(el => !!el.labels?.length && el.autocomplete === 'email'));
                     const switcher = form.locator('.auth-entry-switch');
-                    assert.equal(await switcher.locator('[aria-current="page"]').innerText(), title);
+                    assert.equal(await switcher.locator('a').innerText(), title === 'Sign In' ? 'Create an account' : 'Sign In');
+                    assert.ok(await switcher.evaluate(el => el.previousElementSibling?.matches('.login-with')));
+                    assert.deepEqual(await form.evaluate(el => {
+                        const style = getComputedStyle(el);
+                        return [style.backgroundColor, style.borderTopWidth, style.boxShadow, getComputedStyle(el.closest('main')).backgroundImage];
+                    }), ['rgba(0, 0, 0, 0)', '0px', 'none', 'none'], 'Form sits directly on the page without a panel or grid');
                     assert.equal(await switcher.locator('a').getAttribute('href'), await nav.locator('.auth-nav-action').getAttribute('href'));
                     assert.ok(await switcher.locator('a').evaluate(el => el.getBoundingClientRect().height >= 44));
                     assert.equal(await authPage.locator('main.sign-body-entry').count(), 1);
@@ -976,7 +981,7 @@ try {
                 await authPage.locator('#terms').check();
                 const [invalidRegistration] = await Promise.all([
                     authPage.waitForResponse(response => new URL(response.url()).pathname === '/register' && response.request().method() === 'POST'),
-                    authPage.locator('.sign-box').getByRole('button', { name: 'Sign Up', exact: true }).click(),
+                    authPage.locator('.auth-entry-form').getByRole('button', { name: 'Sign Up', exact: true }).click(),
                 ]);
                 assert.equal(invalidRegistration.status(), 302);
                 await authPage.locator('#register-password-error').waitFor();
@@ -987,7 +992,7 @@ try {
                 await authPage.locator('#terms').check();
                 const [registration] = await Promise.all([
                     authPage.waitForResponse(response => new URL(response.url()).pathname === '/register' && response.request().method() === 'POST'),
-                    authPage.locator('.sign-box').getByRole('button', { name: 'Sign Up', exact: true }).click(),
+                    authPage.locator('.auth-entry-form').getByRole('button', { name: 'Sign Up', exact: true }).click(),
                 ]);
                 assert.equal(registration.status(), 302);
                 await authPage.waitForURL(returnTo);
@@ -1001,7 +1006,7 @@ try {
                 await authPage.getByLabel('Password', { exact: true }).fill(token + '-wrong');
                 const [invalidLogin] = await Promise.all([
                     authPage.waitForResponse(response => new URL(response.url()).pathname === '/login' && response.request().method() === 'POST'),
-                    authPage.locator('.sign-box').getByRole('button', { name: 'Sign In', exact: true }).click(),
+                    authPage.locator('.auth-entry-form').getByRole('button', { name: 'Sign In', exact: true }).click(),
                 ]);
                 assert.equal(invalidLogin.status(), 302);
                 await authPage.locator('#login-email-error').waitFor();
@@ -1009,7 +1014,7 @@ try {
                 await authPage.getByLabel('Password', { exact: true }).fill(token);
                 const [loginResponse] = await Promise.all([
                     authPage.waitForResponse(response => new URL(response.url()).pathname === '/login' && response.request().method() === 'POST'),
-                    authPage.locator('.sign-box').getByRole('button', { name: 'Sign In', exact: true }).click(),
+                    authPage.locator('.auth-entry-form').getByRole('button', { name: 'Sign In', exact: true }).click(),
                 ]);
                 assert.equal(loginResponse.status(), 302);
                 await authPage.waitForURL(returnTo);

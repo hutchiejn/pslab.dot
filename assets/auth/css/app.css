@@ -1083,24 +1083,15 @@ html[data-theme="light"] .auth-entry-page .sign-footer {
     display: grid;
     align-items: center;
     padding-block: clamp(28px, 5vh, 60px);
-    background-image:
-        radial-gradient(ellipse at 50% 28%, color-mix(in srgb, var(--color-primary) 12%, transparent), transparent 65%),
-        linear-gradient(color-mix(in srgb, var(--color-border) 22%, transparent) 1px, transparent 1px),
-        linear-gradient(90deg, color-mix(in srgb, var(--color-border) 22%, transparent) 1px, transparent 1px);
-    background-size: auto, 48px 48px, 48px 48px;
-    background-position: center;
+    padding-inline: 8px;
 }
-.auth-entry-page .auth-entry-card {
-    position: relative;
-    max-width: 456px;
-    padding: clamp(24px, 5vw, 36px);
-    border: 1px solid var(--color-border);
-    border-radius: 22px;
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.1);
+.auth-entry-page .auth-entry-form {
+    width: 100%;
+    max-width: 392px;
+    margin-inline: auto;
 }
 .auth-entry-heading {
-    text-align: center;
-    margin: 24px 0 26px;
+    margin: 0 0 26px;
 }
 .auth-entry-heading h1 {
     font-size: clamp(26px, 4vw, 32px);
@@ -1120,46 +1111,27 @@ html[data-theme="light"] .auth-entry-page .sign-footer {
     line-height: 1.55;
 }
 .auth-entry-switch {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 4px;
-    margin: 0;
-    padding: 4px;
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-    background: color-mix(in srgb, var(--color-text) 4%, var(--color-surface));
-}
-.auth-entry-switch > * {
-    display: grid;
-    place-items: center;
-    min-height: 44px;
-    border-radius: 8px;
-    font-weight: 600;
+    margin: 18px 0 0;
     font-size: 14px;
-    text-align: center;
     color: var(--color-text-muted);
 }
-.auth-entry-switch [aria-current="page"] {
-    color: var(--color-text);
-    background: var(--color-surface);
-    box-shadow: 0 1px 4px rgb(0 0 0 / 12%);
-    outline: 1px solid var(--color-border);
+.auth-entry-switch a {
+    display: inline-block;
+    padding-block: 12px;
+    font-weight: 600;
 }
-.auth-entry-switch a:hover {
-    color: var(--color-primary);
-}
-.auth-entry-card .form-label {
+.auth-entry-form .form-label {
     font-size: 13px;
     font-weight: 600;
     margin-bottom: 7px;
 }
-.auth-entry-card .form-control {
+.auth-entry-form .form-control {
     border-radius: 11px;
     min-height: 48px;
     padding-inline: 14px;
     font-size: 16px;
 }
-.auth-entry-card .form-control[aria-invalid="true"] {
+.auth-entry-form .form-control[aria-invalid="true"] {
     border-color: var(--color-danger) !important;
 }
 .auth-password-field {
@@ -1184,12 +1156,12 @@ html[data-theme="light"] .auth-entry-page .sign-footer {
 .auth-password-toggle[aria-pressed="true"] {
     color: var(--color-primary);
 }
-.auth-entry-card .btn-md {
+.auth-entry-form .btn-md {
     min-height: 48px;
     border-radius: 11px;
     font-size: 15px;
 }
-.auth-entry-card .row .link {
+.auth-entry-form .row .link {
     font-size: 13px;
 }
 .auth-entry-hint,
@@ -1202,16 +1174,29 @@ html[data-theme="light"] .auth-entry-page .sign-footer {
 .auth-entry-error {
     color: var(--color-danger);
 }
-.auth-entry-card .login-with {
+.auth-entry-form .login-with {
     margin-top: 22px !important;
 }
-.auth-entry-card .login-with-divider::before {
-    height: 1px;
+.auth-entry-form .login-with-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }
-.auth-entry-card .login-with-divider span {
+.auth-entry-form .login-with-divider::before,
+.auth-entry-form .login-with-divider::after {
+    content: "";
+    position: static;
+    transform: none;
+    flex: 1;
+    height: 1px;
+    background: var(--color-border);
+}
+html[data-theme] .auth-entry-form .login-with-divider span {
+    padding: 0;
+    background: transparent;
     font-size: 12px;
 }
-.auth-entry-card .login-with .btn-social {
+.auth-entry-form .login-with .btn-social {
     font-weight: 600;
 }
 @media (max-width: 499.98px) {
@@ -1225,10 +1210,5 @@ html[data-theme="light"] .auth-entry-page .sign-footer {
     }
     .auth-entry-page .sign-body-entry {
         padding-block: 24px;
-        background-size: auto, 32px 32px, 32px 32px;
-    }
-    .auth-entry-page .auth-entry-card {
-        padding: 20px;
-        border-radius: 16px;
     }
 }
