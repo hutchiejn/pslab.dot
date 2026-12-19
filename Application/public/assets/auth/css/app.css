@@ -1037,6 +1037,29 @@ html[data-theme="light"] .auth-entry-page .sign-footer {
     background: var(--color-primary-soft);
     color: var(--color-text);
 }
+html[data-theme="dark"] body.auth-entry-page:has(.sign-body-entry) {
+    background: var(--darkModeBgColor);
+}
+html[data-theme] .auth-entry-page:has(.sign-body-entry) :is(.sign-nav-entry, .sign-footer) {
+    background: transparent !important;
+    box-shadow: none;
+}
+.auth-entry-brand {
+    margin-bottom: 20px;
+}
+.auth-entry-brand img {
+    width: auto;
+    height: 44px;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: left center;
+}
+.auth-entry-terms {
+    display: inline-block;
+    margin-top: 6px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
 .auth-entry-page .sign-body-entry {
     flex: 1 0 auto;
     display: grid;
@@ -1044,7 +1067,7 @@ html[data-theme="light"] .auth-entry-page .sign-footer {
     padding-block: clamp(28px, 5vh, 60px);
     padding-inline: 8px;
 }
-.auth-entry-page .auth-entry-form {
+.auth-entry-page :is(.auth-entry-form, .auth-entry-brand) {
     width: 100%;
     max-width: 392px;
     margin-inline: auto;
