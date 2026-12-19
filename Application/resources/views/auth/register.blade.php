@@ -54,7 +54,7 @@
                             {{ old('terms') ? 'checked' : '' }} required>
                         <label class="form-check-label" for="terms">
                             {{ lang('I agree to the', 'auth') }} <a href="{{ $settings->general->terms_of_service_link }}"
-                                class="link link-primary" target="_blank">{{ lang('terms of service', 'auth') }}</a>
+                                class="link link-primary" target="_blank" rel="noopener">{{ __('Terms and Conditions') }}</a>
                         </label>
                     </div>
                 </div>

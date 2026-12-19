@@ -908,6 +908,13 @@ try {
                     assert.equal(new URL(await form.locator('.login-with .btn-social').getAttribute('href')).pathname, '/oauth/google');
                     for (const theme of ['light', 'dark']) {
                         await authPage.evaluate(theme => window.PinescriptLabTheme.set(theme), theme);
+                        const logo = authPage.locator('.auth-entry-brand img:visible');
+                        assert.equal(await logo.count(), 1);
+                        assert.equal(await logo.getAttribute('src'), await nav.locator('.logo img:visible').getAttribute('src'));
+                        assert.ok(await logo.getAttribute('alt'));
+                        assert.deepEqual(await authPage.locator('.sign-nav-entry, .sign-body-entry, .sign-footer').evaluateAll(nodes =>
+                            nodes.map(el => getComputedStyle(el).backgroundColor)), Array(3).fill('rgba(0, 0, 0, 0)'), 'Auth surfaces share the page background');
+
                         for (const width of [1440, 390, 320]) {
                             await authPage.setViewportSize({ width, height: 900 });
                             const bounds = await form.boundingBox();
@@ -939,6 +946,9 @@ try {
                     assert.equal(await switcher.locator('a').getAttribute('href'), await nav.locator('.auth-nav-action').getAttribute('href'));
                     assert.ok(await switcher.locator('a').evaluate(el => el.getBoundingClientRect().height >= 44));
                     assert.equal(await authPage.locator('main.sign-body-entry').count(), 1);
+                    const terms = authPage.locator('.sign-footer').getByRole('link', { name: 'Terms and Conditions' });
+                    assert.equal(new URL(await terms.getAttribute('href')).pathname, '/terms');
+
                     const toggles = form.locator('[data-auth-password-toggle]');
                     assert.equal(await toggles.count(), title === 'Sign In' ? 1 : 2);
                     for (const toggleButton of await toggles.all()) {
@@ -970,7 +980,8 @@ try {
                 assert.equal(await authPage.locator('.auth-entry-switch a').getAttribute('href'), await authPage.locator('.sign-nav-entry .auth-nav-action').getAttribute('href'));
                 assert.equal(await authPage.locator('input[name="password"]').getAttribute('autocomplete'), 'new-password');
                 assert.equal(await authPage.locator('input[name="password_confirmation"]').getAttribute('minlength'), '8');
-                assert.equal(await authPage.locator('#terms').count(), 1);
+                assert.equal(await authPage.locator('#terms[required]').count(), 1);
+                assert.equal(new URL(await authPage.locator('label[for="terms"] a').getAttribute('href')).pathname, '/terms');
                 assert.equal(await authPage.locator('form input[name="_token"]').count(), 1);
                 assert.deepEqual(await fixture('auth-account'), { count: 0, passwordMatches: false, loginLogs: 0 });
                 const csrfRejected = await authPage.request.post(origin + '/register', { form: { email: 'auth-redesign@example.invalid', password: token, password_confirmation: token, terms: 'on' }, maxRedirects: 0 });
