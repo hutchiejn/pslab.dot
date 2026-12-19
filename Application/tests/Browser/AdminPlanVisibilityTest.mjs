@@ -929,11 +929,35 @@ try {
                         }
                     }
                     assert.ok(await form.locator('[name="email"]').evaluate(el => !!el.labels?.length && el.autocomplete === 'email'));
+                    const switcher = form.locator('.auth-entry-switch');
+                    assert.equal(await switcher.locator('[aria-current="page"]').innerText(), title);
+                    assert.equal(await switcher.locator('a').getAttribute('href'), await nav.locator('.auth-nav-action').getAttribute('href'));
+                    assert.ok(await switcher.locator('a').evaluate(el => el.getBoundingClientRect().height >= 44));
+                    assert.equal(await authPage.locator('main.sign-body-entry').count(), 1);
+                    const toggles = form.locator('[data-auth-password-toggle]');
+                    assert.equal(await toggles.count(), title === 'Sign In' ? 1 : 2);
+                    for (const toggleButton of await toggles.all()) {
+                        const input = form.locator('#' + await toggleButton.getAttribute('aria-controls'));
+                        assert.equal(await input.getAttribute('type'), 'password');
+                        assert.ok(await toggleButton.evaluate(el => el.getBoundingClientRect().width >= 44 && el.getBoundingClientRect().height >= 44));
+                        await input.fill('synthetic-preview');
+                        await toggleButton.focus();
+                        await authPage.keyboard.press('Space');
+                        assert.equal(await input.getAttribute('type'), 'text');
+                        assert.equal(await input.inputValue(), 'synthetic-preview');
+                        assert.equal(await toggleButton.getAttribute('aria-pressed'), 'true');
+                        await authPage.keyboard.press('Space');
+                        assert.equal(await input.getAttribute('type'), 'password');
+                        assert.equal(await toggleButton.getAttribute('aria-pressed'), 'false');
+                        assert.equal(await input.inputValue(), 'synthetic-preview');
+                        await input.clear();
+                    }
+
                 }
                 await assertAuthLayout('Sign In');
                 assert.equal(await authPage.getByRole('link', { name: 'Forgot Your Password?', exact: true }).count(), 1);
                 assert.equal(await authPage.locator('input[name="remember"]').count(), 1);
-                await authPage.locator('.sign-nav-entry .auth-nav-action').click();
+                await authPage.locator('.auth-entry-switch a').click();
                 await authPage.waitForURL('**/register?return_to=*');
                 assert.equal(await authPage.locator('input[name="return_to"]').inputValue(), returnTo);
                 await assertAuthLayout('Sign Up');

@@ -98,11 +98,11 @@
                 </div>
             </div>
         </nav>
-        <div class="sign-body my-auto">
+        <main class="sign-body my-auto{{ $isAuthEntry ? ' sign-body-entry' : '' }}">
             <div class="container">
                 @yield('content')
             </div>
-        </div>
+        </main>
         <footer class="sign-footer mt-auto">
             <div class="container">
                 <div class="text-center">
@@ -120,6 +120,18 @@
     @include('configurations.widgets')
     @include('global.scripts')
     <script>
+        document.querySelectorAll('[data-auth-password-toggle]').forEach(function(button) {
+            const input = document.getElementById(button.getAttribute('aria-controls'));
+            if (!input || input.type !== 'password') return;
+            button.hidden = false;
+            button.addEventListener('click', function() {
+                const show = input.type === 'password';
+                input.type = show ? 'text' : 'password';
+                button.setAttribute('aria-pressed', String(show));
+                button.querySelector('i').classList.toggle('fa-eye-slash', show);
+                button.querySelector('i').classList.toggle('fa-eye', !show);
+            });
+        });
         window.addEventListener('pageshow', function(event) {
             if (event.persisted) {
                 window.location.reload();
