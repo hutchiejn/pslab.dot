@@ -5,6 +5,12 @@
         $resolvedReturnTo = old('return_to', $returnTo ?? request()->query('return_to'));
     @endphp
     <div class="sign-box auth-entry-card">
+        @if (data_get($settings ?? null, 'actions.registration_status', true))
+            <nav class="auth-entry-switch" aria-label="{{ __('Account access') }}">
+                <span aria-current="page">{{ lang('Sign In', 'auth') }}</span>
+                <a href="{{ route('register', $resolvedReturnTo ? ['return_to' => $resolvedReturnTo] : []) }}">{{ lang('Sign Up', 'auth') }}</a>
+            </nav>
+        @endif
         <div class="auth-entry-heading">
             <h1>{{ lang('Sign In', 'auth') }}</h1>
             <p>{{ lang('Sign in to your account to continue', 'auth') }}</p>
@@ -32,9 +38,15 @@
                         </a>
                     </div>
                 </div>
-                <input id="login-password" type="password" name="password" class="form-control form-control-md"
-                    autocomplete="current-password" placeholder="{{ lang('Password', 'forms') }}"
-                    @error('password') aria-invalid="true" aria-describedby="login-password-error" @enderror required />
+                <div class="auth-password-field">
+                    <input id="login-password" type="password" name="password" class="form-control form-control-md"
+                        autocomplete="current-password" placeholder="{{ lang('Password', 'forms') }}"
+                        @error('password') aria-invalid="true" aria-describedby="login-password-error" @enderror required />
+                    <button type="button" class="auth-password-toggle" data-auth-password-toggle aria-controls="login-password"
+                        aria-label="{{ __('Show password') }}" aria-pressed="false" hidden>
+                        <i class="fas fa-eye" aria-hidden="true"></i>
+                    </button>
+                </div>
                 @error('password') <p id="login-password-error" class="auth-entry-error" role="alert">{{ $message }}</p> @enderror
             </div>
             <div class="mb-3">
@@ -49,8 +61,5 @@
             <button class="btn btn-primary ldp-btn-gradient btn-md w-100">{{ lang('Sign In', 'auth') }}</button>
         </form>
         <x-oauth-buttons />
-        @if (data_get($settings ?? null, 'actions.registration_status', true))
-            <p class="auth-entry-switch">{{ __("Don't have an account?") }} <a href="{{ route('register', $resolvedReturnTo ? ['return_to' => $resolvedReturnTo] : []) }}">{{ lang('Sign Up', 'auth') }}</a></p>
-        @endif
     </div>
 @endsection
