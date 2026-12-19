@@ -1095,12 +1095,6 @@ html[data-theme] .auth-entry-page:has(.sign-body-entry) :is(.sign-nav-entry, .si
     object-fit: contain;
     object-position: left center;
 }
-.auth-entry-terms {
-    display: inline-block;
-    margin-top: 6px;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
 .auth-entry-page .sign-body-entry {
     flex: 1 0 auto;
     display: grid;
