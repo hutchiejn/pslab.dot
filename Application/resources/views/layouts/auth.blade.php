@@ -114,11 +114,6 @@
                 <div class="text-center">
                     <p class="text-muted mb-3 mb-md-0">&copy; <span data-year></span>
                         {{ $siteName }} - {{ lang('All rights reserved') }}.</p>
-                    @if ($isAuthEntry)
-                        <a class="auth-entry-terms" href="{{ data_get($settings ?? null, 'general.terms_of_service_link') ?: route('terms') }}">
-                            {{ __('Terms and Conditions') }}
-                        </a>
-                    @endif
                 </div>
             </div>
         </footer>

@@ -946,8 +946,7 @@ try {
                     assert.equal(await switcher.locator('a').getAttribute('href'), await nav.locator('.auth-nav-action').getAttribute('href'));
                     assert.ok(await switcher.locator('a').evaluate(el => el.getBoundingClientRect().height >= 44));
                     assert.equal(await authPage.locator('main.sign-body-entry').count(), 1);
-                    const terms = authPage.locator('.sign-footer').getByRole('link', { name: 'Terms and Conditions' });
-                    assert.equal(new URL(await terms.getAttribute('href')).pathname, '/terms');
+                    assert.equal(await authPage.locator('.sign-footer a').count(), 0, 'No duplicate Terms link in the auth footer');
 
                     const toggles = form.locator('[data-auth-password-toggle]');
                     assert.equal(await toggles.count(), title === 'Sign In' ? 1 : 2);
